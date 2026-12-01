@@ -8,6 +8,7 @@ import '../../shared/sub_page.dart';
 import '../me/domain/my_records.dart';
 import '../me/presentation/my_points_page.dart';
 import '../me/presentation/period_bar.dart' show signedNumber, toneOf;
+import 'point_periods_page.dart';
 
 enum _Period { week, month, year, all }
 
@@ -42,7 +43,13 @@ class StaffPointsPage extends StatefulWidget {
 }
 
 class _StaffPointsPageState extends State<StaffPointsPage> {
-  _Period _period = _Period.month;
+  _Period? _period = _Period.month;
+
+  /// A point period picked instead of a preset; the page opens on the
+  /// current one, since scores start over each period.
+  PointPeriod? _point;
+  List<PointPeriod> _points = const [];
+  bool _touched = false;
   List<Map<String, dynamic>>? _records;
   List<Map<String, dynamic>> _staff = const [];
   String _search = '';
@@ -56,16 +63,51 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
   void initState() {
     super.initState();
     _load();
+    _loadPeriods();
     ctx.staff().then((s) {
       if (mounted) setState(() => _staff = s);
     });
+  }
+
+  /// A server without point periods just keeps the presets.
+  Future<void> _loadPeriods() async {
+    try {
+      final periods = await loadPointPeriods(ctx.api);
+      if (!mounted) return;
+      setState(() {
+        _points = periods;
+        final picked = _point;
+        if (picked != null) {
+          _point = periods.where((p) => p.id == picked.id).firstOrNull;
+          if (_point == null) _period = _Period.month;
+        }
+      });
+      final current = periods.where((p) => p.current).firstOrNull;
+      if (!_touched && current != null && _point == null) _pick(point: current);
+    } catch (_) {}
+  }
+
+  void _pick({_Period? period, PointPeriod? point}) {
+    setState(() {
+      _period = period;
+      _point = point;
+    });
+    _load();
+  }
+
+  Map<String, Object?> get _query {
+    final point = _point;
+    if (point != null) {
+      return {'date_from': point.dateFrom, 'date_to': point.dateTo};
+    }
+    return _range(_period ?? _Period.all);
   }
 
   Future<void> _load() async {
     final id = ++_req;
     setState(() => _error = null);
     try {
-      final rows = await ctx.api.all('/user-points', _range(_period), 100, 50);
+      final rows = await ctx.api.all('/user-points', _query, 100, 50);
       if (mounted && id == _req) setState(() => _records = rows);
     } catch (e) {
       if (mounted && id == _req) setState(() => _error = e);
@@ -120,8 +162,24 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
           });
     final net = totals.values.fold<int>(0, (s, v) => s + v);
 
+    final current = _points.where((p) => p.current).firstOrNull;
+    final shownPoints = [
+      ?current,
+      if (_point != null && _point!.id != current?.id) _point!,
+    ];
     return SubPage(
       title: l.staffPoints,
+      actions: [
+        IconButton(
+          tooltip: l.ppTitle,
+          icon: const Icon(Icons.date_range_rounded),
+          onPressed: () async {
+            await SubPage.push(context, PointPeriodsPage(ctx: ctx));
+            _loadPeriods();
+            _load();
+          },
+        ),
+      ],
       floatingActionButton: ctx.can('user_points.create')
           ? FloatingActionButton.extended(
               onPressed: () => _award(null),
@@ -139,6 +197,15 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
                   Wrap(
                     spacing: 6,
                     children: [
+                      for (final point in shownPoints)
+                        ChoiceChip(
+                          label: Text(point.name),
+                          selected: _point?.id == point.id,
+                          onSelected: (_) {
+                            _touched = true;
+                            _pick(point: point);
+                          },
+                        ),
                       for (final (p, label) in [
                         (_Period.week, l.spThisWeek),
                         (_Period.month, l.laThisMonth),
@@ -147,10 +214,10 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
                       ])
                         ChoiceChip(
                           label: Text(label),
-                          selected: _period == p,
+                          selected: _point == null && _period == p,
                           onSelected: (_) {
-                            setState(() => _period = p);
-                            _load();
+                            _touched = true;
+                            _pick(period: p);
                           },
                         ),
                       FilterChip(

@@ -2182,4 +2182,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get laRecRecheck => 'Recheck less-involved areas next time';
+
+  @override
+  String get ppTitle => 'Point periods';
+
+  @override
+  String get ppNew => 'New period';
+
+  @override
+  String get ppEdit => 'Edit period';
+
+  @override
+  String get ppName => 'Name, e.g. Q2 2026-27';
+
+  @override
+  String get ppCurrent => 'Current';
+
+  @override
+  String get ppOpen => 'Open';
+
+  @override
+  String get ppClosed => 'Closed';
+
+  @override
+  String get ppClose => 'Close';
+
+  @override
+  String get ppReopen => 'Reopen';
+
+  @override
+  String get ppCloseBody =>
+      'Totals freeze and its points can\'t be changed until it\'s reopened.';
+
+  @override
+  String get ppReopenBody =>
+      'Frozen totals are dropped; its points can be changed again.';
+
+  @override
+  String get ppDeleteBody => 'Only the period goes; its points stay.';
+
+  @override
+  String get ppEmpty => 'No periods yet.';
+
+  @override
+  String get ppNoPoints => 'No points in this period.';
+
+  @override
+  String get ppDone => 'Done';
+
+  @override
+  String ppRank(int rank, int outOf) {
+    return '#$rank of $outOf';
+  }
+
+  @override
+  String ppAllTime(String amount) {
+    return 'All time $amount';
+  }
+
+  @override
+  String ppPeriodPoints(String name) {
+    return '$name points';
+  }
+
+  @override
+  String get whatsNewPeriodsTitle => 'Points by period';
+
+  @override
+  String get whatsNewPeriodsBody =>
+      'Your score starts over each quarter; see your rank and past periods';
 }

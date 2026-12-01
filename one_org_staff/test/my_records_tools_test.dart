@@ -28,6 +28,7 @@ import 'support/fake_lessons_repository.dart';
 class _FakeMe implements MyRepository {
   List<UserPlan> plans = const [];
   List<PointRecord> points = const [];
+  List<PeriodScore> periods = const [];
   List<Funding> fundings = const [];
   List<FundingCategory> categories = const [];
   Future<void> Function()? statusResult;
@@ -69,6 +70,9 @@ class _FakeMe implements MyRepository {
     if (pointsError != null) throw pointsError!;
     return points;
   }
+
+  @override
+  Future<List<PeriodScore>> getPointHistory(int userId) async => periods;
 
   @override
   Future<List<Funding>> getFundings(int userId) async {
@@ -654,6 +658,65 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'with periods the headline is the current score; a chip narrows the list',
+      (tester) async {
+        _phone(tester);
+        final me = _FakeMe()
+          ..points = const [
+            PointRecord(id: 1, points: 5, date: '2026-10-10', note: 'Q1 one'),
+            PointRecord(id: 2, points: 4, date: '2026-12-01', note: 'Q2 one'),
+          ]
+          ..periods = [
+            PeriodScore.fromJson(const {
+              'period': {
+                'id': 2,
+                'name': 'Q2',
+                'date_from': '2026-12-01',
+                'date_to': '2027-02-28',
+                'status': 'open',
+                'is_current': true,
+              },
+              'total_points': 4,
+              'records': 1,
+              'rank': 3,
+              'out_of': 24,
+            }),
+            PeriodScore.fromJson(const {
+              'period': {
+                'id': 1,
+                'name': 'Q1',
+                'date_from': '2026-09-01',
+                'date_to': '2026-11-30',
+                'status': 'closed',
+                'is_current': false,
+              },
+              'total_points': 5,
+              'records': 1,
+              'rank': null,
+              'out_of': 20,
+            }),
+          ];
+        await tester.pumpWidget(_app(MyPointsPage(repository: me, userId: 42)));
+        await tester.pumpAndSettle();
+        final headline = tester.widget<Text>(
+          find.byKey(const ValueKey('points-balance')),
+        );
+        expect(headline.data, '4');
+        expect(find.text('Q2 points · #3 of 24 · All time +9'), findsOneWidget);
+        expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('period-chip-1')));
+        await tester.pumpAndSettle();
+        expect(find.text('Q1 one'), findsOneWidget);
+        expect(find.text('Q2 one'), findsNothing);
+
+        await tester.tap(find.byKey(const ValueKey('period-chip-1')));
+        await tester.pumpAndSettle();
+        expect(find.text('Q2 one'), findsOneWidget);
+      },
+    );
 
     testWidgets('a failed refresh keeps the list and says so', (tester) async {
       _phone(tester);

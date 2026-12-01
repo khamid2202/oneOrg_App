@@ -329,6 +329,67 @@ List<PointRecord> newestPointsFirst(Iterable<PointRecord> records) =>
 int pointsTotal(Iterable<PointRecord> records) =>
     records.fold(0, (sum, record) => sum + record.points);
 
+/// A stretch of dates (usually a quarter) that points are counted in; scores
+/// start over in each. Closed ones keep the totals they had when they closed.
+class PointPeriod {
+  const PointPeriod({
+    required this.id,
+    required this.name,
+    required this.dateFrom,
+    required this.dateTo,
+    this.closed = false,
+    this.current = false,
+  });
+
+  final int id;
+  final String name;
+
+  /// "YYYY-MM-DD", both inclusive.
+  final String dateFrom;
+  final String dateTo;
+  final bool closed;
+
+  /// Today falls inside it.
+  final bool current;
+
+  bool contains(String date) =>
+      date.compareTo(dateFrom) >= 0 && date.compareTo(dateTo) <= 0;
+
+  factory PointPeriod.fromJson(Map<String, dynamic> json) => PointPeriod(
+    id: _int(json['id']) ?? 0,
+    name: _text(json['name']) ?? '',
+    dateFrom: json['date_from']?.toString() ?? '',
+    dateTo: json['date_to']?.toString() ?? '',
+    closed: json['status'] == 'closed',
+    current: json['is_current'] == true,
+  );
+}
+
+/// One person's score in a period; [rank] is null without points there.
+class PeriodScore {
+  const PeriodScore({
+    required this.period,
+    required this.total,
+    this.records = 0,
+    this.rank,
+    this.outOf = 0,
+  });
+
+  final PointPeriod period;
+  final int total;
+  final int records;
+  final int? rank;
+  final int outOf;
+
+  factory PeriodScore.fromJson(Map<String, dynamic> json) => PeriodScore(
+    period: PointPeriod.fromJson(_map(json['period'])),
+    total: _int(json['total_points']) ?? 0,
+    records: _int(json['records']) ?? 0,
+    rank: _int(json['rank']),
+    outOf: _int(json['out_of']) ?? 0,
+  );
+}
+
 // -------------------------------- fundings ---------------------------------
 
 const fundingWithdrawal = 'withdrawal';
@@ -589,6 +650,10 @@ abstract class MyRepository {
   Future<void> deletePlan(int id);
 
   Future<List<PointRecord>> getPoints(int userId);
+
+  /// [userId]'s score in every point period that has started, newest first.
+  /// Empty when there are none (or the server has no periods yet).
+  Future<List<PeriodScore>> getPointHistory(int userId);
 
   Future<List<Funding>> getFundings(int userId);
 

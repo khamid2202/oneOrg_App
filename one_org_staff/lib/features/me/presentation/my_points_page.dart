@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -7,8 +9,11 @@ import '../domain/my_records.dart';
 import 'period_bar.dart';
 import 'package:one_org_staff/shared/app_toast.dart';
 
-/// Points awarded to or deducted from the signed-in person. The balance is
-/// all-time; the period only narrows the history under it.
+/// Points awarded to or deducted from the signed-in person. Scores start over
+/// each point period: with periods the big number is the current period's
+/// score (rank and all-time total under it) and a chip per period narrows the
+/// history to it. Without periods the balance is all-time. The period bar
+/// only narrows the history.
 class MyPointsPage extends StatefulWidget {
   const MyPointsPage({
     super.key,
@@ -36,16 +41,48 @@ class _MyPointsPageState extends State<MyPointsPage> {
   PeriodSelection _period = const PeriodSelection();
   int? _category;
 
+  /// Newest first; empty without periods (or on an older server).
+  List<PeriodScore> _scores = const [];
+
   @override
   void initState() {
     super.initState();
     _load();
     _loadNames();
+    _loadPeriods();
   }
+
+  Future<void> _loadPeriods() async {
+    try {
+      final scores = await widget.repository.getPointHistory(widget.userId);
+      if (mounted) setState(() => _scores = scores);
+    } catch (_) {
+      // Falls back to the all-time balance.
+    }
+  }
+
+  bool _showing(PointPeriod p) =>
+      _period.preset == null &&
+      _period.from != null &&
+      _period.to != null &&
+      dateKey(_period.from!) == p.dateFrom &&
+      dateKey(_period.to!) == p.dateTo;
+
+  /// Narrows the history to [p]; tapping it again goes back to all.
+  void _togglePeriod(PointPeriod p) => setState(
+    () => _period = _showing(p)
+        ? const PeriodSelection()
+        : PeriodSelection(
+            preset: null,
+            from: DateTime.tryParse(p.dateFrom),
+            to: DateTime.tryParse(p.dateTo),
+          ),
+  );
 
   /// A pull keeps what's on screen; only a first load that fails shows retry.
   Future<void> _load() async {
     setState(() => _failed = false);
+    if (_records != null) unawaited(_loadPeriods());
     try {
       final records = await widget.repository.getPoints(widget.userId);
       if (mounted) setState(() => _records = newestPointsFirst(records));
@@ -92,6 +129,8 @@ class _MyPointsPageState extends State<MyPointsPage> {
         .toList();
     final narrowed = _period.preset != PeriodPreset.all || _category != null;
     final balance = pointsTotal(records ?? const []);
+    final current = _scores.where((s) => s.period.current).firstOrNull;
+    final headline = current?.total ?? balance;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
@@ -116,17 +155,59 @@ class _MyPointsPageState extends State<MyPointsPage> {
               ),
               const SizedBox(width: 6),
               Text(
-                records == null ? '…' : signedNumber(balance, plus: false),
+                current == null && records == null
+                    ? '…'
+                    : signedNumber(headline, plus: false),
                 key: const ValueKey('points-balance'),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  color: balance < 0 ? negativeRed : null,
+                  color: headline < 0 ? negativeRed : null,
                   fontFeatures: tabularFigures,
                 ),
               ),
             ],
           ),
+          if (current != null)
+            Text(
+              [
+                l.ppPeriodPoints(current.period.name),
+                if (current.rank != null)
+                  l.ppRank(current.rank!, current.outOf),
+                if (records != null) l.ppAllTime(signedNumber(balance)),
+              ].join(' · '),
+              key: const ValueKey('points-period-line'),
+              textAlign: TextAlign.right,
+              style: TextStyle(fontSize: 12, color: colors.mutedText),
+            ),
+          if (_scores.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final score in _scores)
+                    PillChip(
+                      key: ValueKey('period-chip-${score.period.id}'),
+                      label:
+                          '${score.period.name}  ${signedNumber(score.total)}'
+                          '${score.rank == null ? '' : ' · #${score.rank}'}',
+                      leading: score.period.closed
+                          ? Icon(
+                              Icons.lock_rounded,
+                              size: 12,
+                              color: _showing(score.period)
+                                  ? Colors.white
+                                  : colors.mutedText,
+                            )
+                          : null,
+                      selected: _showing(score.period),
+                      onTap: () => _togglePeriod(score.period),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 6),
           PeriodBar(
             value: _period,

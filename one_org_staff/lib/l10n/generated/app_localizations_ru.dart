@@ -2192,4 +2192,73 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get laRecRecheck => 'Повторно проверить менее вовлечённых учеников';
+
+  @override
+  String get ppTitle => 'Периоды баллов';
+
+  @override
+  String get ppNew => 'Новый период';
+
+  @override
+  String get ppEdit => 'Изменить период';
+
+  @override
+  String get ppName => 'Название, напр. 2 четверть 2026-27';
+
+  @override
+  String get ppCurrent => 'Текущий';
+
+  @override
+  String get ppOpen => 'Открыт';
+
+  @override
+  String get ppClosed => 'Закрыт';
+
+  @override
+  String get ppClose => 'Закрыть';
+
+  @override
+  String get ppReopen => 'Открыть снова';
+
+  @override
+  String get ppCloseBody =>
+      'Итоги фиксируются, и баллы периода нельзя менять, пока его снова не откроют.';
+
+  @override
+  String get ppReopenBody =>
+      'Зафиксированные итоги удаляются; баллы снова можно менять.';
+
+  @override
+  String get ppDeleteBody => 'Удаляется только период; баллы остаются.';
+
+  @override
+  String get ppEmpty => 'Периодов пока нет.';
+
+  @override
+  String get ppNoPoints => 'В этом периоде нет баллов.';
+
+  @override
+  String get ppDone => 'Готово';
+
+  @override
+  String ppRank(int rank, int outOf) {
+    return '$rank-е из $outOf';
+  }
+
+  @override
+  String ppAllTime(String amount) {
+    return 'Всего $amount';
+  }
+
+  @override
+  String ppPeriodPoints(String name) {
+    return 'Баллы: $name';
+  }
+
+  @override
+  String get whatsNewPeriodsTitle => 'Баллы по периодам';
+
+  @override
+  String get whatsNewPeriodsBody =>
+      'Счёт начинается заново каждую четверть; смотрите своё место и прошлые периоды';
 }

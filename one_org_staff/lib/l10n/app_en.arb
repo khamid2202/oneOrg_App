@@ -1201,5 +1201,49 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ppTitle": "Point periods",
+  "ppNew": "New period",
+  "ppEdit": "Edit period",
+  "ppName": "Name, e.g. Q2 2026-27",
+  "ppCurrent": "Current",
+  "ppOpen": "Open",
+  "ppClosed": "Closed",
+  "ppClose": "Close",
+  "ppReopen": "Reopen",
+  "ppCloseBody": "Totals freeze and its points can't be changed until it's reopened.",
+  "ppReopenBody": "Frozen totals are dropped; its points can be changed again.",
+  "ppDeleteBody": "Only the period goes; its points stay.",
+  "ppEmpty": "No periods yet.",
+  "ppNoPoints": "No points in this period.",
+  "ppDone": "Done",
+  "ppRank": "#{rank} of {outOf}",
+  "@ppRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "outOf": {
+        "type": "int"
+      }
+    }
+  },
+  "ppAllTime": "All time {amount}",
+  "@ppAllTime": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ppPeriodPoints": "{name} points",
+  "@ppPeriodPoints": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewPeriodsTitle": "Points by period",
+  "whatsNewPeriodsBody": "Your score starts over each quarter; see your rank and past periods"
 }

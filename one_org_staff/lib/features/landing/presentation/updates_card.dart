@@ -54,6 +54,13 @@ class WhatsNewEntry {
 
 final whatsNew = <WhatsNewEntry>[
   WhatsNewEntry(
+    id: 'point-periods',
+    date: '2026-12-01',
+    title: (l) => l.whatsNewPeriodsTitle,
+    body: (l) => l.whatsNewPeriodsBody,
+    opens: AppItem.myPoints,
+  ),
+  WhatsNewEntry(
     id: 'attendance-statistics',
     date: '2026-11-21',
     title: (l) => l.whatsNewAttendanceTitle,

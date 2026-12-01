@@ -234,6 +234,14 @@ class HttpMyRepository implements MyRepository {
   }
 
   @override
+  Future<List<PeriodScore>> getPointHistory(int userId) async {
+    final body = await _get('/point-periods/history', {
+      'user_id': '$userId',
+    }, 'Unable to load your point periods.');
+    return _rows(body).map(PeriodScore.fromJson).toList();
+  }
+
+  @override
   Future<List<Funding>> getFundings(int userId) async {
     final rows = await _all('/fundings', {
       'user_id': '$userId',

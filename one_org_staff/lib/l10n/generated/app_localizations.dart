@@ -3981,6 +3981,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recheck less-involved areas next time'**
   String get laRecRecheck;
+
+  /// No description provided for @ppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Point periods'**
+  String get ppTitle;
+
+  /// No description provided for @ppNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New period'**
+  String get ppNew;
+
+  /// No description provided for @ppEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit period'**
+  String get ppEdit;
+
+  /// No description provided for @ppName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, e.g. Q2 2026-27'**
+  String get ppName;
+
+  /// No description provided for @ppCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get ppCurrent;
+
+  /// No description provided for @ppOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ppOpen;
+
+  /// No description provided for @ppClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get ppClosed;
+
+  /// No description provided for @ppClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get ppClose;
+
+  /// No description provided for @ppReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get ppReopen;
+
+  /// No description provided for @ppCloseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals freeze and its points can\'t be changed until it\'s reopened.'**
+  String get ppCloseBody;
+
+  /// No description provided for @ppReopenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Frozen totals are dropped; its points can be changed again.'**
+  String get ppReopenBody;
+
+  /// No description provided for @ppDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the period goes; its points stay.'**
+  String get ppDeleteBody;
+
+  /// No description provided for @ppEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No periods yet.'**
+  String get ppEmpty;
+
+  /// No description provided for @ppNoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'No points in this period.'**
+  String get ppNoPoints;
+
+  /// No description provided for @ppDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get ppDone;
+
+  /// No description provided for @ppRank.
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank} of {outOf}'**
+  String ppRank(int rank, int outOf);
+
+  /// No description provided for @ppAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time {amount}'**
+  String ppAllTime(String amount);
+
+  /// No description provided for @ppPeriodPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} points'**
+  String ppPeriodPoints(String name);
+
+  /// No description provided for @whatsNewPeriodsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points by period'**
+  String get whatsNewPeriodsTitle;
+
+  /// No description provided for @whatsNewPeriodsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score starts over each quarter; see your rank and past periods'**
+  String get whatsNewPeriodsBody;
 }
 
 class _AppLocalizationsDelegate

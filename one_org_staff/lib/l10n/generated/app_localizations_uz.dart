@@ -2150,4 +2150,73 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get laRecRecheck =>
       'Keyingi kuzatuvda kam qatnashganlarni qayta tekshiring';
+
+  @override
+  String get ppTitle => 'Ball davrlari';
+
+  @override
+  String get ppNew => 'Yangi davr';
+
+  @override
+  String get ppEdit => 'Davrni tahrirlash';
+
+  @override
+  String get ppName => 'Nomi, masalan 2026-27 2-chorak';
+
+  @override
+  String get ppCurrent => 'Joriy';
+
+  @override
+  String get ppOpen => 'Ochiq';
+
+  @override
+  String get ppClosed => 'Yopilgan';
+
+  @override
+  String get ppClose => 'Yopish';
+
+  @override
+  String get ppReopen => 'Qayta ochish';
+
+  @override
+  String get ppCloseBody =>
+      'Jami ballar saqlanadi va davr qayta ochilmaguncha uning ballarini o‘zgartirib bo‘lmaydi.';
+
+  @override
+  String get ppReopenBody =>
+      'Saqlangan jamilar o‘chiriladi; ballarni yana o‘zgartirish mumkin.';
+
+  @override
+  String get ppDeleteBody => 'Faqat davr o‘chadi; ballar qoladi.';
+
+  @override
+  String get ppEmpty => 'Hali davrlar yo‘q.';
+
+  @override
+  String get ppNoPoints => 'Bu davrda ball yo‘q.';
+
+  @override
+  String get ppDone => 'Bajarildi';
+
+  @override
+  String ppRank(int rank, int outOf) {
+    return '$outOf tadan $rank-o‘rin';
+  }
+
+  @override
+  String ppAllTime(String amount) {
+    return 'Jami $amount';
+  }
+
+  @override
+  String ppPeriodPoints(String name) {
+    return '$name ballari';
+  }
+
+  @override
+  String get whatsNewPeriodsTitle => 'Ballar davrlar bo‘yicha';
+
+  @override
+  String get whatsNewPeriodsBody =>
+      'Ballaringiz har chorakda yangidan boshlanadi; o‘rningiz va oldingi davrlarni ko‘ring';
 }
