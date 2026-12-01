@@ -10,10 +10,11 @@ import 'period_bar.dart';
 import 'package:one_org_staff/shared/app_toast.dart';
 
 /// Points awarded to or deducted from the signed-in person. Scores start over
-/// each point period: with periods the big number is the current period's
-/// score (rank and all-time total under it) and a chip per period narrows the
-/// history to it. Without periods the balance is all-time. The period bar
-/// only narrows the history.
+/// each point period: with periods the top is a card per period (oldest on
+/// the left, opening on the current one) to swipe through, and the history
+/// follows the period on the card. On the current period the bar narrows it
+/// (This term / This month / Last 30 days); an earlier one shows its whole
+/// term. Without periods the balance is all-time.
 class MyPointsPage extends StatefulWidget {
   const MyPointsPage({
     super.key,
@@ -44,6 +45,27 @@ class _MyPointsPageState extends State<MyPointsPage> {
   /// Newest first; empty without periods (or on an older server).
   List<PeriodScore> _scores = const [];
 
+  /// The period on the card; null means the current (or newest) one.
+  int? _selectedId;
+  PageController? _pager;
+
+  /// Oldest → newest, so earlier periods are a swipe to the right.
+  List<PeriodScore> get _slides => _scores.reversed.toList();
+
+  int get _slideIndex {
+    final slides = _slides;
+    final picked = slides.indexWhere((s) => s.period.id == _selectedId);
+    if (picked >= 0) return picked;
+    final current = slides.indexWhere((s) => s.period.current);
+    return current >= 0 ? current : slides.length - 1;
+  }
+
+  @override
+  void dispose() {
+    _pager?.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -55,29 +77,48 @@ class _MyPointsPageState extends State<MyPointsPage> {
   Future<void> _loadPeriods() async {
     try {
       final scores = await widget.repository.getPointHistory(widget.userId);
-      if (mounted) setState(() => _scores = scores);
+      if (!mounted) return;
+      setState(() => _scores = scores);
+      final index = _slideIndex;
+      final pager = _pager;
+      if (pager == null) {
+        setState(() => _pager = PageController(initialPage: index));
+      } else if (pager.hasClients && pager.page?.round() != index) {
+        pager.jumpToPage(index);
+      }
     } catch (_) {
       // Falls back to the all-time balance.
     }
   }
 
-  bool _showing(PointPeriod p) =>
-      _period.preset == null &&
-      _period.from != null &&
-      _period.to != null &&
-      dateKey(_period.from!) == p.dateFrom &&
-      dateKey(_period.to!) == p.dateTo;
+  /// A swipe shows that period whole; the bar narrows it from there.
+  void _pickSlide(int index) {
+    final slides = _slides;
+    if (index < 0 || index >= slides.length) return;
+    setState(() {
+      _selectedId = slides[index].period.id;
+      _period = const PeriodSelection();
+    });
+  }
 
-  /// Narrows the history to [p]; tapping it again goes back to all.
-  void _togglePeriod(PointPeriod p) => setState(
-    () => _period = _showing(p)
-        ? const PeriodSelection()
-        : PeriodSelection(
-            preset: null,
-            from: DateTime.tryParse(p.dateFrom),
-            to: DateTime.tryParse(p.dateTo),
-          ),
-  );
+  /// The bar's window, kept inside [term] when there is one: "All" is the
+  /// whole term and the other presets start no earlier than it.
+  DateWindow? _windowIn(PointPeriod? term) {
+    final now = DateTime.now();
+    final preset = _period.preset;
+    if (term == null || preset == null) return _period.window(now);
+    if (preset == PeriodPreset.all) {
+      return DateWindow(from: term.dateFrom, to: term.dateTo);
+    }
+    final w = windowOf(preset, now);
+    final from = w?.from;
+    return DateWindow(
+      from: from == null || from.compareTo(term.dateFrom) < 0
+          ? term.dateFrom
+          : from,
+      to: w?.to,
+    );
+  }
 
   /// A pull keeps what's on screen; only a first load that fails shows retry.
   Future<void> _load() async {
@@ -119,7 +160,11 @@ class _MyPointsPageState extends State<MyPointsPage> {
         if (record.categoryId != null && record.categoryName != null)
           record.categoryId!: record.categoryName!,
     };
-    final window = _period.window(DateTime.now());
+    final slides = _slides;
+    final selected = slides.isEmpty ? null : slides[_slideIndex];
+    final term = selected?.period;
+    final pastTerm = term != null && !term.current;
+    final window = _windowIn(term);
     final visible = (records ?? const <PointRecord>[])
         .where(
           (r) =>
@@ -129,8 +174,6 @@ class _MyPointsPageState extends State<MyPointsPage> {
         .toList();
     final narrowed = _period.preset != PeriodPreset.all || _category != null;
     final balance = pointsTotal(records ?? const []);
-    final current = _scores.where((s) => s.period.current).firstOrNull;
-    final headline = current?.total ?? balance;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
@@ -148,69 +191,55 @@ class _MyPointsPageState extends State<MyPointsPage> {
                   ),
                 ),
               ),
-              const Icon(
-                Icons.emoji_events_rounded,
-                size: 20,
-                color: Color(0xFFF59E0B),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                current == null && records == null
-                    ? '…'
-                    : signedNumber(headline, plus: false),
-                key: const ValueKey('points-balance'),
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: headline < 0 ? negativeRed : null,
-                  fontFeatures: tabularFigures,
+              if (slides.isEmpty) ...[
+                const Icon(
+                  Icons.emoji_events_rounded,
+                  size: 20,
+                  color: Color(0xFFF59E0B),
                 ),
-              ),
+                const SizedBox(width: 6),
+                Text(
+                  records == null ? '…' : signedNumber(balance, plus: false),
+                  key: const ValueKey('points-balance'),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: balance < 0 ? negativeRed : null,
+                    fontFeatures: tabularFigures,
+                  ),
+                ),
+              ],
             ],
           ),
-          if (current != null)
-            Text(
-              [
-                l.ppPeriodPoints(current.period.name),
-                if (current.rank != null)
-                  l.ppRank(current.rank!, current.outOf),
-                if (records != null) l.ppAllTime(signedNumber(balance)),
-              ].join(' · '),
-              key: const ValueKey('points-period-line'),
-              textAlign: TextAlign.right,
-              style: TextStyle(fontSize: 12, color: colors.mutedText),
-            ),
-          if (_scores.isNotEmpty) ...[
+          if (slides.isNotEmpty && _pager != null) ...[
             const SizedBox(height: 6),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final score in _scores)
-                    PillChip(
-                      key: ValueKey('period-chip-${score.period.id}'),
-                      label:
-                          '${score.period.name}  ${signedNumber(score.total)}'
-                          '${score.rank == null ? '' : ' · #${score.rank}'}',
-                      leading: score.period.closed
-                          ? Icon(
-                              Icons.lock_rounded,
-                              size: 12,
-                              color: _showing(score.period)
-                                  ? Colors.white
-                                  : colors.mutedText,
-                            )
-                          : null,
-                      selected: _showing(score.period),
-                      onTap: () => _togglePeriod(score.period),
-                    ),
-                ],
-              ),
+            _PeriodCarousel(
+              controller: _pager!,
+              slides: slides,
+              index: _slideIndex,
+              allTime: records == null ? null : balance,
+              onChanged: _pickSlide,
             ),
           ],
           const SizedBox(height: 6),
           PeriodBar(
             value: _period,
+            presets: term == null
+                ? const [
+                    PeriodPreset.all,
+                    PeriodPreset.month,
+                    PeriodPreset.last30,
+                  ]
+                : pastTerm
+                ? const [PeriodPreset.all]
+                : const [
+                    PeriodPreset.all,
+                    PeriodPreset.month,
+                    PeriodPreset.last30,
+                  ],
+            labels: term == null
+                ? const {}
+                : {PeriodPreset.all: pastTerm ? l.ppWholeTerm : l.ppThisTerm},
             onChanged: (next) => setState(() => _period = next),
             onReset: () => setState(() => _category = null),
             extraActive: _category != null,
@@ -435,6 +464,147 @@ class _MyPointsPageState extends State<MyPointsPage> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One card per period, swiped sideways, with dots under it: the period's
+/// name, score and rank, its dates (or "Until" on the current one) and the
+/// all-time total on the current one.
+class _PeriodCarousel extends StatelessWidget {
+  const _PeriodCarousel({
+    required this.controller,
+    required this.slides,
+    required this.index,
+    required this.onChanged,
+    this.allTime,
+  });
+
+  final PageController controller;
+  final List<PeriodScore> slides;
+  final int index;
+  final ValueChanged<int> onChanged;
+  final int? allTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = appColorsOf(context);
+    final locale = Localizations.localeOf(context).toString();
+    String day(String iso) {
+      final d = DateTime.tryParse(iso);
+      return d == null ? iso : DateFormat('d MMM yyyy', locale).format(d);
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.softBg,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      padding: const EdgeInsets.only(top: 10, bottom: 8),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 86,
+            child: PageView.builder(
+              key: const ValueKey('period-carousel'),
+              controller: controller,
+              itemCount: slides.length,
+              onPageChanged: onChanged,
+              itemBuilder: (context, i) {
+                final s = slides[i];
+                final p = s.period;
+                final muted = TextStyle(fontSize: 12, color: colors.mutedText);
+                return Column(
+                  key: ValueKey('period-slide-${p.id}'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (p.closed) ...[
+                          Icon(
+                            Icons.lock_rounded,
+                            size: 11,
+                            color: colors.mutedText,
+                          ),
+                          const SizedBox(width: 3),
+                        ],
+                        Flexible(
+                          child: Text(
+                            l.ppPeriodPoints(p.name).toUpperCase(),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.6,
+                              color: colors.mutedText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      signedNumber(s.total),
+                      style: TextStyle(
+                        fontSize: 32,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: s.total < 0 ? negativeRed : null,
+                        fontFeatures: tabularFigures,
+                      ),
+                    ),
+                    Text(
+                      [
+                        if (s.rank != null) l.ppRank(s.rank!, s.outOf),
+                        p.current
+                            ? l.ppUntil(day(p.dateTo))
+                            : '${day(p.dateFrom)} – ${day(p.dateTo)}',
+                        if (p.current && allTime != null)
+                          l.ppAllTime(signedNumber(allTime!)),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (slides.length > 1) ...[
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < slides.length; i++)
+                  GestureDetector(
+                    onTap: () => controller.animateToPage(
+                      i,
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeOut,
+                    ),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: i == index ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: i == index
+                              ? colors.accent.solid
+                              : colors.mutedText.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

@@ -660,7 +660,7 @@ void main() {
     });
 
     testWidgets(
-      'with periods the headline is the current score; a chip narrows the list',
+      'with periods the card swipes between them and the history follows',
       (tester) async {
         _phone(tester);
         final me = _FakeMe()
@@ -694,27 +694,36 @@ void main() {
               },
               'total_points': 5,
               'records': 1,
-              'rank': null,
+              'rank': 2,
               'out_of': 20,
             }),
           ];
         await tester.pumpWidget(_app(MyPointsPage(repository: me, userId: 42)));
         await tester.pumpAndSettle();
-        final headline = tester.widget<Text>(
-          find.byKey(const ValueKey('points-balance')),
-        );
-        expect(headline.data, '4');
-        expect(find.text('Q2 points · #3 of 24 · All time +9'), findsOneWidget);
-        expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
 
-        await tester.tap(find.byKey(const ValueKey('period-chip-1')));
+        // Opens on the current period, whole term.
+        expect(find.text('Q2 POINTS'), findsOneWidget);
+        expect(
+          find.text('#3 of 24 · Until 28 Feb 2027 · All time +9'),
+          findsOneWidget,
+        );
+        expect(find.text('This term'), findsOneWidget);
+        expect(find.text('This year'), findsNothing);
+        expect(find.text('Q2 one'), findsOneWidget);
+        expect(find.text('Q1 one'), findsNothing);
+
+        // Swipe back to the earlier period: its score, its points only.
+        await tester.fling(
+          find.byKey(const ValueKey('period-carousel')),
+          const Offset(400, 0),
+          1000,
+        );
         await tester.pumpAndSettle();
+        expect(find.text('Q1 POINTS'), findsOneWidget);
+        expect(find.text('Whole term'), findsOneWidget);
+        expect(find.text('This month'), findsNothing);
         expect(find.text('Q1 one'), findsOneWidget);
         expect(find.text('Q2 one'), findsNothing);
-
-        await tester.tap(find.byKey(const ValueKey('period-chip-1')));
-        await tester.pumpAndSettle();
-        expect(find.text('Q2 one'), findsOneWidget);
       },
     );
 

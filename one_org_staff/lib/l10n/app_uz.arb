@@ -679,5 +679,8 @@
   "ppAllTime": "Jami {amount}",
   "ppPeriodPoints": "{name} ballari",
   "whatsNewPeriodsTitle": "Ballar davrlar bo‘yicha",
-  "whatsNewPeriodsBody": "Ballaringiz har chorakda yangidan boshlanadi; o‘rningiz va oldingi davrlarni ko‘ring"
+  "whatsNewPeriodsBody": "Ballaringiz har chorakda yangidan boshlanadi; o‘rningiz va oldingi davrlarni ko‘ring",
+  "ppThisTerm": "Shu chorak",
+  "ppWholeTerm": "Butun chorak",
+  "ppUntil": "{date} gacha"
 }

@@ -679,5 +679,8 @@
   "ppAllTime": "Всего {amount}",
   "ppPeriodPoints": "Баллы: {name}",
   "whatsNewPeriodsTitle": "Баллы по периодам",
-  "whatsNewPeriodsBody": "Счёт начинается заново каждую четверть; смотрите своё место и прошлые периоды"
+  "whatsNewPeriodsBody": "Счёт начинается заново каждую четверть; смотрите своё место и прошлые периоды",
+  "ppThisTerm": "Эта четверть",
+  "ppWholeTerm": "Вся четверть",
+  "ppUntil": "До {date}"
 }

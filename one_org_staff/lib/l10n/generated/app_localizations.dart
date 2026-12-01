@@ -4101,6 +4101,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your score starts over each quarter; see your rank and past periods'**
   String get whatsNewPeriodsBody;
+
+  /// No description provided for @ppThisTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'This term'**
+  String get ppThisTerm;
+
+  /// No description provided for @ppWholeTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole term'**
+  String get ppWholeTerm;
+
+  /// No description provided for @ppUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String ppUntil(String date);
 }
 
 class _AppLocalizationsDelegate

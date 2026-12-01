@@ -1245,5 +1245,15 @@
     }
   },
   "whatsNewPeriodsTitle": "Points by period",
-  "whatsNewPeriodsBody": "Your score starts over each quarter; see your rank and past periods"
+  "whatsNewPeriodsBody": "Your score starts over each quarter; see your rank and past periods",
+  "ppThisTerm": "This term",
+  "ppWholeTerm": "Whole term",
+  "ppUntil": "Until {date}",
+  "@ppUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

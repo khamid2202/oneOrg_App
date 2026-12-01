@@ -2251,4 +2251,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatsNewPeriodsBody =>
       'Your score starts over each quarter; see your rank and past periods';
+
+  @override
+  String get ppThisTerm => 'This term';
+
+  @override
+  String get ppWholeTerm => 'Whole term';
+
+  @override
+  String ppUntil(String date) {
+    return 'Until $date';
+  }
 }

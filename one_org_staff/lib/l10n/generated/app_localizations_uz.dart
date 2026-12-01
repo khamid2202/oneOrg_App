@@ -2219,4 +2219,15 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get whatsNewPeriodsBody =>
       'Ballaringiz har chorakda yangidan boshlanadi; o‘rningiz va oldingi davrlarni ko‘ring';
+
+  @override
+  String get ppThisTerm => 'Shu chorak';
+
+  @override
+  String get ppWholeTerm => 'Butun chorak';
+
+  @override
+  String ppUntil(String date) {
+    return '$date gacha';
+  }
 }

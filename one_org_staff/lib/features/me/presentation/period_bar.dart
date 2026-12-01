@@ -97,7 +97,20 @@ class PeriodBar extends StatefulWidget {
     this.extra,
     this.extraActive = false,
     this.onReset,
+    this.presets = const [
+      PeriodPreset.all,
+      PeriodPreset.month,
+      PeriodPreset.last30,
+      PeriodPreset.year,
+    ],
+    this.labels = const {},
   });
+
+  /// Which preset chips show, in order.
+  final List<PeriodPreset> presets;
+
+  /// Overrides a preset's label, e.g. "All" → "This term".
+  final Map<PeriodPreset, String> labels;
 
   final PeriodSelection value;
   final ValueChanged<PeriodSelection> onChanged;
@@ -138,12 +151,14 @@ class _PeriodBarState extends State<PeriodBar> {
     final l = AppLocalizations.of(context);
     final colors = appColorsOf(context);
     final value = widget.value;
-    final labels = {
+    final names = {
       PeriodPreset.all: l.all,
       PeriodPreset.month: l.thisMonth,
       PeriodPreset.last30: l.last30Days,
       PeriodPreset.year: l.thisYear,
+      ...widget.labels,
     };
+    final labels = {for (final p in widget.presets) p: names[p]!};
     // Hidden behind the sliders button, so the button says so.
     final narrowed = value.preset == null || widget.extraActive;
     final resettable = value.preset != PeriodPreset.all || widget.extraActive;

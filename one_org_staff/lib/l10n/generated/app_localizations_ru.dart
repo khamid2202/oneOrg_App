@@ -2261,4 +2261,15 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get whatsNewPeriodsBody =>
       'Счёт начинается заново каждую четверть; смотрите своё место и прошлые периоды';
+
+  @override
+  String get ppThisTerm => 'Эта четверть';
+
+  @override
+  String get ppWholeTerm => 'Вся четверть';
+
+  @override
+  String ppUntil(String date) {
+    return 'До $date';
+  }
 }
