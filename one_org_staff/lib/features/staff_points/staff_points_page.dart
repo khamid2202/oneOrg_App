@@ -10,25 +10,34 @@ import '../me/presentation/my_points_page.dart';
 import '../me/presentation/period_bar.dart' show signedNumber, toneOf;
 import 'point_periods_page.dart';
 
-enum _Period { week, month, year, all }
+enum _Period { all, today, week, month }
 
-Map<String, Object?> _range(_Period p) {
+/// A preset's days as `(from, to)`; `null` = unbounded ("All").
+(String, String)? _presetDays(_Period p) {
   final n = DateTime.now();
   return switch (p) {
-    _Period.week => {
-      'date_from': isoDay(DateTime(n.year, n.month, n.day - (n.weekday - 1))),
-      'date_to': isoDay(n),
-    },
-    _Period.month => {
-      'date_from': isoDay(DateTime(n.year, n.month, 1)),
-      'date_to': isoDay(DateTime(n.year, n.month + 1, 0)),
-    },
-    _Period.year => {
-      'date_from': '${n.year}-01-01',
-      'date_to': '${n.year}-12-31',
-    },
-    _Period.all => const {},
+    _Period.all => null,
+    _Period.today => (isoDay(n), isoDay(n)),
+    _Period.week => (
+      isoDay(DateTime(n.year, n.month, n.day - (n.weekday - 1))),
+      isoDay(DateTime(n.year, n.month, n.day - (n.weekday - 1) + 6)),
+    ),
+    _Period.month => (
+      isoDay(DateTime(n.year, n.month, 1)),
+      isoDay(DateTime(n.year, n.month + 1, 0)),
+    ),
   };
+}
+
+/// The preset's days cut down to the point period (`null` term = all time).
+/// `null` back means they don't overlap, so the chip hides.
+(String, String)? _clamp(_Period p, PointPeriod? term) {
+  final days = _presetDays(p);
+  if (term == null) return days ?? ('', '');
+  if (days == null) return (term.dateFrom, term.dateTo);
+  final from = days.$1.compareTo(term.dateFrom) < 0 ? term.dateFrom : days.$1;
+  final to = days.$2.compareTo(term.dateTo) > 0 ? term.dateTo : days.$2;
+  return from.compareTo(to) <= 0 ? (from, to) : null;
 }
 
 /// Everyone's points: totals per staff member for a period, and awarding or
@@ -43,10 +52,11 @@ class StaffPointsPage extends StatefulWidget {
 }
 
 class _StaffPointsPageState extends State<StaffPointsPage> {
-  _Period? _period = _Period.month;
+  /// Narrows [_point]: "All" is the whole period.
+  _Period _period = _Period.month;
 
-  /// A point period picked instead of a preset; the page opens on the
-  /// current one, since scores start over each period.
+  /// The point period the chips filter inside (`null` = all time); the page
+  /// opens on the current one, since scores start over each period.
   PointPeriod? _point;
   List<PointPeriod> _points = const [];
   bool _touched = false;
@@ -79,28 +89,65 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
         final picked = _point;
         if (picked != null) {
           _point = periods.where((p) => p.id == picked.id).firstOrNull;
-          if (_point == null) _period = _Period.month;
         }
       });
       final current = periods.where((p) => p.current).firstOrNull;
-      if (!_touched && current != null && _point == null) _pick(point: current);
+      if (!_touched && current != null && _point == null) {
+        _pickTerm(current);
+      }
     } catch (_) {}
   }
 
-  void _pick({_Period? period, PointPeriod? point}) {
+  /// A new period starts the chips over on its whole term.
+  void _pickTerm(PointPeriod? term) {
     setState(() {
-      _period = period;
-      _point = point;
+      _point = term;
+      _period = _Period.all;
     });
     _load();
   }
 
+  void _pickPreset(_Period p) {
+    setState(() => _period = p);
+    _load();
+  }
+
   Map<String, Object?> get _query {
-    final point = _point;
-    if (point != null) {
-      return {'date_from': point.dateFrom, 'date_to': point.dateTo};
-    }
-    return _range(_period ?? _Period.all);
+    final days = _clamp(_period, _point) ?? _clamp(_Period.all, _point);
+    if (days == null || days.$1.isEmpty) return const {};
+    return {'date_from': days.$1, 'date_to': days.$2};
+  }
+
+  Future<void> _choosePeriod() async {
+    final l = AppLocalizations.of(context);
+    final picked = await showModalBottomSheet<(PointPeriod?,)>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final p in _points)
+              ListTile(
+                title: Text(p.current ? '${p.name} · ${l.ppCurrent}' : p.name),
+                subtitle: Text(periodRange(sheet, p)),
+                trailing: _point?.id == p.id
+                    ? const Icon(Icons.check_rounded)
+                    : null,
+                onTap: () => Navigator.pop(sheet, (p,)),
+              ),
+            ListTile(
+              title: Text(l.laAllTime),
+              trailing: _point == null ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(sheet, (null,)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null) return;
+    _touched = true;
+    _pickTerm(picked.$1);
   }
 
   Future<void> _load() async {
@@ -162,10 +209,15 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
           });
     final net = totals.values.fold<int>(0, (s, v) => s + v);
 
-    final current = _points.where((p) => p.current).firstOrNull;
-    final shownPoints = [
-      ?current,
-      if (_point != null && _point!.id != current?.id) _point!,
+    // Chips with no days inside the period (e.g. "Today" in a past term) hide.
+    final presets = [
+      for (final (p, label) in [
+        (_Period.all, _point != null ? l.ppWholeTerm : l.all),
+        (_Period.today, l.today),
+        (_Period.week, l.spThisWeek),
+        (_Period.month, l.laThisMonth),
+      ])
+        if (_clamp(p, _point) != null) (p, label),
     ];
     return SubPage(
       title: l.staffPoints,
@@ -197,27 +249,32 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
                   Wrap(
                     spacing: 6,
                     children: [
-                      for (final point in shownPoints)
-                        ChoiceChip(
-                          label: Text(point.name),
-                          selected: _point?.id == point.id,
-                          onSelected: (_) {
-                            _touched = true;
-                            _pick(point: point);
-                          },
+                      if (_points.isNotEmpty)
+                        ActionChip(
+                          key: const Key('point-period-picker'),
+                          avatar: const Icon(
+                            Icons.date_range_rounded,
+                            size: 18,
+                          ),
+                          label: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(_point?.name ?? l.laAllTime),
+                              const Icon(
+                                Icons.arrow_drop_down_rounded,
+                                size: 18,
+                              ),
+                            ],
+                          ),
+                          onPressed: _choosePeriod,
                         ),
-                      for (final (p, label) in [
-                        (_Period.week, l.spThisWeek),
-                        (_Period.month, l.laThisMonth),
-                        (_Period.year, l.spThisYear),
-                        (_Period.all, l.laAllTime),
-                      ])
+                      for (final (p, label) in presets)
                         ChoiceChip(
                           label: Text(label),
-                          selected: _point == null && _period == p,
+                          selected: _period == p,
                           onSelected: (_) {
                             _touched = true;
-                            _pick(period: p);
+                            _pickPreset(p);
                           },
                         ),
                       FilterChip(

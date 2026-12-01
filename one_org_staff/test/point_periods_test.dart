@@ -9,6 +9,7 @@ import 'package:one_org_staff/app/theme.dart';
 import 'package:one_org_staff/features/auth/domain/auth_repository.dart';
 import 'package:one_org_staff/features/me/domain/my_records.dart';
 import 'package:one_org_staff/features/staff_points/point_periods_page.dart';
+import 'package:one_org_staff/features/staff_points/staff_points_page.dart';
 import 'package:one_org_staff/l10n/generated/app_localizations.dart';
 import 'package:one_org_staff/shared/api_client.dart';
 import 'package:one_org_staff/shared/staff_context.dart';
@@ -190,5 +191,94 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  testWidgets('Staff Points date chips filter inside the picked period', (
+    tester,
+  ) async {
+    String day(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final now = DateTime.now();
+    final current = {
+      'id': 2,
+      'name': 'Now term',
+      'date_from': day(now.subtract(const Duration(days: 40))),
+      'date_to': day(now.add(const Duration(days: 40))),
+      'status': 'open',
+      'is_current': true,
+    };
+    final past = {
+      'id': 1,
+      'name': 'Old term',
+      'date_from': day(now.subtract(const Duration(days: 200))),
+      'date_to': day(now.subtract(const Duration(days: 100))),
+      'status': 'closed',
+      'is_current': false,
+    };
+    final pointQueries = <Map<String, String>>[];
+    final client = MockClient((request) async {
+      final path = request.url.path;
+      if (path.endsWith('/point-periods')) {
+        return http.Response(
+          jsonEncode({
+            'ok': true,
+            'result': [current, past],
+          }),
+          200,
+        );
+      }
+      if (path.endsWith('/user-points')) {
+        pointQueries.add(request.url.queryParameters);
+      }
+      return http.Response(jsonEncode({'ok': true, 'result': []}), 200);
+    });
+    final ctx = StaffContext(
+      api: ApiClient(
+        client: client,
+        baseUrl: 'https://api.test',
+        readToken: () async => 'token',
+      ),
+      profile: AppUserProfile(
+        id: 1,
+        fullName: 'A B',
+        subtitle: '',
+        email: '',
+        phone: '',
+        department: '',
+        joinedDate: '',
+        roles: const [],
+        permissions: const ['user_points.read'],
+      ),
+      loadAcademicYears: () async => const [],
+    );
+
+    await tester.pumpWidget(_app(StaffPointsPage(ctx: ctx, me: null)));
+    await tester.pumpAndSettle();
+
+    // Opens on the current period, whole term, chips inside it.
+    expect(find.text('Now term'), findsOneWidget);
+    expect(find.text('Whole term'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(pointQueries.last['date_from'], current['date_from']);
+    expect(pointQueries.last['date_to'], current['date_to']);
+
+    // A past period: only its whole term is left.
+    await tester.tap(find.byKey(const Key('point-period-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Old term'));
+    await tester.pumpAndSettle();
+    expect(find.text('Today'), findsNothing);
+    expect(find.text('Whole term'), findsOneWidget);
+    expect(pointQueries.last['date_from'], past['date_from']);
+    expect(pointQueries.last['date_to'], past['date_to']);
+
+    // All time: no date bounds, chips back.
+    await tester.tap(find.byKey(const Key('point-period-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All time').last);
+    await tester.pumpAndSettle();
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(pointQueries.last.containsKey('date_from'), isFalse);
   });
 }
