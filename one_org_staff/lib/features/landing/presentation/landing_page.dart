@@ -48,6 +48,7 @@ import 'package:one_org_staff/features/notifications/presentation/notification_b
 import 'package:one_org_staff/features/notifications/presentation/notification_permission_sheet.dart';
 import 'package:one_org_staff/features/notifications/presentation/notifications_page.dart';
 import 'package:one_org_staff/features/point_report/presentation/point_report_page.dart';
+import 'package:one_org_staff/features/ratings/ratings_page.dart';
 import 'package:one_org_staff/features/reset_grades/reset_grades_page.dart';
 import 'package:one_org_staff/features/rewards/presentation/rewards_page.dart';
 import 'package:one_org_staff/features/attendance_check/attendance_check_page.dart';
@@ -766,6 +767,7 @@ class _LandingPageState extends State<LandingPage> {
     AppItem.myPoints => _pointsTab,
     AppItem.myFundings => _fundingsTab,
     // Pushed over the shell by [_openItem]; never a tab.
+    AppItem.ratings ||
     AppItem.calendar ||
     AppItem.myLessonAnalysis ||
     AppItem.lessonAnalysis ||
@@ -816,6 +818,7 @@ class _LandingPageState extends State<LandingPage> {
     if (ctx == null) return;
     final me = widget.controller.me;
     final page = switch (item) {
+      AppItem.ratings => RatingsPage(ctx: ctx),
       AppItem.calendar => CalendarPage(ctx: ctx),
       AppItem.myLessonAnalysis => MyLessonAnalysisPage(ctx: ctx),
       AppItem.lessonAnalysis => LessonAnalysisPage(ctx: ctx),

@@ -1255,5 +1255,127 @@
         "type": "String"
       }
     }
-  }
+  },
+  "rtTitle": "Ratings",
+  "rtColleague": "Colleague",
+  "rtStudent": "Student",
+  "rtAuthority": "Authority",
+  "rtMyScore": "My score",
+  "rtNoCycle": "No open cycle",
+  "rtRatesNobody": "Your role doesn't rate anyone yet.",
+  "rtProgress": "{done} / {total} rated",
+  "@rtProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rtClosesIn": "{title} closes in",
+  "@rtClosesIn": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "rtClosed": "{title} has closed",
+  "@rtClosed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "rtDays": "days",
+  "rtHours": "hours",
+  "rtMinutes": "minutes",
+  "rtSeconds": "seconds",
+  "rtAllRated": "You've rated everyone: no points off.",
+  "rtPenaltyWarning": "{left, plural, =1{1 person} other{{left} people}} left to rate. If it closes now, you lose {left} × {per} = {points} points.",
+  "@rtPenaltyWarning": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "per": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "rtNotRated": "Not rated",
+  "rtNobody": "There's nobody you can rate in this cycle.",
+  "rtRatedEveryone": "You've rated everyone. Thank you!",
+  "rtNothingMatches": "Nothing matches",
+  "rtNoQuestions": "This cycle has no categories yet.",
+  "rtSaved": "Saved your rating of {name}",
+  "@rtSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rtSaveFailed": "Couldn't save the rating",
+  "rtLeaveTitle": "Leave without submitting?",
+  "rtLeaveBody": "The scores you picked here will be lost.",
+  "rtLeave": "Leave",
+  "rtQuestionOf": "Question {number} of {total}",
+  "@rtQuestionOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rtDontKnow": "I don't know",
+  "rtSubmit": "Submit",
+  "rtNoScore": "No one has rated you yet.",
+  "rtTotal": "Total points",
+  "rtStillOpen": "Still open",
+  "rtStanding": "Standing",
+  "rtNotRanked": "Not ranked",
+  "rtBehind": "Behind",
+  "rtBehindRank": "Behind #{rank}",
+  "@rtBehindRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "rtFirst": "You're first",
+  "rtAhead": "Ahead",
+  "rtAheadRank": "Ahead of #{rank}",
+  "@rtAheadRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "rtPenaltyIncluded": "Includes −{points}: {missed} not rated × {per}",
+  "@rtPenaltyIncluded": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "missed": {
+        "type": "int"
+      },
+      "per": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsNewRatingsBody": "Rate your colleagues while a cycle is open, and see your own score"
 }

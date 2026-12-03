@@ -10,6 +10,7 @@ enum AppItem {
   myPlan,
   myPoints,
   myFundings,
+  ratings,
   exams,
   timetable,
   rewards,
@@ -29,6 +30,7 @@ enum AppItem {
 
 /// Pages opened over the shell (with a back arrow) instead of as a tab.
 const pushedItems = {
+  AppItem.ratings,
   AppItem.calendar,
   AppItem.myLessonAnalysis,
   AppItem.lessonAnalysis,
@@ -80,6 +82,8 @@ class AppAccess {
     AppItem.rewards => false,
     AppItem.colleagues => true,
     AppItem.pointReport => _teacher || _any(const ['lesson_grades.read']),
+    // Open to everyone; the API checks `ratings.rate_as_*` per cycle.
+    AppItem.ratings => true,
     // `GET /calendar` needs no permission.
     AppItem.calendar => true,
     // The API scopes the list to the teacher's own lessons.
@@ -103,6 +107,7 @@ class AppAccess {
     AppItem.myPlan,
     AppItem.myPoints,
     AppItem.myFundings,
+    AppItem.ratings,
     AppItem.myLessonAnalysis,
     AppItem.exams,
     AppItem.timetable,

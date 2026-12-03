@@ -2230,4 +2230,147 @@ class AppLocalizationsUz extends AppLocalizations {
   String ppUntil(String date) {
     return '$date gacha';
   }
+
+  @override
+  String get rtTitle => 'Reyting';
+
+  @override
+  String get rtColleague => 'Hamkasblar';
+
+  @override
+  String get rtStudent => 'O‘quvchilar';
+
+  @override
+  String get rtAuthority => 'Rahbariyat';
+
+  @override
+  String get rtMyScore => 'Mening ballim';
+
+  @override
+  String get rtNoCycle => 'Ochiq sikl yo‘q';
+
+  @override
+  String get rtRatesNobody =>
+      'Sizning rolingiz hozircha hech kimni baholamaydi.';
+
+  @override
+  String rtProgress(int done, int total) {
+    return '$done / $total baholandi';
+  }
+
+  @override
+  String rtClosesIn(String title) {
+    return '$title yopilishiga qoldi';
+  }
+
+  @override
+  String rtClosed(String title) {
+    return '$title yopildi';
+  }
+
+  @override
+  String get rtDays => 'kun';
+
+  @override
+  String get rtHours => 'soat';
+
+  @override
+  String get rtMinutes => 'daqiqa';
+
+  @override
+  String get rtSeconds => 'soniya';
+
+  @override
+  String get rtAllRated => 'Hammani baholadingiz: ball ayirilmaydi.';
+
+  @override
+  String rtPenaltyWarning(int left, int per, int points) {
+    return 'Yana $left kishini baholash kerak. Hozir yopilsa, $left × $per = $points ball yo‘qotasiz.';
+  }
+
+  @override
+  String get rtNotRated => 'Baholanmagan';
+
+  @override
+  String get rtNobody => 'Bu siklda baholaydigan odam yo‘q.';
+
+  @override
+  String get rtRatedEveryone => 'Hammani baholadingiz. Rahmat!';
+
+  @override
+  String get rtNothingMatches => 'Hech narsa topilmadi';
+
+  @override
+  String get rtNoQuestions => 'Bu siklda hali toifalar yo‘q.';
+
+  @override
+  String rtSaved(String name) {
+    return 'Baho saqlandi: $name';
+  }
+
+  @override
+  String get rtSaveFailed => 'Bahoni saqlab bo‘lmadi';
+
+  @override
+  String get rtLeaveTitle => 'Yubormasdan chiqasizmi?';
+
+  @override
+  String get rtLeaveBody => 'Tanlangan baholar saqlanmaydi.';
+
+  @override
+  String get rtLeave => 'Chiqish';
+
+  @override
+  String rtQuestionOf(int number, int total) {
+    return '$total tadan $number-savol';
+  }
+
+  @override
+  String get rtDontKnow => 'Bilmayman';
+
+  @override
+  String get rtSubmit => 'Yuborish';
+
+  @override
+  String get rtNoScore => 'Sizni hali hech kim baholamagan.';
+
+  @override
+  String get rtTotal => 'Jami ball';
+
+  @override
+  String get rtStillOpen => 'Hali ochiq';
+
+  @override
+  String get rtStanding => 'O‘rin';
+
+  @override
+  String get rtNotRanked => 'O‘rin yo‘q';
+
+  @override
+  String get rtBehind => 'Ortda';
+
+  @override
+  String rtBehindRank(int rank) {
+    return '$rank-o‘ringacha';
+  }
+
+  @override
+  String get rtFirst => 'Siz birinchisiz';
+
+  @override
+  String get rtAhead => 'Oldinda';
+
+  @override
+  String rtAheadRank(int rank) {
+    return '$rank-o‘rindan oldinda';
+  }
+
+  @override
+  String rtPenaltyIncluded(int points, int missed, int per) {
+    return '−$points bilan: $missed baholanmagan × $per';
+  }
+
+  @override
+  String get whatsNewRatingsBody =>
+      'Sikl ochiq paytda hamkasblaringizni baholang va o‘z ballingizni ko‘ring';
 }

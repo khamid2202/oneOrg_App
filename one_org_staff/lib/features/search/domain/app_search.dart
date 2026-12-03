@@ -111,6 +111,18 @@ const searchCatalog = [
     'деньги',
     'путешествия',
   ]),
+  SearchEntry.item(AppItem.ratings, [
+    'ratings',
+    'rate colleagues',
+    'my score',
+    'standing',
+    'reyting',
+    'baholash',
+    'hamkasblarni baholash',
+    'рейтинг',
+    'оценка коллег',
+    'мой балл',
+  ]),
   SearchEntry.item(AppItem.exams, [
     'exam',
     'test',

@@ -2272,4 +2272,146 @@ class AppLocalizationsRu extends AppLocalizations {
   String ppUntil(String date) {
     return 'До $date';
   }
+
+  @override
+  String get rtTitle => 'Рейтинг';
+
+  @override
+  String get rtColleague => 'Коллеги';
+
+  @override
+  String get rtStudent => 'Ученики';
+
+  @override
+  String get rtAuthority => 'Руководство';
+
+  @override
+  String get rtMyScore => 'Мой балл';
+
+  @override
+  String get rtNoCycle => 'Нет открытого цикла';
+
+  @override
+  String get rtRatesNobody => 'Ваша роль пока никого не оценивает.';
+
+  @override
+  String rtProgress(int done, int total) {
+    return 'Оценено $done / $total';
+  }
+
+  @override
+  String rtClosesIn(String title) {
+    return '$title: до закрытия';
+  }
+
+  @override
+  String rtClosed(String title) {
+    return '$title: цикл закрыт';
+  }
+
+  @override
+  String get rtDays => 'дни';
+
+  @override
+  String get rtHours => 'часы';
+
+  @override
+  String get rtMinutes => 'минуты';
+
+  @override
+  String get rtSeconds => 'секунды';
+
+  @override
+  String get rtAllRated => 'Вы оценили всех: баллы не снимаются.';
+
+  @override
+  String rtPenaltyWarning(int left, int per, int points) {
+    return 'Осталось оценить: $left. Если цикл закроется сейчас, вы потеряете $left × $per = $points баллов.';
+  }
+
+  @override
+  String get rtNotRated => 'Не оценены';
+
+  @override
+  String get rtNobody => 'В этом цикле вам некого оценивать.';
+
+  @override
+  String get rtRatedEveryone => 'Вы оценили всех. Спасибо!';
+
+  @override
+  String get rtNothingMatches => 'Ничего не найдено';
+
+  @override
+  String get rtNoQuestions => 'В этом цикле пока нет категорий.';
+
+  @override
+  String rtSaved(String name) {
+    return 'Оценка сохранена: $name';
+  }
+
+  @override
+  String get rtSaveFailed => 'Не удалось сохранить оценку';
+
+  @override
+  String get rtLeaveTitle => 'Выйти без отправки?';
+
+  @override
+  String get rtLeaveBody => 'Выбранные оценки не сохранятся.';
+
+  @override
+  String get rtLeave => 'Выйти';
+
+  @override
+  String rtQuestionOf(int number, int total) {
+    return 'Вопрос $number из $total';
+  }
+
+  @override
+  String get rtDontKnow => 'Не знаю';
+
+  @override
+  String get rtSubmit => 'Отправить';
+
+  @override
+  String get rtNoScore => 'Вас пока никто не оценил.';
+
+  @override
+  String get rtTotal => 'Всего баллов';
+
+  @override
+  String get rtStillOpen => 'Ещё открыт';
+
+  @override
+  String get rtStanding => 'Место';
+
+  @override
+  String get rtNotRanked => 'Нет места';
+
+  @override
+  String get rtBehind => 'Отставание';
+
+  @override
+  String rtBehindRank(int rank) {
+    return 'До $rank-го места';
+  }
+
+  @override
+  String get rtFirst => 'Вы первые';
+
+  @override
+  String get rtAhead => 'Отрыв';
+
+  @override
+  String rtAheadRank(int rank) {
+    return 'Отрыв от $rank-го';
+  }
+
+  @override
+  String rtPenaltyIncluded(int points, int missed, int per) {
+    return 'Включая −$points: не оценено $missed × $per';
+  }
+
+  @override
+  String get whatsNewRatingsBody =>
+      'Оценивайте коллег, пока цикл открыт, и смотрите свой балл';
 }

@@ -2262,4 +2262,152 @@ class AppLocalizationsEn extends AppLocalizations {
   String ppUntil(String date) {
     return 'Until $date';
   }
+
+  @override
+  String get rtTitle => 'Ratings';
+
+  @override
+  String get rtColleague => 'Colleague';
+
+  @override
+  String get rtStudent => 'Student';
+
+  @override
+  String get rtAuthority => 'Authority';
+
+  @override
+  String get rtMyScore => 'My score';
+
+  @override
+  String get rtNoCycle => 'No open cycle';
+
+  @override
+  String get rtRatesNobody => 'Your role doesn\'t rate anyone yet.';
+
+  @override
+  String rtProgress(int done, int total) {
+    return '$done / $total rated';
+  }
+
+  @override
+  String rtClosesIn(String title) {
+    return '$title closes in';
+  }
+
+  @override
+  String rtClosed(String title) {
+    return '$title has closed';
+  }
+
+  @override
+  String get rtDays => 'days';
+
+  @override
+  String get rtHours => 'hours';
+
+  @override
+  String get rtMinutes => 'minutes';
+
+  @override
+  String get rtSeconds => 'seconds';
+
+  @override
+  String get rtAllRated => 'You\'ve rated everyone: no points off.';
+
+  @override
+  String rtPenaltyWarning(int left, int per, int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left people',
+      one: '1 person',
+    );
+    return '$_temp0 left to rate. If it closes now, you lose $left × $per = $points points.';
+  }
+
+  @override
+  String get rtNotRated => 'Not rated';
+
+  @override
+  String get rtNobody => 'There\'s nobody you can rate in this cycle.';
+
+  @override
+  String get rtRatedEveryone => 'You\'ve rated everyone. Thank you!';
+
+  @override
+  String get rtNothingMatches => 'Nothing matches';
+
+  @override
+  String get rtNoQuestions => 'This cycle has no categories yet.';
+
+  @override
+  String rtSaved(String name) {
+    return 'Saved your rating of $name';
+  }
+
+  @override
+  String get rtSaveFailed => 'Couldn\'t save the rating';
+
+  @override
+  String get rtLeaveTitle => 'Leave without submitting?';
+
+  @override
+  String get rtLeaveBody => 'The scores you picked here will be lost.';
+
+  @override
+  String get rtLeave => 'Leave';
+
+  @override
+  String rtQuestionOf(int number, int total) {
+    return 'Question $number of $total';
+  }
+
+  @override
+  String get rtDontKnow => 'I don\'t know';
+
+  @override
+  String get rtSubmit => 'Submit';
+
+  @override
+  String get rtNoScore => 'No one has rated you yet.';
+
+  @override
+  String get rtTotal => 'Total points';
+
+  @override
+  String get rtStillOpen => 'Still open';
+
+  @override
+  String get rtStanding => 'Standing';
+
+  @override
+  String get rtNotRanked => 'Not ranked';
+
+  @override
+  String get rtBehind => 'Behind';
+
+  @override
+  String rtBehindRank(int rank) {
+    return 'Behind #$rank';
+  }
+
+  @override
+  String get rtFirst => 'You\'re first';
+
+  @override
+  String get rtAhead => 'Ahead';
+
+  @override
+  String rtAheadRank(int rank) {
+    return 'Ahead of #$rank';
+  }
+
+  @override
+  String rtPenaltyIncluded(int points, int missed, int per) {
+    return 'Includes −$points: $missed not rated × $per';
+  }
+
+  @override
+  String get whatsNewRatingsBody =>
+      'Rate your colleagues while a cycle is open, and see your own score';
 }

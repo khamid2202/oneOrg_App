@@ -4119,6 +4119,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Until {date}'**
   String ppUntil(String date);
+
+  /// No description provided for @rtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get rtTitle;
+
+  /// No description provided for @rtColleague.
+  ///
+  /// In en, this message translates to:
+  /// **'Colleague'**
+  String get rtColleague;
+
+  /// No description provided for @rtStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get rtStudent;
+
+  /// No description provided for @rtAuthority.
+  ///
+  /// In en, this message translates to:
+  /// **'Authority'**
+  String get rtAuthority;
+
+  /// No description provided for @rtMyScore.
+  ///
+  /// In en, this message translates to:
+  /// **'My score'**
+  String get rtMyScore;
+
+  /// No description provided for @rtNoCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'No open cycle'**
+  String get rtNoCycle;
+
+  /// No description provided for @rtRatesNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role doesn\'t rate anyone yet.'**
+  String get rtRatesNobody;
+
+  /// No description provided for @rtProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} rated'**
+  String rtProgress(int done, int total);
+
+  /// No description provided for @rtClosesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} closes in'**
+  String rtClosesIn(String title);
+
+  /// No description provided for @rtClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} has closed'**
+  String rtClosed(String title);
+
+  /// No description provided for @rtDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get rtDays;
+
+  /// No description provided for @rtHours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get rtHours;
+
+  /// No description provided for @rtMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get rtMinutes;
+
+  /// No description provided for @rtSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'seconds'**
+  String get rtSeconds;
+
+  /// No description provided for @rtAllRated.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve rated everyone: no points off.'**
+  String get rtAllRated;
+
+  /// No description provided for @rtPenaltyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{left, plural, =1{1 person} other{{left} people}} left to rate. If it closes now, you lose {left} × {per} = {points} points.'**
+  String rtPenaltyWarning(int left, int per, int points);
+
+  /// No description provided for @rtNotRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not rated'**
+  String get rtNotRated;
+
+  /// No description provided for @rtNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s nobody you can rate in this cycle.'**
+  String get rtNobody;
+
+  /// No description provided for @rtRatedEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve rated everyone. Thank you!'**
+  String get rtRatedEveryone;
+
+  /// No description provided for @rtNothingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get rtNothingMatches;
+
+  /// No description provided for @rtNoQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'This cycle has no categories yet.'**
+  String get rtNoQuestions;
+
+  /// No description provided for @rtSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved your rating of {name}'**
+  String rtSaved(String name);
+
+  /// No description provided for @rtSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the rating'**
+  String get rtSaveFailed;
+
+  /// No description provided for @rtLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without submitting?'**
+  String get rtLeaveTitle;
+
+  /// No description provided for @rtLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The scores you picked here will be lost.'**
+  String get rtLeaveBody;
+
+  /// No description provided for @rtLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get rtLeave;
+
+  /// No description provided for @rtQuestionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number} of {total}'**
+  String rtQuestionOf(int number, int total);
+
+  /// No description provided for @rtDontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know'**
+  String get rtDontKnow;
+
+  /// No description provided for @rtSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get rtSubmit;
+
+  /// No description provided for @rtNoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has rated you yet.'**
+  String get rtNoScore;
+
+  /// No description provided for @rtTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total points'**
+  String get rtTotal;
+
+  /// No description provided for @rtStillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open'**
+  String get rtStillOpen;
+
+  /// No description provided for @rtStanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Standing'**
+  String get rtStanding;
+
+  /// No description provided for @rtNotRanked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ranked'**
+  String get rtNotRanked;
+
+  /// No description provided for @rtBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get rtBehind;
+
+  /// No description provided for @rtBehindRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind #{rank}'**
+  String rtBehindRank(int rank);
+
+  /// No description provided for @rtFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re first'**
+  String get rtFirst;
+
+  /// No description provided for @rtAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahead'**
+  String get rtAhead;
+
+  /// No description provided for @rtAheadRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahead of #{rank}'**
+  String rtAheadRank(int rank);
+
+  /// No description provided for @rtPenaltyIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes −{points}: {missed} not rated × {per}'**
+  String rtPenaltyIncluded(int points, int missed, int per);
+
+  /// No description provided for @whatsNewRatingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your colleagues while a cycle is open, and see your own score'**
+  String get whatsNewRatingsBody;
 }
 
 class _AppLocalizationsDelegate

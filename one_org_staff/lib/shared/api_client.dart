@@ -87,6 +87,17 @@ class ApiClient {
     return _decode(response);
   }
 
+  Future<dynamic> put(String path, [Object? body]) async {
+    final response = await _client
+        .put(
+          _uri(path, null),
+          headers: await _headers(),
+          body: jsonEncode(body ?? const {}),
+        )
+        .timeout(_timeout);
+    return _decode(response);
+  }
+
   Future<dynamic> patch(String path, [Object? body]) async {
     final response = await _client
         .patch(

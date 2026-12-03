@@ -12,6 +12,15 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-02 — Staff ratings
+
+- **Ratings** (`lib/features/ratings/`), a Home tile and search entry for everyone: a countdown per open cycle with the missed-rating penalty warning, My score, and a card per kind the person rates in (`ratings.rate_as_*`). Colleague and authority cycles open a grid of people (rated ones sink and can't be reopened), then one question at a time: score buttons move on by themselves, a slider when a category has no set points, a typed score, and "I don't know" to leave a question out.
+- **My score**: the latest cycle of each kind added up, rank and gaps from `/my-ratings/standing`, and the points of each kind with any penalty.
+- Cycles and categories are managed on the web. Student (class) voting isn't built on either.
+- `ApiClient.put`. What's new entry. All labels in English, Uzbek and Russian.
+
+---
+
 ## 2026-11-28 — Lesson plans, grade trend, team grading and class history
 
 - **Version 1.0.11 (build 16)** in `pubspec.yaml`, for this release.
