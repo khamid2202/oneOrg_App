@@ -231,12 +231,6 @@ class ExamGradingViewState extends State<ExamGradingView> {
     return leave == true;
   }
 
-  Future<void> _handleBack() async {
-    if (await confirmDiscard()) {
-      widget.onBack();
-    }
-  }
-
   Future<void> _save() async {
     // Any field still holding a rejected entry reverts on blur, so the diff
     // below never sees a number the exam would not accept.
@@ -324,7 +318,8 @@ class ExamGradingViewState extends State<ExamGradingView> {
             Row(
               children: [
                 IconButton(
-                  onPressed: _handleBack,
+                  // The view above asks before discarding edits.
+                  onPressed: widget.onBack,
                   icon: const Icon(Icons.chevron_left_rounded),
                   tooltip: 'Back to exams',
                 ),

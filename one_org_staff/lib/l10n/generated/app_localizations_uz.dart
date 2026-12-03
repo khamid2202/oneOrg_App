@@ -2373,4 +2373,9 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get whatsNewRatingsBody =>
       'Sikl ochiq paytda hamkasblaringizni baholang va o‘z ballingizni ko‘ring';
+
+  @override
+  String rtTypeScore(String min, String max) {
+    return 'Yoki ball yozing: $min dan $max gacha';
+  }
 }

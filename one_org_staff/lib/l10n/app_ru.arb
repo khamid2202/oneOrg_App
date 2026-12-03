@@ -723,5 +723,6 @@
   "rtAhead": "Отрыв",
   "rtAheadRank": "Отрыв от {rank}-го",
   "rtPenaltyIncluded": "Включая −{points}: не оценено {missed} × {per}",
-  "whatsNewRatingsBody": "Оценивайте коллег, пока цикл открыт, и смотрите свой балл"
+  "whatsNewRatingsBody": "Оценивайте коллег, пока цикл открыт, и смотрите свой балл",
+  "rtTypeScore": "Или введите балл от {min} до {max}"
 }

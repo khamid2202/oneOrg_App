@@ -2410,4 +2410,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatsNewRatingsBody =>
       'Rate your colleagues while a cycle is open, and see your own score';
+
+  @override
+  String rtTypeScore(String min, String max) {
+    return 'Or type a score, $min to $max';
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:one_org_staff/app/tab_back.dart';
 import 'package:one_org_staff/app/swipe_back_detector.dart';
 import 'package:one_org_staff/app/theme.dart';
 import 'package:one_org_staff/features/MyLessons/lesson_points_repository.dart';
@@ -128,16 +129,23 @@ class _ExamsPageState extends State<ExamsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SwipeBackDetector(
-      enabled: _section != ExamsSection.hub,
-      onSwipeBack: _goToHub,
-      underneathChild: Padding(
-        padding: _pagePadding,
-        child: _buildHub(context),
+    return TabBackHandler(
+      hasStep: _section != ExamsSection.hub,
+      onBack: () {
+        _goToHub();
+        return true;
+      },
+      child: SwipeBackDetector(
+        enabled: _section != ExamsSection.hub,
+        onSwipeBack: _goToHub,
+        underneathChild: Padding(
+          padding: _pagePadding,
+          child: _buildHub(context),
+        ),
+        child: _section == ExamsSection.hub
+            ? const SizedBox.shrink()
+            : Padding(padding: _pagePadding, child: _buildSection()),
       ),
-      child: _section == ExamsSection.hub
-          ? const SizedBox.shrink()
-          : Padding(padding: _pagePadding, child: _buildSection()),
     );
   }
 

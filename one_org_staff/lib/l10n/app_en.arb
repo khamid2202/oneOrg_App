@@ -1377,5 +1377,16 @@
       }
     }
   },
-  "whatsNewRatingsBody": "Rate your colleagues while a cycle is open, and see your own score"
+  "whatsNewRatingsBody": "Rate your colleagues while a cycle is open, and see your own score",
+  "rtTypeScore": "Or type a score, {min} to {max}",
+  "@rtTypeScore": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  }
 }

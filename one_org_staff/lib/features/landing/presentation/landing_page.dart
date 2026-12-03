@@ -1101,6 +1101,8 @@ class _LandingPageState extends State<LandingPage> {
                             key: ValueKey(_selectedIndex),
                             enabled: _selectedIndex != _homeTab,
                             onSwipeBack: () {
+                              // A page's own step first, as with back.
+                              if (TabBackScope.dispatch(_backHandlers)) return;
                               setState(() {
                                 _returningViaSwipe = true;
                                 _select(_homeTab);

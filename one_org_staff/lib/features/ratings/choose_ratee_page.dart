@@ -30,7 +30,7 @@ class RateeAvatar extends StatelessWidget {
         .toUpperCase();
     return CircleAvatar(
       radius: radius,
-      backgroundColor: colors.accent.softBg,
+      backgroundColor: colors.accent.solid.withValues(alpha: 0.16),
       foregroundImage: url == null ? null : NetworkImage(url),
       onForegroundImageError: url == null ? null : (_, _) {},
       child: Text(

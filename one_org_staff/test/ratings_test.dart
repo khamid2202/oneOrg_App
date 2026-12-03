@@ -279,6 +279,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Cycle closed'), findsOneWidget);
     expect(find.text('Punctual'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Teamwork'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Leave without submitting?'), findsOneWidget);

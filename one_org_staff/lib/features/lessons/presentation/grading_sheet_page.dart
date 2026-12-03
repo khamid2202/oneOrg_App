@@ -86,6 +86,14 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
     _toast(l.scoresSaved, ToastKind.success);
   }
 
+  void _leave() {
+    if (_sheet.hasUnsavedEdits) {
+      _confirmLeave();
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
   Future<void> _confirmLeave() async {
     final l = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
@@ -115,9 +123,13 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
       listenable: _sheet,
       builder: (context, _) {
         return PopScope(
-          canPop: !_sheet.hasUnsavedEdits,
+          canPop: _step == _Step.attendance && !_sheet.hasUnsavedEdits,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _confirmLeave();
+            if (didPop) return;
+            // The system back undoes Next first; the arrow always leaves.
+            _step == _Step.scores
+                ? setState(() => _step = _Step.attendance)
+                : _confirmLeave();
           },
           child: Scaffold(
             body: SafeArea(
@@ -173,7 +185,7 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
         children: [
           IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () => Navigator.maybePop(context),
+            onPressed: _leave,
           ),
           Expanded(
             child: Text(
@@ -426,7 +438,7 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                 ),
-                onPressed: () => Navigator.maybePop(context),
+                onPressed: _leave,
                 child: Text(l.skip),
               ),
             ),

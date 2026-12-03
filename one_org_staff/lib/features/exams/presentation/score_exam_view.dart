@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:one_org_staff/app/tab_back.dart';
 import 'package:one_org_staff/app/swipe_back_detector.dart';
 import 'package:one_org_staff/app/theme.dart';
 import 'package:one_org_staff/features/MyLessons/lesson_points_repository.dart';
@@ -167,61 +168,68 @@ class _ScoreExamViewState extends State<ScoreExamView> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<ScoreExamData>(
-      future: _dataFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ExamHeader(
-                title: 'Exam Results',
-                subtitle: 'Select an exam period to view and grade exams',
-                onBack: widget.onBack,
-              ),
-              const SizedBox(height: 24),
-              const SizedBox(
-                height: 200,
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ],
-          );
-        }
-
-        if (snapshot.hasError) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ExamHeader(
-                title: 'Exam Results',
-                subtitle: 'Select an exam period to view and grade exams',
-                onBack: widget.onBack,
-              ),
-              const SizedBox(height: 16),
-              ExamErrorState(
-                message: examErrorMessage(
-                  snapshot.error,
-                  'Failed to load exam results',
-                ),
-                onRetry: _retry,
-              ),
-            ],
-          );
-        }
-
-        final data = snapshot.data!;
-
-        // A nested detector so a swipe inside the grading sheet steps back to
-        // the exam list rather than all the way out of the feature.
-        return SwipeBackDetector(
-          enabled: _target != null,
-          onSwipeBack: _closeGrading,
-          underneathChild: _buildBrowser(data),
-          child: _target == null
-              ? const SizedBox.shrink()
-              : _buildGrading(data, _target!),
-        );
+    return TabBackHandler(
+      // Grading, then the period's exams, then the periods.
+      onBack: () {
+        _back();
+        return true;
       },
+      child: FutureBuilder<ScoreExamData>(
+        future: _dataFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExamHeader(
+                  title: 'Exam Results',
+                  subtitle: 'Select an exam period to view and grade exams',
+                  onBack: widget.onBack,
+                ),
+                const SizedBox(height: 24),
+                const SizedBox(
+                  height: 200,
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExamHeader(
+                  title: 'Exam Results',
+                  subtitle: 'Select an exam period to view and grade exams',
+                  onBack: widget.onBack,
+                ),
+                const SizedBox(height: 16),
+                ExamErrorState(
+                  message: examErrorMessage(
+                    snapshot.error,
+                    'Failed to load exam results',
+                  ),
+                  onRetry: _retry,
+                ),
+              ],
+            );
+          }
+
+          final data = snapshot.data!;
+
+          // A nested detector so a swipe inside the grading sheet steps back to
+          // the exam list rather than all the way out of the feature.
+          return SwipeBackDetector(
+            enabled: _target != null,
+            onSwipeBack: _closeGrading,
+            underneathChild: _buildBrowser(data),
+            child: _target == null
+                ? const SizedBox.shrink()
+                : _buildGrading(data, _target!),
+          );
+        },
+      ),
     );
   }
 

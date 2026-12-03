@@ -120,9 +120,10 @@ class _RatePageState extends State<RatePage> {
     final skipped = answer != null && answer.points == null;
     final url = person.pictureUrl;
     return PopScope(
-      canPop: _answers.isEmpty && !_busy,
+      canPop: _step == 0 && _answers.isEmpty && !_busy,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_busy) _leave();
+        if (didPop || _busy) return;
+        _step > 0 ? _go(_step - 1) : _leave();
       },
       child: SubPage(
         title: widget.cycle.title,
@@ -469,9 +470,16 @@ class _ScoreInputState extends State<_ScoreInput> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 110,
-    child: TextField(
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = appColorsOf(context);
+    String show(int v) => showScore(v, signed: _min < 0);
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return TextField(
       key: const ValueKey('score-input'),
       controller: _text,
       focusNode: _focus,
@@ -494,14 +502,24 @@ class _ScoreInputState extends State<_ScoreInput> {
       ),
       decoration: InputDecoration(
         isDense: true,
-        hintText: '$_min…$_max',
+        filled: true,
+        fillColor: colors.card,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+        border: border(colors.line),
+        enabledBorder: border(colors.line),
+        focusedBorder: border(colors.accent.solid, 1.5),
+        hintText: l.rtTypeScore(show(_min), show(_max)),
+        hintMaxLines: 1,
         hintStyle: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: appColorsOf(context).mutedText.withValues(alpha: 0.7),
+          color: colors.mutedText,
         ),
       ),
       onChanged: _typed,
-    ),
-  );
+    );
+  }
 }

@@ -12,6 +12,15 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-03 — Back goes one step at a time
+
+- Android's back button stepped out of the whole tab (often to Schedule) from a student's profile, any Exams step and their inner pages. `TabBackHandler` now covers them, and works on pushed pages too (a student opened from search).
+- Grading sheet: back on Scores returns to Attendance; the arrow and Skip still leave. Ratings: back goes to the previous question.
+- Swiping in from the edge undoes a page's own step before going Home. Discarding exam scores with the arrow asks once, not twice.
+- Ratings: the typed score is a full-width field; initials readable in dark mode.
+
+---
+
 ## 2026-12-02 — Staff ratings
 
 - **Ratings** (`lib/features/ratings/`), a Home tile and search entry for everyone: a countdown per open cycle with the missed-rating penalty warning, My score, and a card per kind the person rates in (`ratings.rate_as_*`). Colleague and authority cycles open a grid of people (rated ones sink and can't be reopened), then one question at a time: score buttons move on by themselves, a slider when a category has no set points, a typed score, and "I don't know" to leave a question out.

@@ -2414,4 +2414,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get whatsNewRatingsBody =>
       'Оценивайте коллег, пока цикл открыт, и смотрите свой балл';
+
+  @override
+  String rtTypeScore(String min, String max) {
+    return 'Или введите балл от $min до $max';
+  }
 }

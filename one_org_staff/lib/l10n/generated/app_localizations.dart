@@ -4365,6 +4365,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate your colleagues while a cycle is open, and see your own score'**
   String get whatsNewRatingsBody;
+
+  /// No description provided for @rtTypeScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type a score, {min} to {max}'**
+  String rtTypeScore(String min, String max);
 }
 
 class _AppLocalizationsDelegate

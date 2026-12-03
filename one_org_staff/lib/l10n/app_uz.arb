@@ -723,5 +723,6 @@
   "rtAhead": "Oldinda",
   "rtAheadRank": "{rank}-o‘rindan oldinda",
   "rtPenaltyIncluded": "−{points} bilan: {missed} baholanmagan × {per}",
-  "whatsNewRatingsBody": "Sikl ochiq paytda hamkasblaringizni baholang va o‘z ballingizni ko‘ring"
+  "whatsNewRatingsBody": "Sikl ochiq paytda hamkasblaringizni baholang va o‘z ballingizni ko‘ring",
+  "rtTypeScore": "Yoki ball yozing: {min} dan {max} gacha"
 }

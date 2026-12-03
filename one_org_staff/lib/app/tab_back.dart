@@ -30,10 +30,21 @@ class TabBackScope extends InheritedWidget {
 
 /// Hands back presses to [onBack] while this is on screen. [onBack] returns
 /// true when it stepped back inside the page, false to let the shell go back.
+///
+/// On a page pushed over the shell there is no [TabBackScope]; there it holds
+/// the route while [hasStep], and lets it close otherwise.
 class TabBackHandler extends StatefulWidget {
-  const TabBackHandler({super.key, required this.onBack, required this.child});
+  const TabBackHandler({
+    super.key,
+    required this.onBack,
+    required this.child,
+    this.hasStep = true,
+  });
 
   final bool Function() onBack;
+
+  /// Whether [onBack] has anything to step back from right now.
+  final bool hasStep;
   final Widget child;
 
   @override
@@ -43,7 +54,7 @@ class TabBackHandler extends StatefulWidget {
 class _TabBackHandlerState extends State<TabBackHandler> {
   List<bool Function()>? _handlers;
 
-  bool _handle() => widget.onBack();
+  bool _handle() => widget.hasStep && widget.onBack();
 
   @override
   void didChangeDependencies() {
@@ -61,5 +72,13 @@ class _TabBackHandlerState extends State<TabBackHandler> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => _handlers != null
+      ? widget.child
+      : PopScope(
+          canPop: !widget.hasStep,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) widget.onBack();
+          },
+          child: widget.child,
+        );
 }

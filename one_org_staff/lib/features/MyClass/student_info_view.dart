@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:one_org_staff/app/tab_back.dart';
 import 'package:one_org_staff/app/theme.dart';
 
 import 'package:one_org_staff/features/MyLessons/lesson_points_repository.dart';
@@ -302,53 +303,64 @@ class _StudentInfoViewState extends State<StudentInfoView> {
     final colors = appColorsOf(context);
     final tab = _tab;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Back, centred title, and a spacer the back button's size.
-        Row(
-          children: [
-            IconButton.filledTonal(
-              onPressed: _back,
-              icon: const Icon(Icons.chevron_left_rounded),
-              tooltip: tab == null ? 'Back to class' : 'Back',
-              style: IconButton.styleFrom(
-                backgroundColor: colors.softBg,
-                foregroundColor: colors.softText,
-              ),
-            ),
-            Expanded(
-              child: Text(
-                tab == null ? 'Student info' : _titles[tab]!,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+    return TabBackHandler(
+      // Same as the arrow. Opened from search, it is its own route, which
+      // closes by itself from where it was opened.
+      hasStep:
+          TabBackScope.maybeOf(context) != null ||
+          (tab != null && tab != widget.initialTab),
+      onBack: () {
+        _back();
+        return true;
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Back, centred title, and a spacer the back button's size.
+          Row(
+            children: [
+              IconButton.filledTonal(
+                onPressed: _back,
+                icon: const Icon(Icons.chevron_left_rounded),
+                tooltip: tab == null ? 'Back to class' : 'Back',
+                style: IconButton.styleFrom(
+                  backgroundColor: colors.softBg,
+                  foregroundColor: colors.softText,
                 ),
               ),
+              Expanded(
+                child: Text(
+                  tab == null ? 'Student info' : _titles[tab]!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 48),
+            ],
+          ),
+          const SizedBox(height: 12),
+          switch (tab) {
+            null => _buildHome(theme, isDarkMode),
+            StudentTab.profile => _buildProfileTab(theme, isDarkMode),
+            StudentTab.guardians => GuardiansTab(
+              personId: widget.student.personId,
+              isDarkMode: isDarkMode,
+              loadGuardians: widget.guardians.load,
+              deleteGuardian: widget.guardians.delete,
+              sync: widget.peopleSync,
             ),
-            const SizedBox(width: 48),
-          ],
-        ),
-        const SizedBox(height: 12),
-        switch (tab) {
-          null => _buildHome(theme, isDarkMode),
-          StudentTab.profile => _buildProfileTab(theme, isDarkMode),
-          StudentTab.guardians => GuardiansTab(
-            personId: widget.student.personId,
-            isDarkMode: isDarkMode,
-            loadGuardians: widget.guardians.load,
-            deleteGuardian: widget.guardians.delete,
-            sync: widget.peopleSync,
-          ),
-          StudentTab.documents => DocumentsTab(
-            personId: widget.student.personId,
-            isDarkMode: isDarkMode,
-            loadDocuments: widget.documents.load,
-            createDocument: widget.documents.create,
-            deleteDocument: widget.documents.delete,
-          ),
-        },
-      ],
+            StudentTab.documents => DocumentsTab(
+              personId: widget.student.personId,
+              isDarkMode: isDarkMode,
+              loadDocuments: widget.documents.load,
+              createDocument: widget.documents.create,
+              deleteDocument: widget.documents.delete,
+            ),
+          },
+        ],
+      ),
     );
   }
 
