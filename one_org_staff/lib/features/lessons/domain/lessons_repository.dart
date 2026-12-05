@@ -56,6 +56,68 @@ class PlanWeek {
   }
 }
 
+/// A line of the plan week's objectives, ticked when this lesson covered it.
+class LessonObjective {
+  const LessonObjective({required this.text, this.checked = false});
+
+  final String text;
+  final bool checked;
+}
+
+/// Step 3 of a lesson: this week's plan homework, none, or custom text; and
+/// a note. `choice` is null until the teacher picks.
+class HomeworkStep {
+  const HomeworkStep({
+    this.planItems = const [],
+    this.choice,
+    this.text,
+    this.note,
+  });
+
+  static const choicePlan = 'plan';
+  static const choiceCustom = 'custom';
+  static const choiceNone = 'none';
+
+  final List<String> planItems;
+  final String? choice;
+  final String? text;
+  final String? note;
+
+  HomeworkStep copyWith({String? choice, String? text, String? note}) =>
+      HomeworkStep(
+        planItems: planItems,
+        choice: choice ?? this.choice,
+        text: choice == choiceNone ? null : text ?? this.text,
+        note: note ?? this.note,
+      );
+
+  /// What `PUT /lesson-instances/:id/homework` takes; null when there is
+  /// nothing to send yet (no choice, or custom with no text).
+  Map<String, dynamic>? get body {
+    if (choice == null) return null;
+    if (choice == choiceCustom && (text ?? '').trim().isEmpty) return null;
+    final trimmedNote = (note ?? '').trim();
+    return {
+      'choice': choice,
+      'text': choice == choiceNone ? null : text,
+      'note': trimmedNote.isEmpty ? null : trimmedNote,
+    };
+  }
+
+  factory HomeworkStep.fromJson(dynamic json) {
+    if (json is! Map) return const HomeworkStep();
+    final items = json['plan_items'];
+    return HomeworkStep(
+      planItems: items is List
+          ? [for (final item in items) ?_asString(item)]
+          : const [],
+      choice: _asString(json['choice']),
+      text: json['text']?.toString(),
+      note: json['note']?.toString(),
+    );
+  }
+}
+
 /// One of the teacher's lessons on a day.
 class TeacherLesson {
   const TeacherLesson({
@@ -79,6 +141,13 @@ class TeacherLesson {
     this.substitutionType,
     this.gradedThisWeek,
     this.planWeek,
+    this.isTest = false,
+    this.testName,
+    this.testMaxScore,
+    this.gradesDraft = false,
+    this.rosterSize,
+    this.labWeek,
+    this.branchId,
   });
 
   /// The timetable entry id.
@@ -121,6 +190,23 @@ class TeacherLesson {
 
   /// This week of the teacher's lesson plan for the class, if they have one.
   final PlanWeek? planWeek;
+
+  /// A test day: one score per student, entered on the Tests page.
+  final bool isTest;
+  final String? testName;
+  final int? testMaxScore;
+
+  /// Most homework still unset: the grades stay out of reports for now.
+  final bool gradesDraft;
+
+  /// Students in the lesson (the Tests page's "12/25 scored").
+  final int? rosterSize;
+
+  /// 'A' or 'B' when the lab tags apply only in that week.
+  final String? labWeek;
+
+  /// The branch the class belongs to; the day spans every branch.
+  final int? branchId;
 
   bool get isCancelled => status == 'cancelled';
 
@@ -166,6 +252,13 @@ class TeacherLesson {
       substitutionType: _asString(json['substitution_type']),
       gradedThisWeek: _asInt(json['graded_lessons_this_week']),
       planWeek: PlanWeek.fromJson(json['plan_week']),
+      isTest: json['is_test'] == true,
+      testName: _asString(json['test_name']),
+      testMaxScore: _asInt(json['test_max_score']),
+      gradesDraft: json['grades_draft'] == true,
+      rosterSize: _asInt(json['roster_size']),
+      labWeek: _asString(json['lab_week']),
+      branchId: _asInt(json['branch_id']),
     );
   }
 }
@@ -250,6 +343,7 @@ class RecentGrade {
     required this.average,
     this.groupId,
     this.subjectId,
+    this.gradesDraft = false,
   });
 
   final int lessonId;
@@ -259,6 +353,9 @@ class RecentGrade {
   final int? groupId;
   final int? subjectId;
 
+  /// Homework still unset for most: opens its sheet to finish it.
+  final bool gradesDraft;
+
   factory RecentGrade.fromJson(Map<String, dynamic> json) => RecentGrade(
     lessonId: _asInt(json['lesson_id']) ?? 0,
     classLabel: _asString(json['class']) ?? '',
@@ -266,6 +363,7 @@ class RecentGrade {
     average: _asDouble(json['average']) ?? 0,
     groupId: _asInt(json['group_id']),
     subjectId: _asInt(json['subject_id']),
+    gradesDraft: json['grades_draft'] == true,
   );
 }
 
@@ -295,7 +393,11 @@ class SheetStudent {
     this.makeupScore,
     this.version = gradingVersion,
     this.pictureUrl,
+    this.testPoints,
   }) : scores = scores ?? {};
+
+  /// Test day: the points out of the lesson's max.
+  double? testPoints;
 
   /// The student's photo. The sheet doesn't carry it; it comes from the
   /// class's `/students` list.
@@ -325,6 +427,7 @@ class SheetStudent {
     importedScore: _asDouble(json['imported_score']),
     makeupScore: _asDouble(json['makeup_score']),
     version: _asInt(json['grading_version']) ?? gradingVersion,
+    testPoints: _asDouble(json['test_points']),
   );
 
   GradeDraft toDraft() => GradeDraft(
@@ -334,6 +437,7 @@ class SheetStudent {
     comment: comment,
     importedScore: importedScore,
     version: version,
+    testPoints: testPoints,
   );
 
   /// Records a mark the server accepted. Absence fixes every category at 0.
@@ -361,6 +465,13 @@ class LessonDetail {
     this.cancelReason,
     this.groupIds = const [],
     this.planWeek,
+    this.isGraded = true,
+    this.isTest = false,
+    this.testMaxScore = 100,
+    this.testName,
+    this.gradesDraft = false,
+    this.objectives = const [],
+    this.homeworkStep = const HomeworkStep(),
   });
 
   final int id;
@@ -374,6 +485,15 @@ class LessonDetail {
   final String? cancelReason;
   final List<int> groupIds;
   final PlanWeek? planWeek;
+
+  /// False for a subject that takes attendance but no scores.
+  final bool isGraded;
+  final bool isTest;
+  final int testMaxScore;
+  final String? testName;
+  final bool gradesDraft;
+  final List<LessonObjective> objectives;
+  final HomeworkStep homeworkStep;
 
   bool get isCancelled => status == 'cancelled';
 
@@ -391,6 +511,21 @@ class LessonDetail {
       status: _asString(json['status']),
       cancelReason: _asString(json['cancel_reason']),
       planWeek: PlanWeek.fromJson(json['plan_week']),
+      isGraded: json['is_graded'] != false,
+      isTest: json['is_test'] == true,
+      testMaxScore: _asInt(json['test_max_score']) ?? 100,
+      testName: _asString(json['test_name']),
+      gradesDraft: json['grades_draft'] == true,
+      objectives: [
+        if (json['objectives'] is List)
+          for (final o in json['objectives'] as List)
+            if (o is Map && _asString(o['text']) != null)
+              LessonObjective(
+                text: _asString(o['text'])!,
+                checked: o['checked'] == true,
+              ),
+      ],
+      homeworkStep: HomeworkStep.fromJson(json['homework_step']),
       groupIds: many is List && many.isNotEmpty
           ? many.map(_asInt).whereType<int>().toList()
           : [?single],
@@ -405,11 +540,18 @@ class GradingSheet {
   final List<SheetStudent> students;
 }
 
-enum UploadKind { attendance, grades, behavior }
+enum UploadKind { attendance, grades, behavior, homework, objectives }
 
 /// The server answered and refused: retrying the same thing can't help.
 class UploadRefused implements Exception {
   const UploadRefused(this.message);
+
+  final String message;
+}
+
+/// Switching test day would clear scores: "3 student(s) already have …".
+class TestDayConflict implements Exception {
+  const TestDayConflict(this.message);
 
   final String message;
 }
@@ -654,6 +796,18 @@ abstract class LessonsRepository {
 
   /// Forgets what's kept for offline use. Sign-out calls this.
   Future<void> clearOffline();
+
+  /// The teacher's lesson records from [from] to [to] (the Tests page).
+  Future<List<TeacherLesson>> getLessonRecords({
+    required DateTime from,
+    required DateTime to,
+    required int teacherId,
+  });
+
+  /// Test day on / off, a new max or name (`PUT /lesson-instances/:id/test`).
+  /// Needs a connection. Throws [TestDayConflict] when scores of the other
+  /// kind exist and `discard_scores` wasn't sent.
+  Future<void> setTestDay(int lessonId, Map<String, dynamic> body);
 }
 
 /// The lesson running at [now] among [lessons], if any; cancelled ones and

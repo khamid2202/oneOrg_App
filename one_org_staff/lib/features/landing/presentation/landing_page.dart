@@ -38,6 +38,7 @@ import 'package:one_org_staff/shared/api_client.dart';
 import 'package:one_org_staff/features/lessons/domain/lessons_repository.dart';
 import 'package:one_org_staff/features/lessons/presentation/grading_sheet_page.dart';
 import 'package:one_org_staff/features/lessons/presentation/lessons_page.dart';
+import 'package:one_org_staff/features/lessons/presentation/tests_page.dart';
 import 'package:one_org_staff/features/lessons/presentation/uploads_sheet.dart';
 import 'package:one_org_staff/features/teaching_tools/presentation/teaching_tools_page.dart';
 import 'package:one_org_staff/l10n/generated/app_localizations.dart';
@@ -693,6 +694,12 @@ class _LandingPageState extends State<LandingPage> {
                   loadAcademicYears: widget.controller.loadAcademicYears,
                   bottomInset: _bottomMenuOverlaySpace,
                   initialDate: _lessonsDate,
+                  branchNames: {
+                    for (final b
+                        in widget.branchController?.branches ?? const [])
+                      b.id: b.name,
+                  },
+                  activeBranchId: _branchId,
                 ))
         : _selectedIndex == _timetableTab
         ? TimetablePage(
@@ -770,6 +777,7 @@ class _LandingPageState extends State<LandingPage> {
             controller: notifications,
             pushService: push,
             bottomInset: _bottomMenuOverlaySpace,
+            onOpenLesson: _openLesson,
           )
         : _selectedIndex == _myClassTab
         ? MyClassPage(
@@ -935,6 +943,7 @@ class _LandingPageState extends State<LandingPage> {
     AppItem.myFundings => _fundingsTab,
     // Pushed over the shell by [_openItem]; never a tab.
     AppItem.ratings ||
+    AppItem.tests ||
     AppItem.calendar ||
     AppItem.myLessonAnalysis ||
     AppItem.lessonAnalysis ||
@@ -984,7 +993,12 @@ class _LandingPageState extends State<LandingPage> {
     final ctx = _staffContext;
     if (ctx == null) return;
     final me = widget.controller.me;
+    final lessons = widget.controller.lessons;
+    final outbox = widget.controller.outbox;
+    final userId = _profile?.id;
     final page = switch (item) {
+      AppItem.tests when lessons != null && outbox != null && userId != null =>
+        TestsPage(repository: lessons, outbox: outbox, teacherId: userId),
       AppItem.ratings => RatingsPage(ctx: ctx),
       AppItem.calendar => CalendarPage(ctx: ctx),
       AppItem.myLessonAnalysis => MyLessonAnalysisPage(ctx: ctx),
@@ -1050,6 +1064,22 @@ class _LandingPageState extends State<LandingPage> {
               return body is Map ? asInt(body['deletedPoints']) ?? 0 : 0;
             }
           : null,
+    );
+  }
+
+  /// A lesson's sheet over the shell (an attendance reminder's lesson).
+  void _openLesson(int lessonId) {
+    final lessons = widget.controller.lessons;
+    final outbox = widget.controller.outbox;
+    if (lessons == null || outbox == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GradingSheetPage(
+          repository: lessons,
+          outbox: outbox,
+          lessonId: lessonId,
+        ),
+      ),
     );
   }
 
@@ -1157,10 +1187,32 @@ class _LandingPageState extends State<LandingPage> {
       userId: _profile?.id,
       scheduleKey: _tourSchedule,
       tilesKey: _tourTiles,
-      onOpenGradebook: (row) => setState(() {
-        _gradebookRow = row;
-        _select(_gradesTab);
-      }),
+      onOpenGradebook: (row) {
+        // A draft opens its grading sheet, to finish the homework.
+        final lessons = widget.controller.lessons;
+        final outbox = widget.controller.outbox;
+        if (row != null &&
+            row.gradesDraft &&
+            lessons != null &&
+            outbox != null) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => GradingSheetPage(
+                repository: lessons,
+                outbox: outbox,
+                lessonId: row.lessonId,
+                fallbackTitle: row.classLabel,
+                fallbackSubject: row.subject,
+              ),
+            ),
+          );
+          return;
+        }
+        setState(() {
+          _gradebookRow = row;
+          _select(_gradesTab);
+        });
+      },
       onOpenDay: (day) => setState(() {
         _lessonsDate = day;
         _select(_lessonsTab);

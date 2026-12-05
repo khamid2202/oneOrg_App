@@ -131,7 +131,15 @@ class GradeDraft {
     this.importedScore,
     this.stashedScores,
     this.version = gradingVersion,
+    this.testPoints,
+    this.testInput,
   }) : scores = scores ?? {};
+
+  /// Test day: the points out of the lesson's max (null: none; NaN: a typo).
+  double? testPoints;
+
+  /// What the teacher typed for [testPoints], kept as typed.
+  String? testInput;
 
   /// 1 for rows graded before grading v2, which keep the old math.
   final int version;
@@ -155,6 +163,8 @@ class GradeDraft {
     importedScore: importedScore,
     stashedScores: stashedScores == null ? null : {...stashedScores!},
     version: version,
+    testPoints: testPoints,
+    testInput: testInput,
   );
 
   bool get hasTeacherScores =>
@@ -253,7 +263,56 @@ class GradeDraft {
 
   bool gradesDiffer(GradeDraft other) =>
       teacherScoreFields.any((f) => scores[f] != other.scores[f]) ||
+      !_sameTest(testPoints, other.testPoints) ||
       comment.trim() != other.comment.trim();
+
+  /// Homework graded: accuracy set (0 counts), or "homework done" is 0
+  /// (nothing to check).
+  bool get homeworkSet =>
+      scores[homeworkScore] != null || scores[homeworkDoneScore] == 0;
+}
+
+/// NaN (a typo) never equals anything.
+bool _sameTest(double? a, double? b) => a == b;
+
+/// A draft: of the present / late students with any score, more than half
+/// still have their homework unset. Reports leave a draft lesson out until
+/// the homework is filled in. Mirrors the backend's `isGradesDraft`.
+bool isGradesDraft(Iterable<GradeDraft> rows) {
+  final graded = rows
+      .where((row) => isGradable(row.status) && row.hasTeacherScores)
+      .toList();
+  final unset = graded.where((row) => !row.homeworkSet).length;
+  return unset * 2 > graded.length;
+}
+
+/// Typed test points: null when empty, NaN unless 0–[max] with one decimal
+/// at most.
+double? parseTestPoints(String text, int max) {
+  final t = text.trim().replaceAll(',', '.');
+  if (t.isEmpty) return null;
+  if (!RegExp(r'^\d{1,4}(\.\d)?$').hasMatch(t)) return double.nan;
+  final n = double.parse(t);
+  return n <= max ? n : double.nan;
+}
+
+/// Points out of [max] as a score out of 100, to one decimal.
+double testPercent(double points, int max) =>
+    (points * 1000 / max).roundToDouble() / 10;
+
+/// Marking opens 10 minutes before the lesson starts: teachers were marking
+/// future lessons by mistake. The server refuses these too.
+DateTime? markingOpensAt(DateTime? date, String? startTime) {
+  if (date == null || startTime == null) return null;
+  final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(startTime);
+  if (match == null) return null;
+  return DateTime(
+    date.year,
+    date.month,
+    date.day,
+    int.parse(match[1]!),
+    int.parse(match[2]!),
+  ).subtract(const Duration(minutes: 10));
 }
 
 /// When teachers lose write access: 3 days after the lesson ends, and never

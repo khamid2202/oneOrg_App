@@ -11,6 +11,7 @@ enum AppItem {
   myPoints,
   myFundings,
   ratings,
+  tests,
   exams,
   timetable,
   rewards,
@@ -31,6 +32,7 @@ enum AppItem {
 /// Pages opened over the shell (with a back arrow) instead of as a tab.
 const pushedItems = {
   AppItem.ratings,
+  AppItem.tests,
   AppItem.calendar,
   AppItem.myLessonAnalysis,
   AppItem.lessonAnalysis,
@@ -75,6 +77,8 @@ class AppAccess {
     AppItem.teachingTools => _teacher || _any(_keys('behavior')),
     // The server scopes these to the signed-in person.
     AppItem.myPlan || AppItem.myPoints || AppItem.myFundings => true,
+    // Test days on the teacher's own lessons.
+    AppItem.tests => _teacher,
     AppItem.exams =>
       _teacher || _any([..._keys('exams'), ..._keys('exam_results')]),
     AppItem.timetable => _teacher || _any(_keys('timetable')),
@@ -109,6 +113,7 @@ class AppAccess {
     AppItem.myFundings,
     AppItem.ratings,
     AppItem.myLessonAnalysis,
+    AppItem.tests,
     AppItem.exams,
     AppItem.timetable,
     AppItem.calendar,

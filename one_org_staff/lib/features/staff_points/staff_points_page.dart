@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/api_client.dart';
+import '../../shared/app_toast.dart';
 import '../../shared/staff_context.dart';
 import '../../shared/sub_page.dart';
 import '../me/domain/my_records.dart';
@@ -66,6 +70,9 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
   bool _teachersOnly = false;
   Object? _error;
   int _req = 0;
+
+  /// Self-reports waiting for review; only approved points are in [_records].
+  List<Map<String, dynamic>> _pending = const [];
 
   StaffContext get ctx => widget.ctx;
 
@@ -150,8 +157,39 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
     _pickTerm(picked.$1);
   }
 
+  Future<void> _loadPending() async {
+    try {
+      final rows = await ctx.api.all(
+        '/user-points',
+        {'status': 'pending'},
+        100,
+        10,
+      );
+      if (mounted) setState(() => _pending = rows);
+    } catch (_) {
+      // An older server without self-reports: nothing to review.
+    }
+  }
+
+  Future<void> _openPending() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _PendingSheet(
+        ctx: ctx,
+        records: _pending,
+        canReview: ctx.can('user_points.update'),
+      ),
+    );
+    if (!mounted) return;
+    _loadPending();
+    _load();
+  }
+
   Future<void> _load() async {
     final id = ++_req;
+    unawaited(_loadPending());
     setState(() => _error = null);
     try {
       final rows = await ctx.api.all('/user-points', _query, 100, 50);
@@ -222,6 +260,16 @@ class _StaffPointsPageState extends State<StaffPointsPage> {
     return SubPage(
       title: l.staffPoints,
       actions: [
+        if (_pending.isNotEmpty)
+          IconButton(
+            key: const Key('pending-points'),
+            tooltip: l.selfReported,
+            onPressed: _openPending,
+            icon: Badge.count(
+              count: _pending.length,
+              child: const Icon(Icons.inbox_rounded),
+            ),
+          ),
         IconButton(
           tooltip: l.ppTitle,
           icon: const Icon(Icons.date_range_rounded),
@@ -674,6 +722,194 @@ class _PointsFormPageState extends State<PointsFormPage> {
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Staff self-reports waiting for review. Approving makes them count;
+/// rejecting keeps them on the reporter's history as rejected.
+class _PendingSheet extends StatefulWidget {
+  const _PendingSheet({
+    required this.ctx,
+    required this.records,
+    required this.canReview,
+  });
+
+  final StaffContext ctx;
+  final List<Map<String, dynamic>> records;
+  final bool canReview;
+
+  @override
+  State<_PendingSheet> createState() => _PendingSheetState();
+}
+
+class _PendingSheetState extends State<_PendingSheet> {
+  late List<Map<String, dynamic>> _records = widget.records;
+  int? _busy;
+
+  Future<void> _review(Map<String, dynamic> record, String status) async {
+    final l = AppLocalizations.of(context);
+    final id = asInt(record['id']);
+    if (id == null) return;
+    setState(() => _busy = id);
+    try {
+      await widget.ctx.api.patch('/user-points/$id/review', {'status': status});
+      if (!mounted) return;
+      setState(() {
+        _records = [
+          for (final r in _records)
+            if (asInt(r['id']) != id) r,
+        ];
+        _busy = null;
+      });
+      showToast(
+        context,
+        status == 'approved' ? l.pointsApproved : l.pointsRejected,
+        kind: ToastKind.success,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = null);
+      showToast(context, errorText(error, l.loadFailed), kind: ToastKind.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = appColorsOf(context);
+    final locale = Localizations.localeOf(context).toString();
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              l.selfReported,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+          ),
+          if (_records.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Text(
+                l.nothingPending,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.mutedText),
+              ),
+            ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+              children: [
+                for (final record in _records)
+                  _row(context, l, colors, locale, record),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    AppLocalizations l,
+    AppColors colors,
+    String locale,
+    Map<String, dynamic> record,
+  ) {
+    final points = asDouble(record['points'])?.round() ?? 0;
+    final user = record['user'] is Map
+        ? Map<String, dynamic>.from(record['user'] as Map)
+        : <String, dynamic>{};
+    final name =
+        asStr(record['user_name']) ??
+        (user.isEmpty ? null : personName(user)) ??
+        '#${record['user_id']}';
+    final created = DateTime.tryParse('${record['created_at']}')?.toLocal();
+    final busy = _busy == asInt(record['id']);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        signedNumber(points),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: toneOf(points),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (asStr(record['note']) case final note?)
+                    Text(note, style: const TextStyle(fontSize: 14)),
+                  if (created != null)
+                    Text(
+                      DateFormat('d MMM, HH:mm', locale).format(created),
+                      style: TextStyle(fontSize: 12, color: colors.mutedText),
+                    ),
+                ],
+              ),
+            ),
+            if (widget.canReview)
+              busy
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: l.approve,
+                          onPressed: _busy != null
+                              ? null
+                              : () => _review(record, 'approved'),
+                          icon: const Icon(
+                            Icons.check_rounded,
+                            color: Color(0xFF047857),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l.reject,
+                          onPressed: _busy != null
+                              ? null
+                              : () => _review(record, 'rejected'),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Color(0xFFB91C1C),
+                          ),
+                        ),
+                      ],
+                    ),
+          ],
+        ),
       ),
     );
   }

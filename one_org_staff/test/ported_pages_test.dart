@@ -69,10 +69,14 @@ void main() {
     test('admins see every one but their own analysis, unless they teach', () {
       final a = AppAccess(_profile(roles: ['admin']));
       expect(
-        pushedItems.where((i) => i != AppItem.myLessonAnalysis).every(a.allows),
+        pushedItems
+            .where((i) => i != AppItem.myLessonAnalysis && i != AppItem.tests)
+            .every(a.allows),
         isTrue,
       );
       expect(a.allows(AppItem.myLessonAnalysis), isFalse);
+      // Tests are on the teacher's own lessons, as on the web.
+      expect(a.allows(AppItem.tests), isFalse);
       final teaching = AppAccess(_profile(roles: ['admin', 'teacher']));
       expect(pushedItems.every(teaching.allows), isTrue);
     });

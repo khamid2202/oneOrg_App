@@ -12,6 +12,12 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-05 — Merged with the 1.0.12 web port
+
+- Version **1.0.12 (build 17)**. The 2026-12-04 web port (below) also brought its own theme packs, greeting and today reminder; one of each is kept: the Preferences → Themes packs (`theme_packs.dart`, with pattern and picture), `greeting.dart`, and the reminder that lists lessons and calendar. Its `pack_backdrop.dart` and `theme_packs_view.dart` are gone; every route already paints the pack, so pages no longer wrap themselves in `PackBackdrop`.
+
+---
+
 ## 2026-12-05 — Preferences like the web, with theme packs
 
 - Profile → System is now **Preferences**, in the web's order and in en/ru/uz: Language, Appearance (colour), Theme (Light/Dark + dark shade), Themes.
@@ -35,6 +41,29 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 ## 2026-12-04 — In-app updates
 
 - When the app opens or comes back, it asks Google Play for a newer version (`in_app_update`, `lib/app/app_updates.dart`, the same as the parents app). "Update now" runs Play's full-screen update; "Remind later" waits 24 hours. A failed update opens the Play page. Android installs from Play only; nothing shows elsewhere, and any failure is silent.
+
+---
+
+## 2026-12-04 — Homework step, test days, self-reported points and the web's latest
+
+Ported from the web app (2026-11-27 to 12-04).
+
+- **Grading sheet step 3: Homework.** One tap on this week's plan homework (the first one is suggested), "No homework", or custom text, plus a folding lesson note (`homework_step.dart`). Taps save at once and typing after a pause, through the outbox (`UploadKind.homework`), so it works offline.
+- **Plan objectives** fold out under the header as a checklist ("Objectives 2/4"); ticks save through the outbox (`UploadKind.objectives`).
+- **Draft grades.** A lesson where most scored students have no homework is a draft: a badge on the sheet, "Saved as draft" after saving, and an amber icon on Schedule and Home's recent grades.
+- **Marking opens 10 minutes before the start** ("Opens at 08:20"), as the server now enforces.
+- **Test days and a Tests page** (Home tile and search, teachers): a week of lessons, "+ Test" to make one with a name and an "Out of" max, then one score per student with the % (`tests_page.dart`, `test_scoring_page.dart`). On the sheet, a test day shows Test in place of Scores; Undo test returns to daily scores. Switching asks first when it would clear scores (409).
+- **Bulk scores**: long-press a category in the scores legend to give everyone one value.
+- **Lab tags**: lab lessons are tinted; new `lab_req` and `practical` tags; Week A / B labs show their week.
+- **Branch on lessons**: a teacher whose day spans two branches sees the branch name on each lesson card.
+- **Request points** on My Points: ask for points about yourself with a note; rows show Pending / Rejected, and only approved points count. **Staff Points** has an inbox of pending requests to approve or reject (`user_points.update`).
+- **Home greeting** follows the web's: by time of day, holidays, terms and exams of the past week, and "long time no see". The `firstDay` greeting isn't ported (the profile has no `created_at`).
+- **Today reminder**: the first opening each day (per branch) lists what is on your calendar today, with "Open calendar" (`today_reminder.dart`).
+- **Attendance reminders** in Notifications open the lesson's sheet.
+- **Attendance Tracker**: the automatic "No attendance" penalty switch in the header; `attendance.auto_penalty` flips it, everyone else sees its state.
+- My Class history no longer shows who wrote each mark, as on the web.
+- Not ported (web only for now): department heads' Meetings and Labs views and their view of members' objective ticks, Home app folders, the merged multi-branch timetable, and admin-only screens.
+- All labels in English, Uzbek and Russian. Tests in `test/web_port_1204_test.dart`.
 
 ---
 

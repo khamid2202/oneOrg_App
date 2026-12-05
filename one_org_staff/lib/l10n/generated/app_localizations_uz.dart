@@ -2598,4 +2598,197 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get loginOffline =>
       'Internet aloqasi yo\'q. Ulanishni tekshirib, qayta urinib ko\'ring.';
+
+  @override
+  String get homeworkTitle => 'Uy vazifasi';
+
+  @override
+  String get homeworkHint => 'O‘quvchilar uchun vazifani tanlang.';
+
+  @override
+  String get homeworkPlan => 'Reja';
+
+  @override
+  String get homeworkNone => 'Vazifa yo‘q';
+
+  @override
+  String get homeworkCustom => 'O‘zim yozaman';
+
+  @override
+  String get lessonNote => 'Dars izohi';
+
+  @override
+  String get lessonNoteHint => 'Dars haqida izoh; vazifani yuqorida bering.';
+
+  @override
+  String get lessonNoteAdded => 'Qo‘shilgan';
+
+  @override
+  String get lessonNotePlaceholder => 'Dars haqida yozing';
+
+  @override
+  String get draftSaved => 'Qoralama saqlandi';
+
+  @override
+  String get draftBadge => 'Qoralama';
+
+  @override
+  String get draftHint =>
+      'Qoralama: hisobotlarga tushishi uchun ko‘pchilikning uy vazifasini baholang';
+
+  @override
+  String opensAt(String time) {
+    return '$time da ochiladi';
+  }
+
+  @override
+  String get testLabel => 'Test';
+
+  @override
+  String testOutOf(int max) {
+    return '$max balldan · dars bahosi /100';
+  }
+
+  @override
+  String get testScoresElsewhere =>
+      'Test ballari Testlar sahifasida kiritiladi va 100 ballik dars bahosi hisoblanadi.';
+
+  @override
+  String get openTestGrades => 'Test ballarini ochish';
+
+  @override
+  String get undoTest => 'Testni bekor qilish';
+
+  @override
+  String get undoTestConfirm =>
+      'Test bekor qilinsinmi? Dars kundalik baholarga qaytadi.';
+
+  @override
+  String get testUndone => 'Test bekor qilindi';
+
+  @override
+  String get clearForTest => 'Ular o‘chirilib, test qilinsinmi?';
+
+  @override
+  String get clearForDailyScores =>
+      'Ular o‘chirilib, kundalik baholarga qaytilsinmi?';
+
+  @override
+  String get needsConnection => 'Internet kerak';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String unsavedTestChanges(int count) {
+    return '$count o‘quvchining saqlanmagan o‘zgarishlari yo‘qoladi. Davom etilsinmi?';
+  }
+
+  @override
+  String get testMaxRange => '1–1000 oralig‘ida';
+
+  @override
+  String get testNameHint => 'Nomi (ixtiyoriy)';
+
+  @override
+  String get testOutOfLabel => 'Necha balldan';
+
+  @override
+  String get testScored => 'Baholangan';
+
+  @override
+  String get testAverage => 'O‘rtacha';
+
+  @override
+  String get takeAttendanceFirst => 'Avval darsda davomatni belgilang';
+
+  @override
+  String get testsTitle => 'Testlar';
+
+  @override
+  String get previousWeek => 'Oldingi hafta';
+
+  @override
+  String get nextWeek => 'Keyingi hafta';
+
+  @override
+  String get testsHint =>
+      'Darsni test qilish uchun bosing; ball qo‘yish uchun testni bosing. Test bali darsning kundalik bahosi bo‘ladi.';
+
+  @override
+  String get addTest => 'Test';
+
+  @override
+  String get newTest => 'Yangi test';
+
+  @override
+  String get createTest => 'Test yaratish';
+
+  @override
+  String get tagLabReq => 'Sinfxona, laboratoriya so‘rov bo‘yicha';
+
+  @override
+  String get tagPractical => 'Sinfxonada amaliy mashg‘ulot';
+
+  @override
+  String tagWeek(String week) {
+    return '$week-hafta';
+  }
+
+  @override
+  String get requestPoints => 'Ball so‘rash';
+
+  @override
+  String get pointsRequestHint =>
+      'So‘rovni admin tasdiqlashi kerak. Faqat tasdiqlangach hisoblanadi.';
+
+  @override
+  String get pointsRequestSent => 'So‘rov yuborildi — tasdiq kutilmoqda';
+
+  @override
+  String get pointsPending => 'Kutilmoqda';
+
+  @override
+  String get pointsRejected => 'Rad etilgan';
+
+  @override
+  String get pointsApproved => 'Tasdiqlangan';
+
+  @override
+  String get negative => 'Salbiy';
+
+  @override
+  String get pointsShort => 'ball';
+
+  @override
+  String get pointsReason => 'Sabab';
+
+  @override
+  String get sendRequest => 'So‘rov yuborish';
+
+  @override
+  String get selfReported => 'O‘zi so‘ragan';
+
+  @override
+  String get nothingPending => 'Kutilayotgan so‘rov yo‘q';
+
+  @override
+  String get approve => 'Tasdiqlash';
+
+  @override
+  String get reject => 'Rad etish';
+
+  @override
+  String autoPenaltyRule(String time, String points) {
+    return 'Har kuni soat $time da: davomat olinmay tugagan har bir dars uchun -$points KPI';
+  }
+
+  @override
+  String get autoPenaltyOn => 'Avtomatik jarima yoqildi';
+
+  @override
+  String get autoPenaltyOff => 'Avtomatik jarima o\'chirildi';
+
+  @override
+  String get cantChangeThis => 'Siz buni o\'zgartira olmaysiz';
 }

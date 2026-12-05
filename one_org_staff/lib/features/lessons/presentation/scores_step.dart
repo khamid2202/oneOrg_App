@@ -48,69 +48,172 @@ String _categoryLabel(AppLocalizations l, String field) => switch (field) {
 };
 
 /// The category above each score column.
-class ScoresLegend extends StatelessWidget {
+class ScoresLegend extends StatefulWidget {
   const ScoresLegend({super.key, required this.sheet});
 
   final GradingSheetController sheet;
 
   @override
+  State<ScoresLegend> createState() => _ScoresLegendState();
+}
+
+class _ScoresLegendState extends State<ScoresLegend> {
+  /// The category whose "everyone gets…" numbers are open.
+  String? _picking;
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final colors = appColorsOf(context);
+    final sheet = widget.sheet;
     // A lesson marked before grading v2 is all v1 rows: show its own maxes
     // (every category /20, no "homework brought").
     final version = sheet.allOldGrading ? 1 : gradingVersion;
+    final picking = _picking;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.line)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          for (final field in teacherScoreFields)
-            Expanded(
-              // The checkbox gives every present / late student the usual
-              // mark (full marks); unticking undoes it.
-              child: Tooltip(
-                message: appliesTo(field, version)
-                    ? '${_categoryLabel(l, field)} /${maxFor(field, version)}'
-                    : '${_categoryLabel(l, field)}: ${l.oldGradingLesson}',
-                child: Opacity(
-                  opacity: appliesTo(field, version) ? 1 : 0.4,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AllCheckbox(
-                        count: sheet.givenCount(field),
-                        total: sheet.gradableCount(field),
-                        enabled: !sheet.readOnly,
-                        onAll: () => sheet.fillAll(field),
-                        onNone: () => sheet.unfillAll(field),
-                      ),
-                      Icon(
-                        _categoryIcons[field],
-                        size: 13,
-                        color: _categoryHues[field],
-                      ),
-                      Flexible(
-                        child: Text(
-                          appliesTo(field, version)
-                              ? '/${maxFor(field, version)}'
-                              : '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: colors.mutedText,
+          Row(
+            children: [
+              for (final field in teacherScoreFields)
+                Expanded(
+                  // The checkbox gives every present / late student the usual
+                  // mark (full marks); unticking undoes it. Holding it opens
+                  // the category's numbers: a pick gives everyone that score.
+                  child: Tooltip(
+                    message: appliesTo(field, version)
+                        ? '${_categoryLabel(l, field)} /${maxFor(field, version)}'
+                        : '${_categoryLabel(l, field)}: ${l.oldGradingLesson}',
+                    child: GestureDetector(
+                      onLongPress:
+                          sheet.readOnly ||
+                              !appliesTo(field, version) ||
+                              sheet.gradableCount(field) == 0
+                          ? null
+                          : () => setState(() => _picking = field),
+                      child: Opacity(
+                        opacity: appliesTo(field, version) ? 1 : 0.4,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: picking == field ? colors.softBg : null,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AllCheckbox(
+                                count: sheet.givenCount(field),
+                                total: sheet.gradableCount(field),
+                                enabled: !sheet.readOnly,
+                                onAll: () => sheet.fillAll(field),
+                                onNone: () => sheet.unfillAll(field),
+                              ),
+                              Icon(
+                                _categoryIcons[field],
+                                size: 13,
+                                color: _categoryHues[field],
+                              ),
+                              Flexible(
+                                child: Text(
+                                  appliesTo(field, version)
+                                      ? '/${maxFor(field, version)}'
+                                      : '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: colors.mutedText,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
+            ],
+          ),
+          if (picking != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Row(
+                children: [
+                  Icon(
+                    _categoryIcons[picking],
+                    size: 16,
+                    color: _categoryHues[picking],
+                  ),
+                  const SizedBox(width: 6),
+                  for (final value in quickValuesFor(picking, version))
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: _BulkValue(
+                          value: value,
+                          selected: sheet.sharedScore(picking) == value,
+                          hue: _categoryHues[picking]!,
+                          onTap: () {
+                            sheet.fillAll(picking, value);
+                            setState(() => _picking = null);
+                          },
+                        ),
+                      ),
+                    ),
+                  IconButton(
+                    tooltip: l.cancel,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => setState(() => _picking = null),
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+                ],
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _BulkValue extends StatelessWidget {
+  const _BulkValue({
+    required this.value,
+    required this.selected,
+    required this.hue,
+    required this.onTap,
+  });
+
+  final int value;
+  final bool selected;
+  final Color hue;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? hue : hue.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: SizedBox(
+          height: 34,
+          child: Center(
+            child: Text(
+              '$value',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: selected ? Colors.white : hue,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

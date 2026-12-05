@@ -2633,4 +2633,197 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginOffline =>
       'No internet connection. Check your connection and try again.';
+
+  @override
+  String get homeworkTitle => 'Homework';
+
+  @override
+  String get homeworkHint => 'Choose the assignment for students.';
+
+  @override
+  String get homeworkPlan => 'Plan';
+
+  @override
+  String get homeworkNone => 'No homework';
+
+  @override
+  String get homeworkCustom => 'Custom';
+
+  @override
+  String get lessonNote => 'Lesson note';
+
+  @override
+  String get lessonNoteHint =>
+      'Use this for lesson context; put assigned work above.';
+
+  @override
+  String get lessonNoteAdded => 'Added';
+
+  @override
+  String get lessonNotePlaceholder => 'Add lesson context';
+
+  @override
+  String get draftSaved => 'Draft saved';
+
+  @override
+  String get draftBadge => 'Draft';
+
+  @override
+  String get draftHint =>
+      'Draft: fill in homework for most students to send it to reports';
+
+  @override
+  String opensAt(String time) {
+    return 'Opens at $time';
+  }
+
+  @override
+  String get testLabel => 'Test';
+
+  @override
+  String testOutOf(int max) {
+    return 'Out of $max · lesson grade /100';
+  }
+
+  @override
+  String get testScoresElsewhere =>
+      'Test grades are entered on the Tests page and count as a lesson grade out of 100.';
+
+  @override
+  String get openTestGrades => 'Open test grades';
+
+  @override
+  String get undoTest => 'Undo test';
+
+  @override
+  String get undoTestConfirm =>
+      'Undo this test? The lesson goes back to daily scores.';
+
+  @override
+  String get testUndone => 'Test undone';
+
+  @override
+  String get clearForTest => 'Clear them and make this a test?';
+
+  @override
+  String get clearForDailyScores => 'Clear them and go back to daily scores?';
+
+  @override
+  String get needsConnection => 'Needs a connection';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String unsavedTestChanges(int count) {
+    return 'Unsaved changes for $count student(s) will be lost. Continue?';
+  }
+
+  @override
+  String get testMaxRange => 'Out of 1–1000';
+
+  @override
+  String get testNameHint => 'Name (optional)';
+
+  @override
+  String get testOutOfLabel => 'Out of';
+
+  @override
+  String get testScored => 'Scored';
+
+  @override
+  String get testAverage => 'Average';
+
+  @override
+  String get takeAttendanceFirst => 'Take attendance on the lesson first';
+
+  @override
+  String get testsTitle => 'Tests/Quizzes';
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get testsHint =>
+      'Tap a lesson to make it a test; tap a test to score it. Its score counts as the lesson\'s daily grade.';
+
+  @override
+  String get addTest => 'Test';
+
+  @override
+  String get newTest => 'New test';
+
+  @override
+  String get createTest => 'Create test';
+
+  @override
+  String get tagLabReq => 'Classroom, lab on request';
+
+  @override
+  String get tagPractical => 'Practical in the classroom';
+
+  @override
+  String tagWeek(String week) {
+    return 'Week $week';
+  }
+
+  @override
+  String get requestPoints => 'Request points';
+
+  @override
+  String get pointsRequestHint =>
+      'An admin must approve this request. It counts only after approval.';
+
+  @override
+  String get pointsRequestSent => 'Request sent — waiting for approval';
+
+  @override
+  String get pointsPending => 'Pending';
+
+  @override
+  String get pointsRejected => 'Rejected';
+
+  @override
+  String get pointsApproved => 'Approved';
+
+  @override
+  String get negative => 'Negative';
+
+  @override
+  String get pointsShort => 'pts';
+
+  @override
+  String get pointsReason => 'Reason';
+
+  @override
+  String get sendRequest => 'Send request';
+
+  @override
+  String get selfReported => 'Self-reported';
+
+  @override
+  String get nothingPending => 'Nothing pending';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String autoPenaltyRule(String time, String points) {
+    return 'Every day at $time: -$points KPI per lesson that ended with no attendance taken';
+  }
+
+  @override
+  String get autoPenaltyOn => 'Auto penalty on';
+
+  @override
+  String get autoPenaltyOff => 'Auto penalty off';
+
+  @override
+  String get cantChangeThis => 'You can\'t change this';
 }

@@ -901,7 +901,6 @@ void main() {
             positive: false,
             reason: 'Late',
             comment: 'Came after the bell',
-            authorName: 'Karimov B.',
           ),
           ClassMark(id: 'b', studentName: 'yusupova samira', positive: true),
         ];
@@ -914,10 +913,9 @@ void main() {
       // One counted row for both marks (matched by id and by name), plus the
       // first report in the history.
       expect(find.text('Yusupova Samira'), findsNWidgets(2));
-      // The full history: both reports, with reason, comment and author.
+      // The full history: both reports, with reason and comment.
       expect(find.text('2 reports'), findsOneWidget);
       expect(find.text('Late · Came after the bell'), findsOneWidget);
-      expect(find.text('Karimov B.'), findsOneWidget);
       // Marking happens on the Behavior screen, not here.
       expect(find.text('Mark'), findsNothing);
 

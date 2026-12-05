@@ -4767,6 +4767,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No internet connection. Check your connection and try again.'**
   String get loginOffline;
+
+  /// No description provided for @homeworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get homeworkTitle;
+
+  /// No description provided for @homeworkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the assignment for students.'**
+  String get homeworkHint;
+
+  /// No description provided for @homeworkPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get homeworkPlan;
+
+  /// No description provided for @homeworkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No homework'**
+  String get homeworkNone;
+
+  /// No description provided for @homeworkCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get homeworkCustom;
+
+  /// No description provided for @lessonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson note'**
+  String get lessonNote;
+
+  /// No description provided for @lessonNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this for lesson context; put assigned work above.'**
+  String get lessonNoteHint;
+
+  /// No description provided for @lessonNoteAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get lessonNoteAdded;
+
+  /// No description provided for @lessonNotePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lesson context'**
+  String get lessonNotePlaceholder;
+
+  /// No description provided for @draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get draftSaved;
+
+  /// No description provided for @draftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get draftBadge;
+
+  /// No description provided for @draftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft: fill in homework for most students to send it to reports'**
+  String get draftHint;
+
+  /// No description provided for @opensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at {time}'**
+  String opensAt(String time);
+
+  /// No description provided for @testLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get testLabel;
+
+  /// No description provided for @testOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of {max} · lesson grade /100'**
+  String testOutOf(int max);
+
+  /// No description provided for @testScoresElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Test grades are entered on the Tests page and count as a lesson grade out of 100.'**
+  String get testScoresElsewhere;
+
+  /// No description provided for @openTestGrades.
+  ///
+  /// In en, this message translates to:
+  /// **'Open test grades'**
+  String get openTestGrades;
+
+  /// No description provided for @undoTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo test'**
+  String get undoTest;
+
+  /// No description provided for @undoTestConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this test? The lesson goes back to daily scores.'**
+  String get undoTestConfirm;
+
+  /// No description provided for @testUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Test undone'**
+  String get testUndone;
+
+  /// No description provided for @clearForTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear them and make this a test?'**
+  String get clearForTest;
+
+  /// No description provided for @clearForDailyScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear them and go back to daily scores?'**
+  String get clearForDailyScores;
+
+  /// No description provided for @needsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a connection'**
+  String get needsConnection;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @unsavedTestChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes for {count} student(s) will be lost. Continue?'**
+  String unsavedTestChanges(int count);
+
+  /// No description provided for @testMaxRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of 1–1000'**
+  String get testMaxRange;
+
+  /// No description provided for @testNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get testNameHint;
+
+  /// No description provided for @testOutOfLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of'**
+  String get testOutOfLabel;
+
+  /// No description provided for @testScored.
+  ///
+  /// In en, this message translates to:
+  /// **'Scored'**
+  String get testScored;
+
+  /// No description provided for @testAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get testAverage;
+
+  /// No description provided for @takeAttendanceFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Take attendance on the lesson first'**
+  String get takeAttendanceFirst;
+
+  /// No description provided for @testsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests/Quizzes'**
+  String get testsTitle;
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
+  /// No description provided for @testsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a lesson to make it a test; tap a test to score it. Its score counts as the lesson\'s daily grade.'**
+  String get testsHint;
+
+  /// No description provided for @addTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get addTest;
+
+  /// No description provided for @newTest.
+  ///
+  /// In en, this message translates to:
+  /// **'New test'**
+  String get newTest;
+
+  /// No description provided for @createTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Create test'**
+  String get createTest;
+
+  /// No description provided for @tagLabReq.
+  ///
+  /// In en, this message translates to:
+  /// **'Classroom, lab on request'**
+  String get tagLabReq;
+
+  /// No description provided for @tagPractical.
+  ///
+  /// In en, this message translates to:
+  /// **'Practical in the classroom'**
+  String get tagPractical;
+
+  /// No description provided for @tagWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}'**
+  String tagWeek(String week);
+
+  /// No description provided for @requestPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Request points'**
+  String get requestPoints;
+
+  /// No description provided for @pointsRequestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin must approve this request. It counts only after approval.'**
+  String get pointsRequestHint;
+
+  /// No description provided for @pointsRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent — waiting for approval'**
+  String get pointsRequestSent;
+
+  /// No description provided for @pointsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pointsPending;
+
+  /// No description provided for @pointsRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get pointsRejected;
+
+  /// No description provided for @pointsApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get pointsApproved;
+
+  /// No description provided for @negative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative'**
+  String get negative;
+
+  /// No description provided for @pointsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'pts'**
+  String get pointsShort;
+
+  /// No description provided for @pointsReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get pointsReason;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @selfReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-reported'**
+  String get selfReported;
+
+  /// No description provided for @nothingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing pending'**
+  String get nothingPending;
+
+  /// No description provided for @approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @autoPenaltyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}: -{points} KPI per lesson that ended with no attendance taken'**
+  String autoPenaltyRule(String time, String points);
+
+  /// No description provided for @autoPenaltyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto penalty on'**
+  String get autoPenaltyOn;
+
+  /// No description provided for @autoPenaltyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto penalty off'**
+  String get autoPenaltyOff;
+
+  /// No description provided for @cantChangeThis.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change this'**
+  String get cantChangeThis;
 }
 
 class _AppLocalizationsDelegate

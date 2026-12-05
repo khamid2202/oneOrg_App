@@ -1482,5 +1482,102 @@
   "packColorsPack": "Theme",
   "packColorsMine": "Mine",
   "packGlass": "See-through pages",
-  "loginOffline": "No internet connection. Check your connection and try again."
+  "loginOffline": "No internet connection. Check your connection and try again.",
+  "homeworkTitle": "Homework",
+  "homeworkHint": "Choose the assignment for students.",
+  "homeworkPlan": "Plan",
+  "homeworkNone": "No homework",
+  "homeworkCustom": "Custom",
+  "lessonNote": "Lesson note",
+  "lessonNoteHint": "Use this for lesson context; put assigned work above.",
+  "lessonNoteAdded": "Added",
+  "lessonNotePlaceholder": "Add lesson context",
+  "draftSaved": "Draft saved",
+  "draftBadge": "Draft",
+  "draftHint": "Draft: fill in homework for most students to send it to reports",
+  "opensAt": "Opens at {time}",
+  "@opensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "testLabel": "Test",
+  "testOutOf": "Out of {max} · lesson grade /100",
+  "@testOutOf": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "testScoresElsewhere": "Test grades are entered on the Tests page and count as a lesson grade out of 100.",
+  "openTestGrades": "Open test grades",
+  "undoTest": "Undo test",
+  "undoTestConfirm": "Undo this test? The lesson goes back to daily scores.",
+  "testUndone": "Test undone",
+  "clearForTest": "Clear them and make this a test?",
+  "clearForDailyScores": "Clear them and go back to daily scores?",
+  "needsConnection": "Needs a connection",
+  "ok": "OK",
+  "unsavedTestChanges": "Unsaved changes for {count} student(s) will be lost. Continue?",
+  "@unsavedTestChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testMaxRange": "Out of 1–1000",
+  "testNameHint": "Name (optional)",
+  "testOutOfLabel": "Out of",
+  "testScored": "Scored",
+  "testAverage": "Average",
+  "takeAttendanceFirst": "Take attendance on the lesson first",
+  "testsTitle": "Tests/Quizzes",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "testsHint": "Tap a lesson to make it a test; tap a test to score it. Its score counts as the lesson's daily grade.",
+  "addTest": "Test",
+  "newTest": "New test",
+  "createTest": "Create test",
+  "tagLabReq": "Classroom, lab on request",
+  "tagPractical": "Practical in the classroom",
+  "tagWeek": "Week {week}",
+  "@tagWeek": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "requestPoints": "Request points",
+  "pointsRequestHint": "An admin must approve this request. It counts only after approval.",
+  "pointsRequestSent": "Request sent — waiting for approval",
+  "pointsPending": "Pending",
+  "pointsRejected": "Rejected",
+  "pointsApproved": "Approved",
+  "negative": "Negative",
+  "pointsShort": "pts",
+  "pointsReason": "Reason",
+  "sendRequest": "Send request",
+  "selfReported": "Self-reported",
+  "nothingPending": "Nothing pending",
+  "approve": "Approve",
+  "reject": "Reject",
+  "autoPenaltyRule": "Every day at {time}: -{points} KPI per lesson that ended with no attendance taken",
+  "@autoPenaltyRule": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPenaltyOn": "Auto penalty on",
+  "autoPenaltyOff": "Auto penalty off",
+  "cantChangeThis": "You can't change this"
 }

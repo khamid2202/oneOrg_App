@@ -123,9 +123,17 @@ const searchCatalog = [
     'оценка коллег',
     'мой балл',
   ]),
+  SearchEntry.item(AppItem.tests, [
+    'test',
+    'quiz',
+    'test day',
+    'nazorat',
+    'kontrol ish',
+    'тест',
+    'контрольная',
+  ]),
   SearchEntry.item(AppItem.exams, [
     'exam',
-    'test',
     'results',
     'imtihon',
     'natija',

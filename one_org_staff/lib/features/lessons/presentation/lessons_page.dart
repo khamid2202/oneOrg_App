@@ -25,7 +25,13 @@ class LessonsPage extends StatefulWidget {
     required this.loadAcademicYears,
     this.bottomInset = 0,
     this.initialDate,
+    this.branchNames = const {},
+    this.activeBranchId,
   });
+
+  /// Branch names by id, to label lessons at another branch.
+  final Map<int, String> branchNames;
+  final int? activeBranchId;
 
   /// The day to open on; today when null.
   final DateTime? initialDate;
@@ -357,6 +363,7 @@ class _LessonsPageState extends State<LessonsPage> {
                       nowKey: _nowKey,
                       onOpen: _open,
                       outbox: widget.outbox,
+                      branchOf: _branchLabel(layout),
                     ),
                   ],
                 ),
@@ -366,6 +373,21 @@ class _LessonsPageState extends State<LessonsPage> {
         ),
       ],
     );
+  }
+}
+
+extension on _LessonsPageState {
+  /// A teacher at two branches sees which one each lesson is at: on every
+  /// lesson once the day spans branches, else only on another branch's.
+  String? Function(TeacherLesson) _branchLabel(DayLayout layout) {
+    final ids = {
+      for (final placed in layout.items) ?placed.item.lesson?.branchId,
+    };
+    final active = widget.activeBranchId;
+    final away = active != null && ids.any((id) => id != active);
+    if (!away && ids.length < 2) return (_) => null;
+    return (lesson) =>
+        lesson.branchId == null ? null : widget.branchNames[lesson.branchId];
   }
 }
 
@@ -392,8 +414,10 @@ class _DayTimeline extends StatelessWidget {
     required this.nowKey,
     required this.onOpen,
     required this.outbox,
+    required this.branchOf,
   });
 
+  final String? Function(TeacherLesson) branchOf;
   final DayLayout layout;
   final int? nowMinutes;
   final Key nowKey;
@@ -534,6 +558,7 @@ class _DayTimeline extends StatelessWidget {
                               .waitingFor(item.lesson!.instanceId ?? -1)
                               .map((entry) => entry.kind)
                               .toSet(),
+                          branch: branchOf(item.lesson!),
                           onTap: () => onOpen(item.lesson!),
                         );
                   return Positioned(
@@ -626,8 +651,11 @@ class _LessonCard extends StatelessWidget {
     required this.nowMinutes,
     required this.waiting,
     required this.onTap,
+    this.branch,
   });
 
+  /// The branch's name when the day spans branches.
+  final String? branch;
   final DayItem item;
   final int? nowMinutes;
 
@@ -681,6 +709,16 @@ class _LessonCard extends StatelessWidget {
     final muted = colors.mutedText;
 
     final chips = <Widget>[
+      if (branch != null)
+        Row(
+          key: const ValueKey('lesson-branch'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.apartment_rounded, size: 12, color: muted),
+            const SizedBox(width: 2),
+            Text(branch!, style: TextStyle(fontSize: 12, color: muted)),
+          ],
+        ),
       if (lesson.room != null)
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -694,15 +732,26 @@ class _LessonCard extends StatelessWidget {
       if (lesson.subgroup != null &&
           lesson.subgroup!.toLowerCase() != lesson.subject.toLowerCase())
         Text(lesson.subgroup!, style: TextStyle(fontSize: 12, color: muted)),
-      if (lesson.tags.isNotEmpty) LessonTags(tags: lesson.tags),
+      if (lesson.tags.isNotEmpty)
+        LessonTags(tags: lesson.tags, labWeek: lesson.labWeek),
+      if (lesson.isTest)
+        Tooltip(
+          message: lesson.testName ?? l.openTestGrades,
+          child: _Tag(text: l.testLabel, color: const Color(0xFF6D28D9)),
+        ),
       if (lesson.isSubstitution) _Tag(text: l.substitution, color: _amber),
       if (cancelled) _Tag(text: l.cancelled, color: muted),
     ];
 
+    final lab = cancelled ? null : labTint(lesson.tags);
     return Opacity(
       opacity: past || cancelled ? 0.62 : 1,
       child: Material(
-        color: isNow ? colors.softBg : colors.card,
+        color: isNow
+            ? colors.softBg
+            : lab != null
+            ? Color.alphaBlend(lab.withValues(alpha: 0.08), colors.card)
+            : colors.card,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           onTap: onTap,
@@ -711,7 +760,9 @@ class _LessonCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: isNow ? colors.accent.solid : colors.border,
+                color: isNow
+                    ? colors.accent.solid
+                    : lab?.withValues(alpha: 0.45) ?? colors.border,
               ),
             ),
             child: Row(
@@ -721,7 +772,7 @@ class _LessonCard extends StatelessWidget {
                   height: double.infinity,
                   constraints: const BoxConstraints(minHeight: 46),
                   decoration: BoxDecoration(
-                    color: isNow ? colors.accent.solid : colors.ring,
+                    color: isNow ? colors.accent.solid : lab ?? colors.ring,
                     borderRadius: const BorderRadius.horizontal(
                       left: Radius.circular(8),
                     ),
@@ -838,7 +889,17 @@ class _LessonCard extends StatelessWidget {
                     size: 15,
                     color: attendanceDone ? _emerald : colors.line,
                   ),
-                  if (!lesson.showsWeeklyCount && lesson.isGraded) ...[
+                  if (lesson.isGraded && lesson.gradesDraft) ...[
+                    const SizedBox(width: 3),
+                    Tooltip(
+                      message: l.draftHint,
+                      child: const Icon(
+                        Icons.edit_note_rounded,
+                        size: 16,
+                        color: _amber,
+                      ),
+                    ),
+                  ] else if (!lesson.showsWeeklyCount && lesson.isGraded) ...[
                     const SizedBox(width: 3),
                     Icon(
                       Icons.assignment_turned_in_outlined,

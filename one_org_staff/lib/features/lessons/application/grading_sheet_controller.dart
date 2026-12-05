@@ -6,7 +6,12 @@ import '../domain/lesson_grading.dart';
 import '../domain/lessons_repository.dart';
 import 'lessons_outbox.dart';
 
-enum SheetProblem { minutesMissing, attendanceFirst, commentRequired }
+enum SheetProblem {
+  minutesMissing,
+  attendanceFirst,
+  commentRequired,
+  testPoints,
+}
 
 /// The server's rows with this lesson's saves still on the phone laid over
 /// them, so the sheet shows what the teacher saved before it has uploaded.
@@ -36,9 +41,14 @@ List<SheetStudent> withWaitingSaves(
           if ((grade as Map).containsKey('comment')) {
             row.comment = grade['comment'] as String? ?? '';
           }
+          if (grade.containsKey('test_points')) {
+            row.testPoints = (grade['test_points'] as num?)?.toDouble();
+          }
         }
       case UploadKind.behavior:
-        break; // Listed through marksOf.
+      case UploadKind.homework:
+      case UploadKind.objectives:
+        break; // Behavior through marksOf; the others through the lesson.
     }
   }
   return rows;
@@ -79,6 +89,9 @@ class GradingSheetController extends ChangeNotifier {
   Object? _loadError;
 
   BehaviorReasons _reasons = const BehaviorReasons();
+  HomeworkStep _homework = const HomeworkStep();
+  Timer? _homeworkTyping;
+  List<LessonObjective> _objectives = const [];
   Map<String, List<BehaviorMark>> _marksByStudent = const {};
 
   LessonDetail? get lesson => _lesson;
@@ -128,7 +141,34 @@ class GradingSheetController extends ChangeNotifier {
     return closes != null && _clock().isAfter(closes);
   }
 
-  bool get readOnly => (_lesson?.isCancelled ?? false) || windowClosed;
+  /// Marking opens 10 minutes before the lesson; the server refuses earlier.
+  DateTime? get opensAt => markingOpensAt(_lesson?.date, _lesson?.startTime);
+  bool get notStarted {
+    final opens = opensAt;
+    return opens != null && _clock().isBefore(opens);
+  }
+
+  bool get readOnly =>
+      (_lesson?.isCancelled ?? false) || notStarted || windowClosed;
+
+  /// Homework has no grading window: only a cancelled lesson locks it.
+  bool get homeworkReadOnly => _lesson?.isCancelled ?? false;
+
+  bool get isGraded => _lesson?.isGraded ?? true;
+  bool get isTest => _lesson?.isTest ?? false;
+  int get testMax => _lesson?.testMaxScore ?? 100;
+
+  /// Most homework still empty: saved as a draft, left out of reports.
+  bool get isDraft => isGraded && !isTest && isGradesDraft(_drafts.values);
+
+  /// Step 3 as the teacher left it, saved or on its way.
+  HomeworkStep get homework => _homework;
+
+  /// The step has a choice that was sent (or is waiting to upload).
+  bool get homeworkSaved => _homework.body != null && _homeworkTyping == null;
+
+  /// The plan week's objectives, ticked for what this lesson covered.
+  List<LessonObjective> get objectives => _objectives;
 
   void _outboxChanged() {
     if (!_disposed) notifyListeners();
@@ -144,7 +184,7 @@ class GradingSheetController extends ChangeNotifier {
     _notify();
     try {
       final sheet = await _repository.getSheet(lessonId);
-      _lesson = sheet.lesson;
+      _setLesson(sheet.lesson);
       // Nothing is filled in on open: the teacher marks and scores (one by
       // one, or everybody from the header checkboxes).
       _show(_overlaid(sheet.students));
@@ -186,7 +226,7 @@ class GradingSheetController extends ChangeNotifier {
       if (!_edited) {
         final sheet = await _repository.getSheet(lessonId);
         if (!_edited && !_disposed) {
-          _lesson = sheet.lesson;
+          _setLesson(sheet.lesson);
           _show(_overlaid(sheet.students));
         }
       }
@@ -194,6 +234,108 @@ class GradingSheetController extends ChangeNotifier {
       // What's on screen is already what the teacher saved.
     }
     _notify();
+  }
+
+  /// The lesson, with homework and ticks still on their way laid over it.
+  /// Typing in progress is kept.
+  void _setLesson(LessonDetail lesson) {
+    _lesson = lesson;
+    var homework = lesson.homeworkStep;
+    var checked = {
+      for (final o in lesson.objectives)
+        if (o.checked) o.text,
+    };
+    for (final entry in _outbox.waitingFor(lessonId)) {
+      if (entry.kind == UploadKind.homework) {
+        homework = HomeworkStep(
+          planItems: homework.planItems,
+          choice: entry.body['choice'] as String?,
+          text: entry.body['text'] as String?,
+          note: entry.body['note'] as String?,
+        );
+      } else if (entry.kind == UploadKind.objectives) {
+        checked = {...(entry.body['checked'] as List).cast<String>()};
+      }
+    }
+    if (_homeworkTyping == null) _homework = homework;
+    _objectives = [
+      for (final o in lesson.objectives)
+        LessonObjective(text: o.text, checked: checked.contains(o.text)),
+    ];
+  }
+
+  /// Picks or types step 3. A tap saves at once; typing after a pause.
+  void changeHomework(HomeworkStep next, {bool typing = false}) {
+    _homework = next;
+    _homeworkTyping?.cancel();
+    _homeworkTyping = null;
+    if (typing) {
+      _homeworkTyping = Timer(const Duration(milliseconds: 700), flushHomework);
+    } else {
+      _queueHomework();
+    }
+    _notify();
+  }
+
+  /// Sends what's on screen now (leaving the field, or Done).
+  void flushHomework() {
+    if (_homeworkTyping == null) return;
+    _homeworkTyping?.cancel();
+    _homeworkTyping = null;
+    _queueHomework();
+    _notify();
+  }
+
+  void _queueHomework() {
+    final body = _homework.body;
+    if (body == null) return;
+    _outbox.enqueue(
+      kind: UploadKind.homework,
+      lessonId: lessonId,
+      label: _label,
+      body: body,
+    );
+  }
+
+  /// Ticks or unticks one of the plan's objectives; saves at once.
+  void toggleObjective(String text) {
+    _objectives = [
+      for (final o in _objectives)
+        o.text == text ? LessonObjective(text: o.text, checked: !o.checked) : o,
+    ];
+    _outbox.enqueue(
+      kind: UploadKind.objectives,
+      lessonId: lessonId,
+      label: _label,
+      body: {
+        'checked': [
+          for (final o in _objectives)
+            if (o.checked) o.text,
+        ],
+      },
+    );
+    _notify();
+  }
+
+  /// Test day: the typed points for a student.
+  void setTestPoints(int studentId, String text) => update(studentId, (draft) {
+    draft
+      ..testInput = text
+      ..testPoints = parseTestPoints(text, testMax);
+  });
+
+  /// Test day on / off, a new max or a name: online only, then reloads.
+  /// [discard] clears the other kind of scores after the teacher agreed.
+  Future<void> switchTest(
+    Map<String, dynamic> change, {
+    bool discard = false,
+  }) async {
+    await _repository.setTestDay(lessonId, {
+      ...change,
+      if (discard) 'discard_scores': true,
+    });
+    _edited = false;
+    await load();
   }
 
   void _show(List<SheetStudent> rows) {
@@ -263,12 +405,18 @@ class GradingSheetController extends ChangeNotifier {
       .length;
 
   /// Header checkbox, scores: every present / late student gets the usual
-  /// mark (full marks).
-  void fillAll(String field) => _updateEvery((draft, _) {
+  /// mark (full marks), or [value] when picked by holding the checkbox.
+  void fillAll(String field, [int? value]) => _updateEvery((draft, _) {
     if (isGradable(draft.status) && appliesTo(field, draft.version)) {
-      draft.scores[field] = startFor(field, draft.version);
+      draft.scores[field] = value ?? startFor(field, draft.version);
     }
   });
+
+  /// The [field] score every present / late student shares, if they do.
+  int? sharedScore(String field) {
+    final values = _gradableFor(field).map((d) => d.scores[field]).toSet();
+    return values.length == 1 ? values.first : null;
+  }
 
   /// Unticking it: the category goes back to what the server holds.
   void unfillAll(String field) => _updateEvery((draft, original) {
@@ -321,9 +469,15 @@ class GradingSheetController extends ChangeNotifier {
         }
       }
       final original = byId[id]!.toDraft();
-      final gradedNow = teacherScoreFields.any(
-        (field) => draft.scores[field] != original.scores[field],
-      );
+      if (draft.testPoints?.isNaN ?? false) {
+        found[id] = SheetProblem.testPoints;
+        continue;
+      }
+      final gradedNow =
+          teacherScoreFields.any(
+            (field) => draft.scores[field] != original.scores[field],
+          ) ||
+          draft.testPoints != original.testPoints;
       if (gradedNow && draft.status == null) {
         found[id] = SheetProblem.attendanceFirst;
       } else if (draft.needsComment) {
@@ -400,6 +554,10 @@ class GradingSheetController extends ChangeNotifier {
           }
         }
       }
+      if (isGradable(draft.status) && draft.testPoints != original.testPoints) {
+        entry['test_points'] = draft.testPoints;
+        row.testPoints = draft.testPoints;
+      }
       final comment = draft.comment.trim();
       if (comment != original.comment.trim()) {
         entry['comment'] = comment.isEmpty ? null : comment;
@@ -452,6 +610,7 @@ class GradingSheetController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    flushHomework();
     _outbox.removeListener(_outboxChanged);
     _uploaded.cancel();
     super.dispose();

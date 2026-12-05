@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/domain/auth_repository.dart';
 import '../domain/my_records.dart';
 import 'period_bar.dart';
 import 'package:one_org_staff/shared/app_toast.dart';
@@ -72,6 +74,23 @@ class _MyPointsPageState extends State<MyPointsPage> {
     _load();
     _loadNames();
     _loadPeriods();
+  }
+
+  Future<void> _request() async {
+    final sent = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => RequestPointsSheet(repository: widget.repository),
+    );
+    if (sent == true && mounted) {
+      showToast(
+        context,
+        AppLocalizations.of(context).pointsRequestSent,
+        kind: ToastKind.success,
+      );
+      _load();
+    }
   }
 
   Future<void> _loadPeriods() async {
@@ -190,6 +209,11 @@ class _MyPointsPageState extends State<MyPointsPage> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+              ),
+              TextButton.icon(
+                onPressed: _request,
+                icon: const Icon(Icons.send_rounded, size: 16),
+                label: Text(l.requestPoints),
               ),
               if (slides.isEmpty) ...[
                 const Icon(
@@ -433,7 +457,9 @@ class _MyPointsPageState extends State<MyPointsPage> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: toneOf(record.points),
+                // Not counted (yet): greyed out.
+                color: record.counts ? toneOf(record.points) : colors.mutedText,
+                decoration: record.rejected ? TextDecoration.lineThrough : null,
                 fontFeatures: tabularFigures,
               ),
             ),
@@ -442,6 +468,8 @@ class _MyPointsPageState extends State<MyPointsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (record.pending || record.rejected || record.selfReported)
+                  _StatusBadge(record: record),
                 if (record.note != null || record.categoryName != null)
                   Text(
                     record.note ?? record.categoryName!,
@@ -605,6 +633,234 @@ class _PeriodCarousel extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A self-report's state: waiting, rejected, or approved.
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.record});
+
+  final PointRecord record;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final (icon, text, color) = record.pending
+        ? (Icons.schedule_rounded, l.pointsPending, const Color(0xFFB45309))
+        : record.rejected
+        ? (Icons.block_rounded, l.pointsRejected, const Color(0xFFB91C1C))
+        : (
+            Icons.check_circle_outline_rounded,
+            l.pointsApproved,
+            const Color(0xFF047857),
+          );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: color),
+          const SizedBox(width: 3),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Report points about yourself. Saved as pending until someone who can
+/// mark you approves it on Staff Points; until then it doesn't count.
+class RequestPointsSheet extends StatefulWidget {
+  const RequestPointsSheet({super.key, required this.repository});
+
+  final MyRepository repository;
+
+  @override
+  State<RequestPointsSheet> createState() => _RequestPointsSheetState();
+}
+
+class _RequestPointsSheetState extends State<RequestPointsSheet> {
+  static const _presets = [1, 2, 5, 10];
+  static const _maxPoints = 100000;
+  final _amount = TextEditingController();
+  final _note = TextEditingController();
+  int _sign = 1;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _amount.addListener(() => setState(() {}));
+    _note.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  int? get _points {
+    final n = int.tryParse(_amount.text);
+    return n == null || n < 1 || n > _maxPoints ? null : n;
+  }
+
+  bool get _valid => _points != null && _note.text.trim().isNotEmpty;
+
+  Future<void> _send() async {
+    setState(() => _saving = true);
+    try {
+      await widget.repository.requestPoints(
+        points: _sign * _points!,
+        note: _note.text.trim(),
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showToast(
+        context,
+        error is AuthFailure
+            ? error.message
+            : AppLocalizations.of(context).loadFailed,
+        kind: ToastKind.error,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final negative = _sign < 0;
+    final tone = negative ? negativeRed : const Color(0xFF047857);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        20 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.requestPoints,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0x1FF59E0B),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: Color(0xFFB45309),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l.pointsRequestHint,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF92400E),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<int>(
+            segments: [
+              ButtonSegment(
+                value: 1,
+                icon: const Icon(Icons.add_circle_outline_rounded),
+                label: Text(l.positive),
+              ),
+              ButtonSegment(
+                value: -1,
+                icon: const Icon(Icons.remove_circle_outline_rounded),
+                label: Text(l.negative),
+              ),
+            ],
+            selected: {_sign},
+            onSelectionChanged: (value) => setState(() => _sign = value.first),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('request-amount'),
+            controller: _amount,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(
+              hintText: l.pointsShort,
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final value in _presets)
+                ChoiceChip(
+                  label: Text('${negative ? '−' : '+'}$value'),
+                  selected: _amount.text == '$value',
+                  selectedColor: tone.withValues(alpha: 0.15),
+                  onSelected: (_) => _amount.text = '$value',
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('request-note'),
+            controller: _note,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: 1000,
+            decoration: InputDecoration(
+              hintText: l.pointsReason,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: negative ? negativeRed : null,
+            ),
+            onPressed: _saving || !_valid ? null : _send,
+            icon: _saving
+                ? const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.send_rounded),
+            label: Text(l.sendRequest),
+          ),
         ],
       ),
     );

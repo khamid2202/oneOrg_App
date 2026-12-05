@@ -9,17 +9,20 @@ import '../application/lessons_outbox.dart';
 import '../domain/lesson_grading.dart';
 import '../domain/lessons_repository.dart';
 import 'attendance_step.dart';
+import 'homework_step.dart';
 import 'plan_week_badge.dart';
 import 'scores_step.dart';
+import 'test_scoring_page.dart';
 import 'uploads_sheet.dart';
 import 'package:one_org_staff/shared/app_toast.dart';
 
-enum _Step { attendance, scores }
+enum _Step { attendance, scores, homework }
 
 String _shortTime(String? time) =>
     time == null || time.length < 5 ? '' : time.substring(0, 5);
 
-/// A lesson's two steps: attendance first, then scores for those who came.
+/// A lesson's steps: attendance first, then scores for those who came, then
+/// homework and a note.
 class GradingSheetPage extends StatefulWidget {
   const GradingSheetPage({
     super.key,
@@ -68,12 +71,16 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
       ? error.message
       : AppLocalizations.of(context).loadLessonsFailed;
 
-  void _goToScores() {
+  /// Step 1 saves attendance by itself, so it is stored even when a teacher
+  /// never grades. Leaving it (button or tab) always goes through here.
+  void _goNext([_Step? next]) {
     if (!_sheet.readOnly && _sheet.attendanceDirty) {
       _sheet.saveAttendance();
       _toast(AppLocalizations.of(context).attendanceSaved, ToastKind.success);
     }
-    setState(() => _step = _Step.scores);
+    setState(
+      () => _step = next ?? (_sheet.isGraded ? _Step.scores : _Step.homework),
+    );
   }
 
   void _save() {
@@ -83,7 +90,52 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
       return;
     }
     _sheet.save();
-    _toast(l.scoresSaved, ToastKind.success);
+    _toast(_sheet.isDraft ? l.draftSaved : l.scoresSaved, ToastKind.success);
+    setState(() => _step = _Step.homework);
+  }
+
+  /// Done on step 3: an untouched step takes the plan's suggestion.
+  void _finishHomework() {
+    final hw = _sheet.homework;
+    if (!_sheet.homeworkReadOnly &&
+        hw.choice == null &&
+        hw.planItems.isNotEmpty) {
+      _sheet.changeHomework(
+        hw.copyWith(choice: HomeworkStep.choicePlan, text: hw.planItems.first),
+      );
+    } else {
+      _sheet.flushHomework();
+    }
+    _leave();
+  }
+
+  _Step get _previousStep => switch (_step) {
+    _Step.homework when _sheet.isGraded => _Step.scores,
+    _ => _Step.attendance,
+  };
+
+  void _openTest() {
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => TestScoringPage(
+              repository: widget.repository,
+              outbox: widget.outbox,
+              lessonId: widget.lessonId,
+            ),
+          ),
+        )
+        .then((_) {
+          if (mounted) _sheet.load();
+        });
+  }
+
+  Future<void> _undoTest() async {
+    final l = AppLocalizations.of(context);
+    final ok = await confirmTestSwitch(context, l.undoTestConfirm);
+    if (!ok || !mounted) return;
+    final done = await switchTestDay(context, _sheet, {'is_test': false});
+    if (done && mounted) _toast(l.testUndone, ToastKind.success);
   }
 
   void _leave() {
@@ -127,8 +179,8 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
           onPopInvokedWithResult: (didPop, _) {
             if (didPop) return;
             // The system back undoes Next first; the arrow always leaves.
-            _step == _Step.scores
-                ? setState(() => _step = _Step.attendance)
+            _step != _Step.attendance
+                ? setState(() => _step = _previousStep)
                 : _confirmLeave();
           },
           child: Scaffold(
@@ -150,11 +202,21 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
                         ),
                       ),
                     ),
+                  if (_sheet.isTest) _testRow(context),
+                  if (_sheet.objectives.isNotEmpty)
+                    _Objectives(
+                      sheet: _sheet,
+                      canEdit: !(_sheet.lesson?.isCancelled ?? true),
+                    ),
                   _tabs(context),
                   ..._columnHeader(),
                   ..._banners(context),
                   Expanded(child: _body(context)),
-                  if (_hasRoster) _bottomBar(context),
+                  if (_hasRoster ||
+                      (_step == _Step.homework &&
+                          !_sheet.loading &&
+                          _sheet.loadError == null))
+                    _bottomBar(context),
                 ],
               ),
             ),
@@ -195,6 +257,37 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
+          if (_sheet.isDraft)
+            Tooltip(
+              message: AppLocalizations.of(context).draftHint,
+              child: Container(
+                margin: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0x1FF59E0B),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.edit_note_rounded,
+                      size: 14,
+                      color: Color(0xFFB45309),
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      AppLocalizations.of(context).draftBadge,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFB45309),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(left: 8, right: 12),
             child: Column(
@@ -222,6 +315,37 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
     );
   }
 
+  /// Test day: a chip to its grades, what it is out of, and Undo.
+  Widget _testRow(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = appColorsOf(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: Row(
+        children: [
+          ActionChip(
+            avatar: const Icon(Icons.fact_check_outlined, size: 16),
+            label: Text(_sheet.lesson?.testName ?? l.testLabel),
+            onPressed: _openTest,
+            visualDensity: VisualDensity.compact,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l.testOutOf(_sheet.testMax),
+              style: TextStyle(fontSize: 12, color: colors.mutedText),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: _sheet.readOnly ? null : _undoTest,
+            icon: const Icon(Icons.undo_rounded, size: 16),
+            label: Text(l.undoTest),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _tabs(BuildContext context) {
     final l = AppLocalizations.of(context);
     final colors = appColorsOf(context);
@@ -229,14 +353,16 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
     Widget tab(_Step step, String number, String label) {
       final active = _step == step;
       final blocked =
-          step == _Step.scores && _sheet.lateMissingCount > 0 && !active;
+          step != _Step.attendance &&
+          _step == _Step.attendance &&
+          _sheet.lateMissingCount > 0;
       return Expanded(
         child: InkWell(
           onTap: blocked
               ? null
               : () {
-                  if (step == _Step.scores && _step != _Step.scores) {
-                    _goToScores();
+                  if (step != _Step.attendance && _step == _Step.attendance) {
+                    _goNext(step);
                   } else {
                     setState(() => _step = step);
                   }
@@ -268,13 +394,17 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 7),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: active ? colors.softText : colors.mutedText,
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: active ? colors.softText : colors.mutedText,
+                      ),
                     ),
                   ),
                 ],
@@ -292,14 +422,17 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
       child: Row(
         children: [
           tab(_Step.attendance, '1', l.attendance),
-          tab(_Step.scores, '2', l.scores),
+          if (_sheet.isGraded)
+            tab(_Step.scores, '2', _sheet.isTest ? l.testLabel : l.scores),
+          tab(_Step.homework, _sheet.isGraded ? '3' : '2', l.homeworkTitle),
         ],
       ),
     );
   }
 
   List<Widget> _columnHeader() {
-    if (!_hasRoster) return const [];
+    if (!_hasRoster || _step == _Step.homework) return const [];
+    if (_step == _Step.scores && _sheet.isTest) return const [];
     return [
       _step == _Step.attendance
           ? AttendanceHeader(sheet: _sheet)
@@ -317,6 +450,24 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
           text: lesson.cancelReason == null
               ? l.lessonCancelledBanner
               : l.lessonCancelledReasonBanner(lesson.cancelReason!),
+        ),
+      ];
+    }
+    if (_sheet.notStarted) {
+      final opens = _sheet.opensAt!.add(const Duration(minutes: 10));
+      final locale = Localizations.localeOf(context).toString();
+      final now = DateTime.now();
+      final sameDay =
+          opens.year == now.year &&
+          opens.month == now.month &&
+          opens.day == now.day;
+      final time = DateFormat.Hm(locale).format(opens);
+      return [
+        _Banner(
+          text: l.opensAt(
+            sameDay ? time : '$time, ${DateFormat.MMMEd(locale).format(opens)}',
+          ),
+          icon: Icons.schedule_rounded,
         ),
       ];
     }
@@ -345,8 +496,28 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
         ),
       );
     }
+    if (_step == _Step.homework) return HomeworkStepView(sheet: _sheet);
     if (_sheet.students.isEmpty) {
       return Center(child: Text(l.noStudents, textAlign: TextAlign.center));
+    }
+    if (_step == _Step.scores && _sheet.isTest) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l.testScoresElsewhere, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _openTest,
+                icon: const Icon(Icons.fact_check_outlined, size: 18),
+                label: Text(l.openTestGrades),
+              ),
+            ],
+          ),
+        ),
+      );
     }
     return _step == _Step.attendance
         ? AttendanceStep(sheet: _sheet, teams: widget.teams)
@@ -382,7 +553,24 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
 
     final upload = _uploadStatus(l);
     final List<Widget> children;
-    if (_step == _Step.attendance) {
+    if (_step == _Step.homework) {
+      children = [
+        round(
+          Icons.arrow_back_rounded,
+          l.back,
+          () => setState(() => _step = _previousStep),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child:
+              upload ??
+              (_sheet.homeworkSaved
+                  ? _status('✓ ${l.saved}', color: const Color(0xFF047857))
+                  : const SizedBox.shrink()),
+        ),
+        primary(l.done, _finishHomework, Icons.check_rounded),
+      ];
+    } else if (_step == _Step.attendance) {
       final lateMissing = _sheet.lateMissingCount;
       children = [
         Expanded(
@@ -398,7 +586,21 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
         ),
         primary(
           _sheet.attendanceDirty && !_sheet.readOnly ? l.saveAndNext : l.next,
-          lateMissing > 0 ? null : _goToScores,
+          lateMissing > 0 ? null : _goNext,
+          Icons.arrow_forward_rounded,
+        ),
+      ];
+    } else if (_sheet.isTest) {
+      children = [
+        round(
+          Icons.arrow_back_rounded,
+          l.attendance,
+          () => setState(() => _step = _Step.attendance),
+        ),
+        const Spacer(),
+        primary(
+          l.next,
+          () => setState(() => _step = _Step.homework),
           Icons.arrow_forward_rounded,
         ),
       ];
@@ -438,7 +640,7 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                 ),
-                onPressed: _leave,
+                onPressed: () => setState(() => _step = _Step.homework),
                 child: Text(l.skip),
               ),
             ),
@@ -505,9 +707,10 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.text});
+  const _Banner({required this.text, this.icon = Icons.lock_outline_rounded});
 
   final String text;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -523,7 +726,7 @@ class _Banner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lock_outline_rounded, size: 16, color: colors.mutedText),
+          Icon(icon, size: 16, color: colors.mutedText),
           const SizedBox(width: 7),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
         ],
@@ -537,4 +740,117 @@ Color scoreColor(double score) {
   if (score >= 80) return const Color(0xFF047857);
   if (score >= lowScoreThreshold) return const Color(0xFFB45309);
   return const Color(0xFFB91C1C);
+}
+
+/// The plan week's objectives as a checklist folded into one line,
+/// "Objectives 2/5": the teacher ticks what this lesson covered.
+class _Objectives extends StatefulWidget {
+  const _Objectives({required this.sheet, required this.canEdit});
+
+  final GradingSheetController sheet;
+  final bool canEdit;
+
+  @override
+  State<_Objectives> createState() => _ObjectivesState();
+}
+
+class _ObjectivesState extends State<_Objectives> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = appColorsOf(context);
+    final items = widget.sheet.objectives;
+    final done = items.where((o) => o.checked).length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.track_changes_rounded,
+                    size: 15,
+                    color: colors.mutedText,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l.annualPlanObjectives,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: done == items.length
+                          ? const Color(0x2210B981)
+                          : colors.softBg,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      '$done/${items.length}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: done == items.length
+                            ? const Color(0xFF047857)
+                            : colors.mutedText,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    _open
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: 18,
+                    color: colors.mutedText,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_open)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 220),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final o in items)
+                    CheckboxListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                      value: o.checked,
+                      onChanged: widget.canEdit
+                          ? (_) => widget.sheet.toggleObjective(o.text)
+                          : null,
+                      title: Text(
+                        o.text,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: o.checked ? colors.mutedText : null,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
