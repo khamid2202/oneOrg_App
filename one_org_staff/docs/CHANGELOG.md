@@ -15,6 +15,8 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 ## 2026-12-05 — Merged with the 1.0.12 web port
 
 - Version **1.0.12 (build 17)**. The 2026-12-04 web port (below) also brought its own theme packs, greeting and today reminder; one of each is kept: the Preferences → Themes packs (`theme_packs.dart`, with pattern and picture), `greeting.dart`, and the reminder that lists lessons and calendar. Its `pack_backdrop.dart` and `theme_packs_view.dart` are gone; every route already paints the pack, so pages no longer wrap themselves in `PackBackdrop`.
+- Pack fixes found on device: the morning reminder sheet is solid under see-through cards (`AppColors.solidCard`); the tab bar is frosted under a pack so labels don't sit on the tiles; the pack photo now shows behind Schedule, Class, Timetable and Profile (the swipe-back layer is solid only while it slides).
+- Preferences pickers (colour swatches, dark shade, pack photos, pack cards) mark the choice with a tick instead of a ring; the other options are dimmed (shared `SelectedTick`).
 
 ---
 

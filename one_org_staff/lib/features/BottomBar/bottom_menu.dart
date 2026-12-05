@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import 'package:one_org_staff/app/theme.dart';
@@ -45,7 +47,7 @@ class BottomMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = appColorsOf(context);
-    return DecoratedBox(
+    final bar = DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
         border: Border(top: BorderSide(color: colors.line)),
@@ -74,6 +76,15 @@ class BottomMenu extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    // Under a pack's see-through cards the page scrolls behind the bar, so
+    // frost it (one blur, cheap) or the labels sit on top of the tiles.
+    if (!colors.hasBackdrop || colors.card.a >= 1) return bar;
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: bar,
       ),
     );
   }

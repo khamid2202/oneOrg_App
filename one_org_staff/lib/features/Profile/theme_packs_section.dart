@@ -6,6 +6,7 @@ import 'package:one_org_staff/app/theme_controller.dart';
 import 'package:one_org_staff/app/theme_packs.dart';
 import 'package:one_org_staff/l10n/generated/app_localizations.dart';
 import 'package:one_org_staff/shared/app_toast.dart';
+import 'package:one_org_staff/shared/selected_tick.dart';
 
 /// Preferences → Themes, like the web's `ThemePacks.jsx`: "Off", the applied
 /// pack's options, then every pack as a card. A pack downloads on tap and
@@ -137,6 +138,7 @@ class _ThemePacksSectionState extends State<ThemePacksSection> {
                       entry: p,
                       kept: _c.packs.containsKey(p.id),
                       on: active?.id == p.id,
+                      dimmed: active != null && active.id != p.id,
                       busy: _busy == p.id,
                       dark: theme.brightness == Brightness.dark,
                       language: language,
@@ -369,46 +371,35 @@ class _PhotoChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = appColorsOf(context);
-    final on = Theme.of(context).colorScheme.onSurface;
     return Semantics(
       button: true,
       selected: selected,
       child: GestureDetector(
         onTap: onTap,
-        child: AspectRatio(
-          aspectRatio: 4 / 3,
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: colors.page,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: selected ? on : colors.line,
-                width: selected ? 2 : 1,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 150),
+          opacity: selected ? 1 : 0.45,
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: colors.page,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: colors.line),
               ),
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Center(child: child),
-                if (selected)
-                  Positioned(
-                    right: 3,
-                    top: 3,
-                    child: Container(
-                      padding: const EdgeInsets.all(1),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        size: 11,
-                        color: Colors.black87,
-                      ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Center(child: child),
+                  if (selected)
+                    const Positioned(
+                      right: 3,
+                      top: 3,
+                      child: SelectedTick(size: 16),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -478,6 +469,7 @@ class _PackCard extends StatelessWidget {
     required this.entry,
     required this.kept,
     required this.on,
+    required this.dimmed,
     required this.busy,
     required this.dark,
     required this.language,
@@ -488,6 +480,9 @@ class _PackCard extends StatelessWidget {
   final PackCatalogEntry entry;
   final bool kept;
   final bool on;
+
+  /// Another pack is on: this one fades back so the chosen one stands out.
+  final bool dimmed;
   final bool busy;
   final bool dark;
   final String language;
@@ -518,170 +513,177 @@ class _PackCard extends StatelessWidget {
           child: GestureDetector(
             key: ValueKey('pack-${entry.id}'),
             onTap: busy ? null : onPick,
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: colors.card,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: on ? theme.colorScheme.onSurface : colors.line,
-                  width: on ? 2 : 1,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 150),
+              opacity: dimmed ? 0.45 : 1,
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: colors.card,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colors.line),
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AspectRatio(
-                    aspectRatio: 5 / 3,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ColoredBox(color: bg),
-                        if (thumb != null)
-                          Image.network(
-                            packPhotoUrl(entry.id, thumb, small: true),
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                          ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              stops: const [0.18, 0.45, 0.85],
-                              colors: [
-                                bg,
-                                bg.withValues(alpha: 0.8),
-                                bg.withValues(alpha: 0),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: SizedBox(
-                            height: 58,
-                            child: SvgPicture.network(
-                              packPictureUrl(entry.id),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 5 / 3,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ColoredBox(color: bg),
+                          if (thumb != null)
+                            Image.network(
+                              packPhotoUrl(entry.id, thumb, small: true),
+                              fit: BoxFit.cover,
                               errorBuilder: (_, _, _) =>
                                   const SizedBox.shrink(),
                             ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 6,
-                          top: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
+                          DecoratedBox(
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.45),
-                              borderRadius: BorderRadius.circular(99),
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                stops: const [0.18, 0.45, 0.85],
+                                colors: [
+                                  bg,
+                                  bg.withValues(alpha: 0.8),
+                                  bg.withValues(alpha: 0),
+                                ],
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (busy)
-                                  const SizedBox.square(
-                                    dimension: 10,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 1.5,
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: SizedBox(
+                              height: 58,
+                              child: SvgPicture.network(
+                                packPictureUrl(entry.id),
+                                errorBuilder: (_, _, _) =>
+                                    const SizedBox.shrink(),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 6,
+                            top: 6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (busy)
+                                    const SizedBox.square(
+                                      dimension: 10,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 1.5,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  else if (on)
+                                    const Icon(
+                                      Icons.check_rounded,
+                                      size: 11,
+                                      color: Colors.white,
+                                    )
+                                  else if (kept)
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFF34D399),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    )
+                                  else
+                                    const Icon(
+                                      Icons.download_rounded,
+                                      size: 11,
                                       color: Colors.white,
                                     ),
-                                  )
-                                else if (on)
-                                  const Icon(
-                                    Icons.check_rounded,
-                                    size: 11,
-                                    color: Colors.white,
-                                  )
-                                else if (kept)
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF34D399),
-                                      shape: BoxShape.circle,
+                                  if (!kept &&
+                                      !busy &&
+                                      entry.bytes != null) ...[
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      '${(entry.bytes! / 1024).round().clamp(1, 99999)} KB',
+                                      style: badge,
                                     ),
-                                  )
-                                else
-                                  const Icon(
-                                    Icons.download_rounded,
-                                    size: 11,
-                                    color: Colors.white,
-                                  ),
-                                if (!kept && !busy && entry.bytes != null) ...[
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    '${(entry.bytes! / 1024).round().clamp(1, 99999)} KB',
-                                    style: badge,
-                                  ),
+                                  ],
+                                  if (entry.photos.isNotEmpty) ...[
+                                    const SizedBox(width: 5),
+                                    const Icon(
+                                      Icons.photo_camera_outlined,
+                                      size: 11,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      '${entry.photos.length}',
+                                      style: badge,
+                                    ),
+                                  ],
                                 ],
-                                if (entry.photos.isNotEmpty) ...[
-                                  const SizedBox(width: 5),
-                                  const Icon(
-                                    Icons.photo_camera_outlined,
-                                    size: 11,
-                                    color: Colors.white,
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text('${entry.photos.length}', style: badge),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  colors: [entry.swatch[0], entry.swatch[1]],
-                                ),
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                entry.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [entry.swatch[0], entry.swatch[1]],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          entry.taglineIn(language),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.mutedText,
-                            height: 1.25,
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  entry.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            entry.taglineIn(language),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.mutedText,
+                              height: 1.25,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

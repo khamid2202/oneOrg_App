@@ -272,6 +272,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// cover it with a background of their own.
   final bool hasBackdrop;
 
+  /// [card] made opaque, for sheets and dialogs over content: under glass
+  /// the plain card lets the page show through.
+  Color get solidCard => Color.alphaBlend(card, page);
+
   /// Builds the extension for one accent + mode. Mirrors the web's
   /// `applyAccent`: the gradient, solid and ring stay vivid in both modes, and
   /// only the *soft* surfaces flip, since a pale -50 tint is unreadable on a

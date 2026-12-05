@@ -14,6 +14,7 @@ import 'package:one_org_staff/features/branches/presentation/branch_switcher.dar
 import 'package:one_org_staff/l10n/generated/app_localizations.dart';
 import 'package:one_org_staff/shared/editable_avatar.dart';
 import 'package:one_org_staff/shared/app_toast.dart';
+import 'package:one_org_staff/shared/selected_tick.dart';
 
 /// What Profile shows: the list itself, or one of the screens it opens.
 enum ProfileView { list, security, system, suggestions }
@@ -1301,7 +1302,7 @@ class _LanguagePicker extends StatelessWidget {
   }
 }
 
-/// The row of accent swatches. The selected one is ringed and ticked, and its
+/// The row of accent swatches. The selected one is ticked, the rest dimmed, and its
 /// label is spelled out beside the row so the choice is readable, not just
 /// colour-coded.
 class _AccentPicker extends StatelessWidget {
@@ -1326,28 +1327,24 @@ class _AccentPicker extends StatelessWidget {
                 button: true,
                 child: GestureDetector(
                   onTap: () => onSelected(accent),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      gradient: accent.gradient,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: accent.key == selected?.key
-                            ? (Theme.of(context).brightness == Brightness.dark
-                                  ? Colors.white
-                                  : Colors.black87)
-                            : Colors.transparent,
-                        width: 2.5,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 150),
+                    opacity: accent.key == selected?.key ? 1 : 0.4,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        gradient: accent.gradient,
+                        shape: BoxShape.circle,
                       ),
+                      child: accent.key == selected?.key
+                          ? const Icon(
+                              Icons.check_rounded,
+                              size: 22,
+                              color: Colors.white,
+                            )
+                          : null,
                     ),
-                    child: accent.key == selected?.key
-                        ? const Icon(
-                            Icons.check_rounded,
-                            size: 20,
-                            color: Colors.white,
-                          )
-                        : null,
                   ),
                 ),
               ),
@@ -1390,80 +1387,93 @@ class _DarkVariantPicker extends StatelessWidget {
             button: true,
             child: GestureDetector(
               onTap: () => onSelected(variant),
-              child: Container(
-                width: 118,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: variant.key == selected.key
-                        ? Theme.of(context).colorScheme.primary
-                        : colors.line,
-                    width: variant.key == selected.key ? 2.5 : 1,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 150),
+                opacity: variant.key == selected.key ? 1 : 0.45,
+                child: Container(
+                  width: 118,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: colors.line),
                   ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 62,
-                      width: double.infinity,
-                      color: variant.background,
-                      padding: const EdgeInsets.all(8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                  clipBehavior: Clip.antiAlias,
+                  child: Stack(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 14,
-                            decoration: BoxDecoration(
-                              color: variant.card,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            height: 62,
+                            width: double.infinity,
+                            color: variant.background,
+                            padding: const EdgeInsets.all(8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Container(
-                                  height: 6,
-                                  width: 46,
+                                  width: 14,
                                   decoration: BoxDecoration(
-                                    color: variant.line,
-                                    borderRadius: BorderRadius.circular(999),
+                                    color: variant.card,
+                                    borderRadius: BorderRadius.circular(3),
                                   ),
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(width: 6),
                                 Expanded(
-                                  child: Container(
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: variant.card,
-                                      borderRadius: BorderRadius.circular(3),
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        height: 6,
+                                        width: 46,
+                                        decoration: BoxDecoration(
+                                          color: variant.line,
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Expanded(
+                                        child: Container(
+                                          width: double.infinity,
+                                          decoration: BoxDecoration(
+                                            color: variant.card,
+                                            borderRadius: BorderRadius.circular(
+                                              3,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          Container(
+                            width: double.infinity,
+                            color: colors.card,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 8,
+                            ),
+                            child: Text(
+                              variant.label,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                    Container(
-                      width: double.infinity,
-                      color: colors.card,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      child: Text(
-                        variant.label,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
+                      if (variant.key == selected.key)
+                        const Positioned(
+                          right: 6,
+                          top: 6,
+                          child: SelectedTick(),
                         ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

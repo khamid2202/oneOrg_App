@@ -129,7 +129,13 @@ class _SwipeBackDetectorState extends State<SwipeBackDetector>
                   offset: Offset(translation, 0.0),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: appColorsOf(context).page,
+                      // Solid while it slides, so Home doesn't show through;
+                      // at rest a theme pack's photo shows behind the tab.
+                      color:
+                          appColorsOf(context).hasBackdrop &&
+                              _animationController.value == 0
+                          ? null
+                          : appColorsOf(context).page,
                       boxShadow: [
                         if (_animationController.value > 0.0)
                           BoxShadow(

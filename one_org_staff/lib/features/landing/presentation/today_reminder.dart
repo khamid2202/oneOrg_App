@@ -151,7 +151,7 @@ class TodayReminderSheet extends StatelessWidget {
           margin: const EdgeInsets.all(12),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: colors.card,
+            color: colors.solidCard,
             borderRadius: BorderRadius.circular(28),
           ),
           child: Column(
