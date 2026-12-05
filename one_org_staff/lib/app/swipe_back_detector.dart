@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'theme.dart';
+
 class SwipeBackDetector extends StatefulWidget {
   const SwipeBackDetector({
     super.key,
@@ -123,12 +125,11 @@ class _SwipeBackDetectorState extends State<SwipeBackDetector>
               animation: _animationController,
               builder: (context, child) {
                 final translation = _animationController.value * _screenWidth;
-                final theme = Theme.of(context);
                 return Transform.translate(
                   offset: Offset(translation, 0.0),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: theme.scaffoldBackgroundColor,
+                      color: appColorsOf(context).page,
                       boxShadow: [
                         if (_animationController.value > 0.0)
                           BoxShadow(

@@ -5,6 +5,9 @@ import '../../../l10n/generated/app_localizations.dart';
 
 import '../application/auth_controller.dart';
 
+/// Sign-in, laid out like the web's `Login.jsx`: the logo, a title, labelled
+/// fields, Sign in, and — once a passkey is set up on this phone — "or" and
+/// passkey sign-in.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.controller});
 
@@ -18,6 +21,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _showPassword = false;
 
   @override
   void dispose() {
@@ -44,226 +48,201 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final errorMessage = widget.controller.errorMessage;
+    final colors = appColorsOf(context);
+    final errorMessage = widget.controller.offline
+        ? l.loginOffline
+        : widget.controller.errorMessage;
     final isSubmitting = widget.controller.isSubmitting;
+    final showPasskey = widget.controller.showPasskeySignIn;
+
+    final labelStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+      color: theme.colorScheme.onSurface,
+    );
+    InputDecoration field(String hint, {Widget? suffix}) => InputDecoration(
+      hintText: hint,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      suffixIcon: suffix,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: colors.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: colors.line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: colors.accent.solid, width: 1.5),
+      ),
+    );
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+    );
 
     return Scaffold(
-      body: Container(
-        // Washed with the accent so the user's chosen colour is already in
-        // place at the login screen — the preference is a device setting and
-        // survives sign-out.
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                appColorsOf(context).accent.solid.withValues(alpha: 0.10),
-                Theme.of(context).scaffoldBackgroundColor,
-              ),
-              Theme.of(context).scaffoldBackgroundColor,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Card(
-                  elevation: 0,
-                  color: appColorsOf(context).card,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                    side: BorderSide(color: appColorsOf(context).line),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Welcome back',
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.onSurface,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: OneOrgLogo(size: 48),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        l.loginTitle,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l.loginSubtitle,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.mutedText,
+                        ),
+                      ),
+                      if (errorMessage != null) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.errorContainer,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: theme.colorScheme.error.withValues(
+                                alpha: 0.4,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Sign in to continue to Dombit School.',
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: appColorsOf(context).mutedText,
+                          child: Text(
+                            errorMessage,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onErrorContainer,
                             ),
                           ),
-                          if (errorMessage != null) ...[
-                            const SizedBox(height: 16),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.errorContainer,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: theme.colorScheme.error.withValues(
-                                    alpha: 0.4,
-                                  ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      Text(l.loginUsername, style: labelStyle),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        key: const ValueKey('login-username'),
+                        controller: _usernameController,
+                        autofillHints: const [AutofillHints.username],
+                        autocorrect: false,
+                        textInputAction: TextInputAction.next,
+                        decoration: field(l.loginUsernameHint),
+                        validator: (value) =>
+                            value == null || value.trim().length < 3
+                            ? l.loginUsernameShort
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(l.loginPassword, style: labelStyle),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        key: const ValueKey('login-password'),
+                        controller: _passwordController,
+                        autofillHints: const [AutofillHints.password],
+                        obscureText: !_showPassword,
+                        onFieldSubmitted: (_) => _submit(),
+                        decoration: field(
+                          l.loginPasswordHint,
+                          suffix: IconButton(
+                            onPressed: () =>
+                                setState(() => _showPassword = !_showPassword),
+                            tooltip: _showPassword
+                                ? l.loginHidePassword
+                                : l.loginShowPassword,
+                            icon: Icon(
+                              _showPassword
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 20,
+                              color: colors.mutedText,
+                            ),
+                          ),
+                        ),
+                        validator: (value) => value == null || value.length < 6
+                            ? l.loginPasswordShort
+                            : null,
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        onPressed: isSubmitting ? null : _submit,
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: buttonShape,
+                        ),
+                        child: isSubmitting
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
                                 ),
+                              )
+                            : Text(
+                                l.loginSignIn,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                      ),
+                      if (showPasskey) ...[
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(child: Divider(color: colors.line)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
                               ),
                               child: Text(
-                                errorMessage,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onErrorContainer,
+                                l.loginOr,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.mutedText,
                                 ),
                               ),
                             ),
+                            Expanded(child: Divider(color: colors.line)),
                           ],
-                          const SizedBox(height: 24),
-                          TextFormField(
-                            controller: _usernameController,
-                            autofillHints: const [AutofillHints.username],
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(
-                              labelText: 'Username',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: appColorsOf(context).line,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: appColorsOf(context).line,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: theme.colorScheme.primary,
-                                  width: 1.2,
-                                ),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: theme.colorScheme.error,
-                                  width: 1.0,
-                                ),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: theme.colorScheme.error,
-                                  width: 1.5,
-                                ),
-                              ),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.trim().length < 3) {
-                                return 'Enter at least 3 characters.';
-                              }
-                              return null;
-                            },
+                        ),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          key: const ValueKey('login-passkey'),
+                          onPressed: isSubmitting
+                              ? null
+                              : widget.controller.signInWithPasskey,
+                          icon: const Icon(Icons.fingerprint_rounded),
+                          label: Text(l.passkeySignIn),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: buttonShape,
+                            foregroundColor: theme.colorScheme.onSurface,
+                            side: BorderSide(color: colors.line),
                           ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _passwordController,
-                            autofillHints: const [AutofillHints.password],
-                            obscureText: true,
-                            onFieldSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              labelText: 'Password',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: appColorsOf(context).line,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: appColorsOf(context).line,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: theme.colorScheme.primary,
-                                  width: 1.2,
-                                ),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: theme.colorScheme.error,
-                                  width: 1.0,
-                                ),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: theme.colorScheme.error,
-                                  width: 1.5,
-                                ),
-                              ),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.length < 6) {
-                                return 'Enter at least 6 characters.';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed: isSubmitting ? null : _submit,
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                              ),
-                              child: isSubmitting
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.2,
-                                      ),
-                                    )
-                                  : const Text('Sign in'),
-                            ),
-                          ),
-                          if (widget.controller.passkeys != null) ...[
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: isSubmitting
-                                    ? null
-                                    : widget.controller.signInWithPasskey,
-                                icon: const Icon(Icons.fingerprint),
-                                label: Text(
-                                  AppLocalizations.of(context).passkeySignIn,
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
@@ -273,4 +252,47 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+}
+
+/// The OneOrg "D" mark, drawn from the web's `/images/2.svg`.
+class OneOrgLogo extends StatelessWidget {
+  const OneOrgLogo({super.key, this.size = 48});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size * 261 / 292,
+    height: size,
+    child: const CustomPaint(painter: _LogoPainter()),
+  );
+}
+
+class _LogoPainter extends CustomPainter {
+  const _LogoPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 261, size.height / 292);
+    final body = Path()
+      ..moveTo(98.2778, 291.532)
+      ..cubicTo(67.9636, 291.526, 30.2397, 290.918, 0, 290.918)
+      ..lineTo(0, 0)
+      ..cubicTo(30.3906, 0, 90.427, 0.0228, 120.818, 0.0228)
+      ..cubicTo(217.056, 0.0228, 261, 64.8391, 261, 145.459)
+      ..cubicTo(261, 199.11, 231.758, 246.044, 183.83, 271.441)
+      ..lineTo(183.83, 100.376)
+      ..lineTo(98.2778, 65.9797)
+      ..close();
+    final fold = Path()
+      ..moveTo(98.2778, 65.9795)
+      ..lineTo(98.2784, 291.532)
+      ..lineTo(0, 290.914)
+      ..close();
+    canvas.drawPath(body, Paint()..color = const Color(0xFF623697));
+    canvas.drawPath(fold, Paint()..color = const Color(0xFF4F1A84));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

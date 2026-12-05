@@ -1123,10 +1123,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get profilePassword => 'Parol';
 
   @override
-  String get profileSystem => 'Tizim';
+  String get profileSystem => 'Sozlamalar';
 
   @override
-  String get profileSystemHint => 'Til, rang, tungi rejim';
+  String get profileSystemHint => 'Til, rang, mavzu';
 
   @override
   String get profileSuggestions => 'Takliflar';
@@ -2378,4 +2378,224 @@ class AppLocalizationsUz extends AppLocalizations {
   String rtTypeScore(String min, String max) {
     return 'Yoki ball yozing: $min dan $max gacha';
   }
+
+  @override
+  String get updateTitle => 'Yangi versiya mavjud';
+
+  @override
+  String get updateBody =>
+      'Dombit School ilovasining yangi versiyasi chiqdi. Hozir yangilaysizmi?';
+
+  @override
+  String get updateLater => 'Keyinroq eslatish';
+
+  @override
+  String get updateNow => 'Hozir yangilash';
+
+  @override
+  String get profilePasskeys => 'Kirish kalitlari';
+
+  @override
+  String get passkeysHint =>
+      'Parol o\'rniga Face ID, barmoq izi yoki telefon kodi bilan kiring.';
+
+  @override
+  String get passkeyNone => 'Hali kirish kalitlari yo\'q.';
+
+  @override
+  String get passkeyLoadFailed => 'Kirish kalitlarini yuklab bo\'lmadi.';
+
+  @override
+  String get passkeyAlreadyHere =>
+      'Bu telefonda hisobingiz uchun kirish kaliti allaqachon bor.';
+
+  @override
+  String get passkeyRename => 'Nomini o\'zgartirish';
+
+  @override
+  String get passkeyNameHint => 'masalan, Telefonim';
+
+  @override
+  String get passkeySave => 'Saqlash';
+
+  @override
+  String get passkeyChangeFailed =>
+      'Kalitni o\'zgartirib bo\'lmadi. Qayta urinib ko\'ring.';
+
+  @override
+  String get passkeyRemoveTitle => 'Bu kalit o\'chirilsinmi?';
+
+  @override
+  String get passkeyRemoveBody => 'Endi u bilan kira olmaysiz.';
+
+  @override
+  String get passkeyRemove => 'O\'chirish';
+
+  @override
+  String get passkeyRemoved => 'Kirish kaliti o\'chirildi';
+
+  @override
+  String passkeyLimit(int count) {
+    return 'Ko\'pi bilan $count ta kalit qo\'shish mumkin.';
+  }
+
+  @override
+  String get passkeySynced => 'Sinxronlangan';
+
+  @override
+  String get passkeyNeverUsed => 'Ishlatilmagan';
+
+  @override
+  String passkeyLastUsed(String date) {
+    return '$date ishlatilgan';
+  }
+
+  @override
+  String get passkeyUnnamed => 'Kirish kaliti';
+
+  @override
+  String todayThings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bugun $count ta ish',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayGotIt => 'Tushunarli';
+
+  @override
+  String get todayOpenSchedule => 'Jadvalni ochish';
+
+  @override
+  String get todayOpenCalendar => 'Kalendarni ochish';
+
+  @override
+  String get todayAllDay => 'Kun bo\'yi';
+
+  @override
+  String get todayEndsToday => 'Bugun tugaydi';
+
+  @override
+  String todayUntil(String date) {
+    return '$date gacha';
+  }
+
+  @override
+  String get profileSecurity => 'Xavfsizlik';
+
+  @override
+  String get profileSecurityHint => 'Parol va kirish kalitlari';
+
+  @override
+  String get loginTitle => 'OneOrgʼga kirish';
+
+  @override
+  String get loginSubtitle => 'Xodim hisobingiz bilan kiring';
+
+  @override
+  String get loginUsername => 'Foydalanuvchi nomi';
+
+  @override
+  String get loginPassword => 'Parol';
+
+  @override
+  String get loginUsernameHint => 'Foydalanuvchi nomini kiriting';
+
+  @override
+  String get loginPasswordHint => 'Parolni kiriting';
+
+  @override
+  String get loginSignIn => 'Kirish';
+
+  @override
+  String get loginOr => 'yoki';
+
+  @override
+  String get loginShowPassword => 'Parolni ko\'rsatish';
+
+  @override
+  String get loginHidePassword => 'Parolni yashirish';
+
+  @override
+  String get loginUsernameShort => 'Kamida 3 ta belgi kiriting.';
+
+  @override
+  String get loginPasswordShort => 'Kamida 6 ta belgi kiriting.';
+
+  @override
+  String get prefsDescription =>
+      'Shu telefonda saqlanadi va faqat sizga taʼsir qiladi.';
+
+  @override
+  String get prefsAppearance => 'Koʻrinish';
+
+  @override
+  String get prefsAppearanceHint =>
+      'Butun ilovada ishlatiladigan asosiy rangni tanlang.';
+
+  @override
+  String get prefsTheme => 'Mavzu';
+
+  @override
+  String get prefsThemeHint =>
+      'Yorugʻ yoki tungi rejim va qaysi tungi ohang ishlatilishi.';
+
+  @override
+  String get prefsLight => 'Yorugʻ';
+
+  @override
+  String get prefsDark => 'Tungi';
+
+  @override
+  String get prefsDarkShade => 'Tungi ohang';
+
+  @override
+  String get prefsThemes => 'Mavzular';
+
+  @override
+  String get prefsThemesHint =>
+      'Rasmlar, fotosuratlar va ranglar. Mavzu faqat bosganingizda yuklanadi.';
+
+  @override
+  String get packOff => 'O\'chiq';
+
+  @override
+  String get packRemove => 'O\'chirish';
+
+  @override
+  String get packFailed => 'Mavzuni yuklab bo\'lmadi';
+
+  @override
+  String get packPhoto => 'Foto';
+
+  @override
+  String get packPhotoLevel => 'Foto kuchi';
+
+  @override
+  String get packPicture => 'Rasm';
+
+  @override
+  String get packPattern => 'Naqsh';
+
+  @override
+  String get packPatternSize => 'Naqsh o\'lchami';
+
+  @override
+  String get packColors => 'Ranglar';
+
+  @override
+  String get packColorsPack => 'Mavzu';
+
+  @override
+  String get packColorsMine => 'Meniki';
+
+  @override
+  String get packGlass => 'Shaffof sahifalar';
+
+  @override
+  String get loginOffline =>
+      'Internet aloqasi yo\'q. Ulanishni tekshirib, qayta urinib ko\'ring.';
 }

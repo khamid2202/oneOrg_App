@@ -30,6 +30,7 @@ import '../features/point_report/data/http_point_report_repository.dart';
 import '../features/tour/product_tour.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../shared/api_client.dart';
+import 'app_updates.dart';
 import 'language_controller.dart';
 import 'theme.dart';
 import 'theme_controller.dart';
@@ -56,6 +57,8 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
   final _tourStore = ProductTourStore();
   LessonsOutbox? _outbox;
   AppLifecycleListener? _lifecycle;
+  final _navigator = GlobalKey<NavigatorState>();
+  final _updates = AppUpdates();
   http.Client? _client;
 
   /// Present only when this widget built the auth controller. A test that
@@ -163,7 +166,14 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
     _controller.restoreSession();
     _outbox?.load();
     // Back in the app: saves waiting on the phone get another chance now.
-    _lifecycle = AppLifecycleListener(onResume: () => _outbox?.retryAll());
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _outbox?.retryAll();
+        // The app can stay in memory for days.
+        _offerUpdate();
+      },
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerUpdate());
 
     _ownsThemeController = widget.themeController == null;
     _themeController = widget.themeController ?? ThemeController();
@@ -173,6 +183,18 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
       _themeController.load();
     }
     _languageController.load();
+  }
+
+  /// Offers a newer version from Google Play, on top of whatever is open.
+  /// Not in tests, which bring their own controller.
+  void _offerUpdate() {
+    if (!_ownsController) return;
+    _updates.run(() async {
+      final context = _navigator.currentContext;
+      return context == null || !context.mounted
+          ? null
+          : showUpdateDialog(context);
+    });
   }
 
   /// Builds the inbox controller and the push service, and ties them to each
@@ -233,17 +255,20 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
       animation: Listenable.merge([_themeController, _languageController]),
       builder: (context, _) {
         return MaterialApp(
+          navigatorKey: _navigator,
           title: 'Dombit School',
           debugShowCheckedModeBanner: false,
           theme: buildAppTheme(
-            accent: _themeController.accent,
+            accent: _themeController.effectiveAccent,
             brightness: Brightness.light,
             darkVariant: _themeController.darkVariant,
+            pack: _themeController.packLook,
           ),
           darkTheme: buildAppTheme(
-            accent: _themeController.accent,
+            accent: _themeController.effectiveAccent,
             brightness: Brightness.dark,
             darkVariant: _themeController.darkVariant,
+            pack: _themeController.packLook,
           ),
           themeMode: _themeController.themeMode,
           locale: _languageController.locale,

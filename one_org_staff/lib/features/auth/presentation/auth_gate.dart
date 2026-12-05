@@ -91,9 +91,9 @@ class _StartupLoader extends StatelessWidget {
             colors: [
               Color.alphaBlend(
                 appColorsOf(context).accent.solid.withValues(alpha: 0.10),
-                Theme.of(context).scaffoldBackgroundColor,
+                appColorsOf(context).page,
               ),
-              Theme.of(context).scaffoldBackgroundColor,
+              appColorsOf(context).page,
             ],
           ),
         ),

@@ -12,6 +12,32 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-05 — Preferences like the web, with theme packs
+
+- Profile → System is now **Preferences**, in the web's order and in en/ru/uz: Language, Appearance (colour), Theme (Light/Dark + dark shade), Themes.
+- **Themes** (`lib/app/theme_packs.dart`, `theme_packs_section.dart`): the web's packs, downloaded from `https://oneorg.uz/theme-packs/` on tap and kept on the phone (same storage names as the web). Options as on the web: photo and its strength, corner picture, see-through cards and how much, pattern strength and size, pack or own colours. Picking a colour under a pack switches it to "Mine".
+- A pack paints every page: each route gets its own backdrop (`PackPageTransitionsBuilder`), scaffolds go see-through, and `AppColors.page` replaces `scaffoldBackgroundColor` wherever a solid page colour is needed. The chosen photo is kept on the phone, so it shows offline.
+- New dependency: `flutter_svg` (pattern and pictures).
+- Login: when the phone can't reach the server (no connection or a timeout), it says "No internet connection…" in the user's language instead of "Unable to sign in right now." Wrong passwords still show the server's message.
+
+---
+
+## 2026-12-04 — Login, greeting, today's reminder, passkeys in Profile
+
+- Login is laid out like the web's: the logo, "Sign in to OneOrg", labelled fields, a show-password eye. "Sign in with a passkey" (under "or") shows only once a passkey is known on this phone: added or used here, or found on the account at sign-in (`passkey_on_device`).
+- Home greets like the web (`greeting.dart`, lines from the web's `greetings.json` in `greeting_catalog.dart`): time of day, Navruz, holidays, Eid, terms, exams, welcome back, long time no see.
+- The first time the app opens (or comes back) on a day, today's lessons and calendar pop up, once per user and branch (`today_reminder.dart`, the web's `TodayReminderModal`). Nothing shows on an empty day.
+- Profile → Security holds password change and passkeys together: list, add, rename, remove (up to 10).
+- Email and Phone each open their own edit sheet.
+
+---
+
+## 2026-12-04 — In-app updates
+
+- When the app opens or comes back, it asks Google Play for a newer version (`in_app_update`, `lib/app/app_updates.dart`, the same as the parents app). "Update now" runs Play's full-screen update; "Remind later" waits 24 hours. A failed update opens the Play page. Android installs from Play only; nothing shows elsewhere, and any failure is silent.
+
+---
+
 ## 2026-12-03 — Back goes one step at a time
 
 - Android's back button stepped out of the whole tab (often to Schedule) from a student's profile, any Exams step and their inner pages. `TabBackHandler` now covers them, and works on pushed pages too (a student opened from search).

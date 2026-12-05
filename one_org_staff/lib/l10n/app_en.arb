@@ -671,8 +671,8 @@
   "profileEmail": "Email",
   "profilePhone": "Phone",
   "profilePassword": "Password",
-  "profileSystem": "System",
-  "profileSystemHint": "Language, color, dark mode",
+  "profileSystem": "Preferences",
+  "profileSystemHint": "Language, color, theme",
   "profileSuggestions": "Suggestions",
   "profileLogOut": "Log out",
   "profileNotSet": "Not set",
@@ -1388,5 +1388,99 @@
         "type": "String"
       }
     }
-  }
+  },
+  "updateTitle": "A new version is available",
+  "updateBody": "A new version of Dombit School is out. Update now?",
+  "updateLater": "Remind later",
+  "updateNow": "Update now",
+  "profilePasskeys": "Passkeys",
+  "passkeysHint": "Sign in with Face ID, your fingerprint or your phone's passcode instead of a password.",
+  "passkeyNone": "No passkeys yet.",
+  "passkeyLoadFailed": "Couldn't load your passkeys.",
+  "passkeyAlreadyHere": "This phone already has a passkey for your account.",
+  "passkeyRename": "Rename",
+  "passkeyNameHint": "e.g. My phone",
+  "passkeySave": "Save",
+  "passkeyChangeFailed": "Couldn't change the passkey. Try again.",
+  "passkeyRemoveTitle": "Remove this passkey?",
+  "passkeyRemoveBody": "You won't be able to sign in with it any more.",
+  "passkeyRemove": "Remove",
+  "passkeyRemoved": "Passkey removed",
+  "passkeyLimit": "You can have up to {count} passkeys.",
+  "passkeySynced": "Synced",
+  "passkeyNeverUsed": "Never used",
+  "passkeyLastUsed": "Used {date}",
+  "passkeyUnnamed": "Passkey",
+  "@passkeyLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@passkeyLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayThings": "{count, plural, =1{1 thing today} other{{count} things today}}",
+  "todayGotIt": "Got it",
+  "todayOpenSchedule": "Open schedule",
+  "todayOpenCalendar": "Open calendar",
+  "todayAllDay": "All day",
+  "todayEndsToday": "Ends today",
+  "todayUntil": "Until {date}",
+  "@todayThings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSecurity": "Security",
+  "profileSecurityHint": "Password and passkeys",
+  "loginTitle": "Sign in to OneOrg",
+  "loginSubtitle": "Use your staff account",
+  "loginUsername": "Username",
+  "loginPassword": "Password",
+  "loginUsernameHint": "Enter your username",
+  "loginPasswordHint": "Enter your password",
+  "loginSignIn": "Sign in",
+  "loginOr": "or",
+  "loginShowPassword": "Show password",
+  "loginHidePassword": "Hide password",
+  "loginUsernameShort": "Enter at least 3 characters.",
+  "loginPasswordShort": "Enter at least 6 characters.",
+  "prefsDescription": "Saved on this phone and only affect you.",
+  "prefsAppearance": "Appearance",
+  "prefsAppearanceHint": "Choose the system color used across the whole app.",
+  "prefsTheme": "Theme",
+  "prefsThemeHint": "Light or dark, and which dark shade to use.",
+  "prefsLight": "Light",
+  "prefsDark": "Dark",
+  "prefsDarkShade": "Dark shade",
+  "prefsThemes": "Themes",
+  "prefsThemesHint": "Pictures, photos and colors. Each theme downloads only when you tap it.",
+  "packOff": "Off",
+  "packRemove": "Remove",
+  "packFailed": "Couldn't download the theme",
+  "packPhoto": "Photo",
+  "packPhotoLevel": "Photo strength",
+  "packPicture": "Picture",
+  "packPattern": "Pattern",
+  "packPatternSize": "Pattern size",
+  "packColors": "Colors",
+  "packColorsPack": "Theme",
+  "packColorsMine": "Mine",
+  "packGlass": "See-through pages",
+  "loginOffline": "No internet connection. Check your connection and try again."
 }

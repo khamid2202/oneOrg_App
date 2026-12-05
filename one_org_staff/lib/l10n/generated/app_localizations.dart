@@ -2083,13 +2083,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileSystem.
   ///
   /// In en, this message translates to:
-  /// **'System'**
+  /// **'Preferences'**
   String get profileSystem;
 
   /// No description provided for @profileSystemHint.
   ///
   /// In en, this message translates to:
-  /// **'Language, color, dark mode'**
+  /// **'Language, color, theme'**
   String get profileSystemHint;
 
   /// No description provided for @profileSuggestions.
@@ -4371,6 +4371,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or type a score, {min} to {max}'**
   String rtTypeScore(String min, String max);
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is available'**
+  String get updateTitle;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of Dombit School is out. Update now?'**
+  String get updateBody;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind later'**
+  String get updateLater;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// No description provided for @profilePasskeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys'**
+  String get profilePasskeys;
+
+  /// No description provided for @passkeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Face ID, your fingerprint or your phone\'s passcode instead of a password.'**
+  String get passkeysHint;
+
+  /// No description provided for @passkeyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No passkeys yet.'**
+  String get passkeyNone;
+
+  /// No description provided for @passkeyLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your passkeys.'**
+  String get passkeyLoadFailed;
+
+  /// No description provided for @passkeyAlreadyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already has a passkey for your account.'**
+  String get passkeyAlreadyHere;
+
+  /// No description provided for @passkeyRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get passkeyRename;
+
+  /// No description provided for @passkeyNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. My phone'**
+  String get passkeyNameHint;
+
+  /// No description provided for @passkeySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get passkeySave;
+
+  /// No description provided for @passkeyChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the passkey. Try again.'**
+  String get passkeyChangeFailed;
+
+  /// No description provided for @passkeyRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this passkey?'**
+  String get passkeyRemoveTitle;
+
+  /// No description provided for @passkeyRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be able to sign in with it any more.'**
+  String get passkeyRemoveBody;
+
+  /// No description provided for @passkeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get passkeyRemove;
+
+  /// No description provided for @passkeyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey removed'**
+  String get passkeyRemoved;
+
+  /// No description provided for @passkeyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have up to {count} passkeys.'**
+  String passkeyLimit(int count);
+
+  /// No description provided for @passkeySynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get passkeySynced;
+
+  /// No description provided for @passkeyNeverUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Never used'**
+  String get passkeyNeverUsed;
+
+  /// No description provided for @passkeyLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {date}'**
+  String passkeyLastUsed(String date);
+
+  /// No description provided for @passkeyUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey'**
+  String get passkeyUnnamed;
+
+  /// No description provided for @todayThings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing today} other{{count} things today}}'**
+  String todayThings(int count);
+
+  /// No description provided for @todayGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get todayGotIt;
+
+  /// No description provided for @todayOpenSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Open schedule'**
+  String get todayOpenSchedule;
+
+  /// No description provided for @todayOpenCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open calendar'**
+  String get todayOpenCalendar;
+
+  /// No description provided for @todayAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get todayAllDay;
+
+  /// No description provided for @todayEndsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends today'**
+  String get todayEndsToday;
+
+  /// No description provided for @todayUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String todayUntil(String date);
+
+  /// No description provided for @profileSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get profileSecurity;
+
+  /// No description provided for @profileSecurityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password and passkeys'**
+  String get profileSecurityHint;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to OneOrg'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your staff account'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get loginUsername;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPassword;
+
+  /// No description provided for @loginUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username'**
+  String get loginUsernameHint;
+
+  /// No description provided for @loginPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get loginPasswordHint;
+
+  /// No description provided for @loginSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginSignIn;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get loginOr;
+
+  /// No description provided for @loginShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get loginShowPassword;
+
+  /// No description provided for @loginHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get loginHidePassword;
+
+  /// No description provided for @loginUsernameShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 3 characters.'**
+  String get loginUsernameShort;
+
+  /// No description provided for @loginPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 6 characters.'**
+  String get loginPasswordShort;
+
+  /// No description provided for @prefsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone and only affect you.'**
+  String get prefsDescription;
+
+  /// No description provided for @prefsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get prefsAppearance;
+
+  /// No description provided for @prefsAppearanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the system color used across the whole app.'**
+  String get prefsAppearanceHint;
+
+  /// No description provided for @prefsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get prefsTheme;
+
+  /// No description provided for @prefsThemeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark, and which dark shade to use.'**
+  String get prefsThemeHint;
+
+  /// No description provided for @prefsLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get prefsLight;
+
+  /// No description provided for @prefsDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get prefsDark;
+
+  /// No description provided for @prefsDarkShade.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark shade'**
+  String get prefsDarkShade;
+
+  /// No description provided for @prefsThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes'**
+  String get prefsThemes;
+
+  /// No description provided for @prefsThemesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures, photos and colors. Each theme downloads only when you tap it.'**
+  String get prefsThemesHint;
+
+  /// No description provided for @packOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get packOff;
+
+  /// No description provided for @packRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get packRemove;
+
+  /// No description provided for @packFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the theme'**
+  String get packFailed;
+
+  /// No description provided for @packPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get packPhoto;
+
+  /// No description provided for @packPhotoLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo strength'**
+  String get packPhotoLevel;
+
+  /// No description provided for @packPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get packPicture;
+
+  /// No description provided for @packPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get packPattern;
+
+  /// No description provided for @packPatternSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern size'**
+  String get packPatternSize;
+
+  /// No description provided for @packColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get packColors;
+
+  /// No description provided for @packColorsPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get packColorsPack;
+
+  /// No description provided for @packColorsMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get packColorsMine;
+
+  /// No description provided for @packGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'See-through pages'**
+  String get packGlass;
+
+  /// No description provided for @loginOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check your connection and try again.'**
+  String get loginOffline;
 }
 
 class _AppLocalizationsDelegate

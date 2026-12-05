@@ -1102,7 +1102,7 @@ class _AwardSheetState extends State<_AwardSheet> {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
+          color: appColorsOf(context).page,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(

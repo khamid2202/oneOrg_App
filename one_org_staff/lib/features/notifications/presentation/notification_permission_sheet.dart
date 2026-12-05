@@ -96,7 +96,7 @@ class _NotificationPermissionSheet extends StatelessWidget {
         margin: const EdgeInsets.all(12),
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
+          color: appColorsOf(context).page,
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: colors.line),
         ),

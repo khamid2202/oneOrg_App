@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:one_org_staff/config/api_config.dart';
@@ -94,6 +97,26 @@ class AuthController extends ChangeNotifier {
   bool _offerPasskey = false;
   String? _offerUsername;
 
+  /// Set once a passkey is known for the account on this phone (added here,
+  /// used here, or found on the account at sign-in), so the login screen
+  /// offers passkey sign-in only to people who set one up.
+  static const _passkeyHereKey = 'passkey_on_device';
+  bool _passkeyHere = false;
+
+  bool get showPasskeySignIn => passkeys != null && _passkeyHere;
+
+  Future<void> _setPasskeyHere(bool value) async {
+    if (_passkeyHere == value) return;
+    _passkeyHere = value;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_passkeyHereKey, value);
+    } catch (_) {
+      // Kept for this run only.
+    }
+  }
+
   /// Right after a password sign-in: suggest adding a passkey, once per user
   /// on this device, and only when they have none yet.
   bool get offerPasskey => _offerPasskey;
@@ -107,6 +130,15 @@ class AuthController extends ChangeNotifier {
   bool get isSubmitting => _isSubmitting;
 
   String? get errorMessage => _errorMessage;
+
+  /// The last sign-in failed because the phone couldn't reach the server,
+  /// so the login screen says so (in the user's language) instead of a
+  /// generic failure.
+  bool _offline = false;
+  bool get offline => _offline;
+
+  static bool _isNoConnection(Object error) =>
+      error is http.ClientException || error is TimeoutException;
 
   Future<AppUserProfile> loadCurrentUserProfile() async {
     final token = await _tokenStorage.readToken();
@@ -162,6 +194,14 @@ class AuthController extends ChangeNotifier {
     _status = AuthStatus.checking;
     _errorMessage = null;
     notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 2),
+      );
+      _passkeyHere = prefs.getBool(_passkeyHereKey) ?? false;
+    } catch (_) {
+      // No passkey button this time.
+    }
 
     String? storedToken;
     try {
@@ -203,6 +243,7 @@ class AuthController extends ChangeNotifier {
   }) async {
     _isSubmitting = true;
     _errorMessage = null;
+    _offline = false;
     notifyListeners();
 
     try {
@@ -220,7 +261,8 @@ class AuthController extends ChangeNotifier {
       _errorMessage = error.message;
       _status = AuthStatus.unauthenticated;
       return false;
-    } catch (_) {
+    } catch (error) {
+      _offline = _isNoConnection(error);
       _errorMessage = 'Unable to sign in right now.';
       _status = AuthStatus.unauthenticated;
       return false;
@@ -253,15 +295,25 @@ class AuthController extends ChangeNotifier {
     if (service == null || _isSubmitting) return false;
     _isSubmitting = true;
     _errorMessage = null;
+    _offline = false;
     notifyListeners();
     try {
       final token = await service.signIn();
       await _tokenStorage
           .writeToken(token)
           .timeout(const Duration(seconds: 12));
+      unawaited(_setPasskeyHere(true));
       _status = AuthStatus.authenticated;
       return true;
     } on PasskeyCancelled {
+      return false;
+    } on http.ClientException {
+      _offline = true;
+      _errorMessage = 'Unable to sign in right now.';
+      return false;
+    } on TimeoutException {
+      _offline = true;
+      _errorMessage = 'Unable to sign in right now.';
       return false;
     } catch (error) {
       _errorMessage = switch (passkeyProblemOf(error)) {
@@ -288,7 +340,22 @@ class AuthController extends ChangeNotifier {
       throw const AuthFailure('Passkeys are not configured.');
     }
     await service.add(await _requireToken());
+    await _setPasskeyHere(true);
   }
+
+  Future<List<StaffPasskey>> listPasskeys() async {
+    final service = passkeys;
+    if (service == null) return const [];
+    final items = await service.list(await _requireToken());
+    unawaited(_setPasskeyHere(items.isNotEmpty));
+    return items;
+  }
+
+  Future<void> renamePasskey(String id, String name) async =>
+      passkeys?.rename(await _requireToken(), id, name);
+
+  Future<void> removePasskey(String id) async =>
+      passkeys?.remove(await _requireToken(), id);
 
   /// The offer was answered (a passkey added, or "Not now"): don't ask this
   /// user again on this device.
@@ -324,14 +391,15 @@ class AuthController extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance().timeout(
         const Duration(seconds: 2),
       );
+      final has = await service
+          .hasAny(token)
+          .timeout(const Duration(seconds: 4));
+      unawaited(_setPasskeyHere(has));
       if ((prefs.getStringList(_passkeyOfferDoneKey) ?? const []).contains(
         key,
       )) {
         return;
       }
-      final has = await service
-          .hasAny(token)
-          .timeout(const Duration(seconds: 4));
       if (!has) {
         _offerPasskey = true;
         _offerUsername = key;

@@ -13,6 +13,7 @@ import 'package:one_org_staff/features/MyClass/my_class.dart';
 import 'package:one_org_staff/features/MyClass/student_info_view.dart';
 import 'package:one_org_staff/features/MyClass/student_people_sync.dart';
 import 'package:one_org_staff/features/Profile/profilepage.dart';
+import 'package:one_org_staff/features/Profile/passkeys_section.dart';
 import 'package:one_org_staff/features/timetable/presentation/timetable_page.dart';
 import 'package:one_org_staff/features/auth/application/auth_controller.dart';
 import 'package:one_org_staff/features/auth/domain/auth_repository.dart';
@@ -26,7 +27,9 @@ import 'package:one_org_staff/features/search/presentation/search_page.dart';
 import 'package:one_org_staff/features/exams/presentation/exams_page.dart';
 import 'package:one_org_staff/features/grades/domain/gradebook.dart';
 import 'package:one_org_staff/features/grades/presentation/gradebooks_page.dart';
+import 'package:one_org_staff/features/landing/application/greeting.dart';
 import 'package:one_org_staff/features/landing/application/next_lesson_day.dart';
+import 'package:one_org_staff/features/landing/presentation/today_reminder.dart';
 import 'package:one_org_staff/features/landing/domain/app_items.dart';
 import 'package:one_org_staff/features/landing/presentation/teacher_home.dart';
 import 'package:one_org_staff/features/landing/presentation/updates_card.dart';
@@ -153,6 +156,14 @@ class _LandingPageState extends State<LandingPage> {
   final _tourProfile = GlobalKey();
   bool _touring = false;
 
+  // The web's greeting ("Good morning, Aziza", "Happy Navruz, …"), and the
+  // once-a-day pop-up of today's schedule and calendar.
+  final _visits = GreetingVisits();
+  final _reminder = TodayReminder();
+  List<GreetingDay> _greetingCalendar = const [];
+  String? _lastVisit;
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
@@ -167,6 +178,8 @@ class _LandingPageState extends State<LandingPage> {
     });
     _branchId = widget.branchController?.activeBranchId;
     widget.branchController?.addListener(_branchChanged);
+    // Back to the front on a new day: a new greeting, maybe a reminder.
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
     unawaited(_loadProfile());
 
     final notifications = widget.notificationsController;
@@ -194,6 +207,7 @@ class _LandingPageState extends State<LandingPage> {
   @override
   void dispose() {
     widget.branchController?.removeListener(_branchChanged);
+    _lifecycle.dispose();
     _today?.dispose();
     _countdownTimer?.cancel();
     widget.pushService?.onNotificationOpened = null;
@@ -344,6 +358,8 @@ class _LandingPageState extends State<LandingPage> {
       if (!mounted) return;
       setState(() => _profile = profile);
       unawaited(_maybeStartTour(profile.id));
+      unawaited(_loadGreeting());
+      unawaited(_remindToday());
       if (_access.allows(AppItem.lessons)) {
         unawaited(_prepareLessonsOffline());
       }
@@ -367,6 +383,131 @@ class _LandingPageState extends State<LandingPage> {
     if (_access.allows(AppItem.lessons)) {
       unawaited(_prepareLessonsOffline());
     }
+    unawaited(_loadGreeting());
+    unawaited(_remindToday());
+  }
+
+  String? _greetingDay;
+
+  void _onResume() {
+    if (_profile == null) return;
+    if (_greetingDay != isoDay(DateTime.now())) unawaited(_loadGreeting());
+    unawaited(_remindToday());
+  }
+
+  /// Holidays, terms and exam periods over the past week, and the last visit,
+  /// for the greeting.
+  Future<void> _loadGreeting() async {
+    final profile = _profile;
+    final api = widget.controller.api;
+    if (profile == null) return;
+    final now = DateTime.now();
+    final today = isoDay(now);
+    _greetingDay = today;
+    final last = await _visits.previous('${profile.id}', today);
+    var calendar = const <GreetingDay>[];
+    if (api != null) {
+      try {
+        final body = await api.get('/calendar', {
+          'from': isoDay(now.subtract(const Duration(days: 7))),
+          'to': today,
+          'sources': 'holiday,term,exam_period',
+        });
+        calendar = [
+          for (final row in ApiClient.rows(body).map(CalendarItem.new))
+            GreetingDay(
+              source: row.source,
+              startDate: row.startDate,
+              endDate: row.endDate,
+              title: row.title,
+            ),
+        ];
+      } catch (_) {
+        // The time of day still makes a greeting.
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _lastVisit = last;
+      _greetingCalendar = calendar;
+    });
+  }
+
+  GreetingPick _greetingPick() {
+    final now = DateTime.now();
+    return pickGreeting(
+      now: now,
+      today: isoDay(now),
+      userKey: '${_profile?.id ?? ''}',
+      calendar: _greetingCalendar,
+      lastVisit: _lastVisit,
+    );
+  }
+
+  String _greetingText(GreetingPick pick) => greetingText(
+    pick,
+    Localizations.localeOf(context).languageCode,
+    _profile?.fullName.trim().split(RegExp(r'\s+')).first ?? '',
+  );
+
+  /// The first time the app is opened on a day, today's lessons and calendar
+  /// pop up, once per user and branch — like the web's reminder.
+  Future<void> _remindToday() async {
+    final profile = _profile;
+    if (profile == null || _touring) return;
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    final iso = isoDay(day);
+    final branch = _branchId;
+    final api = widget.controller.api;
+    final lessons = widget.controller.lessons;
+    final results = await Future.wait([
+      () async {
+        if (lessons == null || !_access.allows(AppItem.lessons)) {
+          return const <TodayItem>[];
+        }
+        try {
+          return lessonDayItems(await lessons.getDay(day));
+        } catch (_) {
+          return const <TodayItem>[];
+        }
+      }(),
+      () async {
+        if (api == null) return const <CalendarItem>[];
+        try {
+          final body = await api.get('/calendar', {'from': iso, 'to': iso});
+          return ApiClient.rows(
+            body,
+          ).map(CalendarItem.new).where(isLiveCalendarItem).toList();
+        } catch (_) {
+          return const <CalendarItem>[];
+        }
+      }(),
+    ]);
+    final plan = TodayPlan(
+      lessons: results[0] as List<TodayItem>,
+      events: results[1] as List<CalendarItem>,
+    );
+    if (!mounted || plan.isEmpty || _touring || branch != _branchId) return;
+    if (!await _reminder.claim(profile.id, branch, iso)) return;
+    if (!mounted) return;
+    final pick = _greetingPick();
+    await _reminder.show(
+      context,
+      day: day,
+      plan: plan,
+      greeting: _greetingText(pick),
+      greetingIcon: pick.icon,
+      onOpenSchedule: lessons == null || !_access.allows(AppItem.lessons)
+          ? null
+          : () => setState(() {
+              _lessonsDate = day;
+              _select(_lessonsTab);
+            }),
+      onOpenCalendar: _access.allows(AppItem.calendar)
+          ? () => _openItem(AppItem.calendar)
+          : null,
+    );
   }
 
   Future<void> _prepareLessonsOffline() async {
@@ -456,22 +597,40 @@ class _LandingPageState extends State<LandingPage> {
   }
 
   Widget _buildHeader() {
-    final name = _profile?.fullName.trim().split(RegExp(r'\s+')).first ?? '';
     final notifications = widget.notificationsController;
+    final pick = _profile == null ? null : _greetingPick();
     return Row(
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                name.isEmpty ? ' ' : AppLocalizations.of(context).hiName(name),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                children: [
+                  if (pick != null) ...[
+                    Icon(
+                      pick.icon,
+                      size: 24,
+                      color: appColorsOf(context).accent.solid,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      key: pick == null
+                          ? null
+                          : const ValueKey('home-greeting'),
+                      pick == null ? ' ' : _greetingText(pick),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                  ),
+                ],
               ),
               if (widget.branchController != null)
                 BranchSwitcher(controller: widget.branchController!),
@@ -559,6 +718,14 @@ class _LandingPageState extends State<LandingPage> {
             loadContact: widget.controller.loadContact,
             saveContact: widget.controller.saveContact,
             sendSuggestion: widget.controller.sendSuggestion,
+            passkeys: widget.controller.passkeys == null
+                ? null
+                : ProfilePasskeys(
+                    list: widget.controller.listPasskeys,
+                    add: widget.controller.addPasskey,
+                    rename: widget.controller.renamePasskey,
+                    remove: widget.controller.removePasskey,
+                  ),
             onStartTour: _startTour,
             branchController: widget.branchController,
             // Never sign out straight from the tap — confirm first.
@@ -1051,23 +1218,26 @@ class _LandingPageState extends State<LandingPage> {
         extendBody: true,
         body: Container(
           width: double.infinity,
-          decoration: BoxDecoration(
-            // A faint wash of the accent over the scaffold colour, so the chosen
-            // colour reads on the page itself and not only on the controls.
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Theme.of(context).scaffoldBackgroundColor,
-                Color.alphaBlend(
-                  accentColors.accent.solid.withValues(
-                    alpha: isDarkMode ? 0.10 : 0.07,
+          // A theme pack paints its own page under this one.
+          decoration: accentColors.hasBackdrop
+              ? null
+              : BoxDecoration(
+                  // A faint wash of the accent over the scaffold colour, so the chosen
+                  // colour reads on the page itself and not only on the controls.
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Theme.of(context).scaffoldBackgroundColor,
+                      Color.alphaBlend(
+                        accentColors.accent.solid.withValues(
+                          alpha: isDarkMode ? 0.10 : 0.07,
+                        ),
+                        Theme.of(context).scaffoldBackgroundColor,
+                      ),
+                    ],
                   ),
-                  Theme.of(context).scaffoldBackgroundColor,
                 ),
-              ],
-            ),
-          ),
           child: Stack(
             children: [
               SafeArea(

@@ -82,6 +82,44 @@ class PasskeyService {
     });
   });
 
+  /// The signed-in account's passkeys, newest first as the server sends them.
+  Future<List<StaffPasskey>> list(String token) async {
+    final r = await _client.get(
+      Uri.parse('$_baseUrl/auth/account/passkeys'),
+      headers: _auth(token),
+    );
+    if (r.statusCode < 200 || r.statusCode >= 300) {
+      throw const _ServerRejected();
+    }
+    final list = (jsonDecode(r.body) as Map?)?['result'];
+    return [
+      if (list is List)
+        for (final item in list)
+          if (item is Map) StaffPasskey.fromJson(item.cast<String, dynamic>()),
+    ];
+  }
+
+  Future<void> rename(String token, String id, String name) async {
+    final r = await _client.patch(
+      Uri.parse('$_baseUrl/auth/account/passkeys/$id'),
+      headers: _auth(token),
+      body: jsonEncode({'name': name}),
+    );
+    if (r.statusCode < 200 || r.statusCode >= 300) {
+      throw const _ServerRejected();
+    }
+  }
+
+  Future<void> remove(String token, String id) async {
+    final r = await _client.delete(
+      Uri.parse('$_baseUrl/auth/account/passkeys/$id'),
+      headers: _auth(token),
+    );
+    if (r.statusCode < 200 || r.statusCode >= 300) {
+      throw const _ServerRejected();
+    }
+  }
+
   /// Whether the signed-in account already has any passkey.
   Future<bool> hasAny(String token) async {
     final r = await _client.get(
@@ -122,6 +160,31 @@ class PasskeyService {
       rethrow;
     }
   }
+}
+
+/// One passkey on the account (`GET /auth/account/passkeys`).
+class StaffPasskey {
+  const StaffPasskey({
+    required this.id,
+    required this.name,
+    this.synced = false,
+    this.createdAt,
+    this.lastUsedAt,
+  });
+
+  factory StaffPasskey.fromJson(Map<String, dynamic> json) => StaffPasskey(
+    id: '${json['id']}',
+    name: (json['name'] as String?)?.trim() ?? '',
+    synced: json['synced'] == true,
+    createdAt: DateTime.tryParse('${json['created_at']}')?.toLocal(),
+    lastUsedAt: DateTime.tryParse('${json['last_used_at']}')?.toLocal(),
+  );
+
+  final String id;
+  final String name;
+  final bool synced;
+  final DateTime? createdAt;
+  final DateTime? lastUsedAt;
 }
 
 class _ServerRejected implements Exception {

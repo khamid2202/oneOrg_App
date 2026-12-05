@@ -1140,10 +1140,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profilePassword => 'Пароль';
 
   @override
-  String get profileSystem => 'Система';
+  String get profileSystem => 'Настройки';
 
   @override
-  String get profileSystemHint => 'Язык, цвет, тёмная тема';
+  String get profileSystemHint => 'Язык, цвет, тема';
 
   @override
   String get profileSuggestions => 'Предложения';
@@ -2419,4 +2419,226 @@ class AppLocalizationsRu extends AppLocalizations {
   String rtTypeScore(String min, String max) {
     return 'Или введите балл от $min до $max';
   }
+
+  @override
+  String get updateTitle => 'Доступна новая версия';
+
+  @override
+  String get updateBody =>
+      'Вышла новая версия приложения Dombit School. Обновить сейчас?';
+
+  @override
+  String get updateLater => 'Напомнить позже';
+
+  @override
+  String get updateNow => 'Обновить сейчас';
+
+  @override
+  String get profilePasskeys => 'Ключи доступа';
+
+  @override
+  String get passkeysHint =>
+      'Входите с Face ID, отпечатком или кодом телефона вместо пароля.';
+
+  @override
+  String get passkeyNone => 'Ключей доступа пока нет.';
+
+  @override
+  String get passkeyLoadFailed => 'Не удалось загрузить ключи доступа.';
+
+  @override
+  String get passkeyAlreadyHere =>
+      'На этом телефоне уже есть ключ доступа для вашего аккаунта.';
+
+  @override
+  String get passkeyRename => 'Переименовать';
+
+  @override
+  String get passkeyNameHint => 'например, Мой телефон';
+
+  @override
+  String get passkeySave => 'Сохранить';
+
+  @override
+  String get passkeyChangeFailed =>
+      'Не удалось изменить ключ. Попробуйте ещё раз.';
+
+  @override
+  String get passkeyRemoveTitle => 'Удалить этот ключ?';
+
+  @override
+  String get passkeyRemoveBody => 'Вы больше не сможете входить с его помощью.';
+
+  @override
+  String get passkeyRemove => 'Удалить';
+
+  @override
+  String get passkeyRemoved => 'Ключ доступа удалён';
+
+  @override
+  String passkeyLimit(int count) {
+    return 'Можно добавить не больше $count ключей.';
+  }
+
+  @override
+  String get passkeySynced => 'Синхронизирован';
+
+  @override
+  String get passkeyNeverUsed => 'Не использовался';
+
+  @override
+  String passkeyLastUsed(String date) {
+    return 'Использован $date';
+  }
+
+  @override
+  String get passkeyUnnamed => 'Ключ доступа';
+
+  @override
+  String todayThings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дел сегодня',
+      few: '$count дела сегодня',
+      one: '1 дело сегодня',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayGotIt => 'Понятно';
+
+  @override
+  String get todayOpenSchedule => 'Открыть расписание';
+
+  @override
+  String get todayOpenCalendar => 'Открыть календарь';
+
+  @override
+  String get todayAllDay => 'Весь день';
+
+  @override
+  String get todayEndsToday => 'Заканчивается сегодня';
+
+  @override
+  String todayUntil(String date) {
+    return 'До $date';
+  }
+
+  @override
+  String get profileSecurity => 'Безопасность';
+
+  @override
+  String get profileSecurityHint => 'Пароль и ключи доступа';
+
+  @override
+  String get loginTitle => 'Вход в OneOrg';
+
+  @override
+  String get loginSubtitle => 'Используйте учётную запись сотрудника';
+
+  @override
+  String get loginUsername => 'Логин';
+
+  @override
+  String get loginPassword => 'Пароль';
+
+  @override
+  String get loginUsernameHint => 'Введите логин';
+
+  @override
+  String get loginPasswordHint => 'Введите пароль';
+
+  @override
+  String get loginSignIn => 'Войти';
+
+  @override
+  String get loginOr => 'или';
+
+  @override
+  String get loginShowPassword => 'Показать пароль';
+
+  @override
+  String get loginHidePassword => 'Скрыть пароль';
+
+  @override
+  String get loginUsernameShort => 'Минимум 3 символа.';
+
+  @override
+  String get loginPasswordShort => 'Минимум 6 символов.';
+
+  @override
+  String get prefsDescription =>
+      'Сохраняются на этом телефоне и влияют только на вас.';
+
+  @override
+  String get prefsAppearance => 'Оформление';
+
+  @override
+  String get prefsAppearanceHint =>
+      'Выберите основной цвет, используемый во всём приложении.';
+
+  @override
+  String get prefsTheme => 'Тема';
+
+  @override
+  String get prefsThemeHint =>
+      'Светлая или тёмная, и какой оттенок тёмной темы использовать.';
+
+  @override
+  String get prefsLight => 'Светлая';
+
+  @override
+  String get prefsDark => 'Тёмная';
+
+  @override
+  String get prefsDarkShade => 'Оттенок тёмной темы';
+
+  @override
+  String get prefsThemes => 'Темы';
+
+  @override
+  String get prefsThemesHint =>
+      'Картинки, фото и цвета. Тема загружается только по нажатию.';
+
+  @override
+  String get packOff => 'Выкл';
+
+  @override
+  String get packRemove => 'Удалить';
+
+  @override
+  String get packFailed => 'Не удалось загрузить тему';
+
+  @override
+  String get packPhoto => 'Фото';
+
+  @override
+  String get packPhotoLevel => 'Яркость фото';
+
+  @override
+  String get packPicture => 'Картинка';
+
+  @override
+  String get packPattern => 'Узор';
+
+  @override
+  String get packPatternSize => 'Размер узора';
+
+  @override
+  String get packColors => 'Цвета';
+
+  @override
+  String get packColorsPack => 'Темы';
+
+  @override
+  String get packColorsMine => 'Мои';
+
+  @override
+  String get packGlass => 'Прозрачные страницы';
+
+  @override
+  String get loginOffline =>
+      'Нет подключения к интернету. Проверьте соединение и попробуйте ещё раз.';
 }

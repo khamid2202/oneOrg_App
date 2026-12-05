@@ -12,7 +12,6 @@ import 'package:one_org_staff/features/auth/application/auth_controller.dart';
 import 'support/back_fixture.dart';
 import 'widget_test.dart' show FakeAuthRepository, InMemoryTokenStorage;
 
-const _greeting = 'Hi, OneOrg';
 
 /// Android's system back button, as the engine delivers it.
 Future<void> _pressBack(WidgetTester tester) async {
@@ -56,7 +55,7 @@ void main() {
     await _pressBack(tester);
     expect(find.byType(LessonsPage), findsOneWidget);
     await _pressBack(tester);
-    expect(find.text(_greeting), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
   });
 
   testWidgets('Exams: grading, exams, periods, hub, then back', (tester) async {
@@ -102,7 +101,7 @@ void main() {
     await _pressBack(tester);
     expect(find.text('Create a new exam'), findsOneWidget);
     await _pressBack(tester);
-    expect(find.text(_greeting), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
   });
 
   testWidgets('grading sheet: Scores goes back to Attendance first', (
@@ -130,7 +129,7 @@ void main() {
     );
     await tester.pumpWidget(OneOrgStaffApp(controller: controller));
     await tester.pumpAndSettle();
-    expect(find.text(_greeting), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
 
     // Home → Point Report (tile) → Profile (bottom bar).
     await tester.tap(find.text('Point Report'));
@@ -147,11 +146,11 @@ void main() {
     // Back to Point Report, not out of the app.
     await _pressBack(tester);
     expect(find.text('Account'), findsNothing);
-    expect(find.text(_greeting), findsNothing);
+    expect(find.byKey(const ValueKey('home-greeting')), findsNothing);
 
     // Back again lands on Home.
     await _pressBack(tester);
-    expect(find.text(_greeting), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
   });
 
   testWidgets('a Profile sub-screen closes first, then the tab history', (
@@ -171,7 +170,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Password'));
+    await tester.tap(find.text('Security'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
 
@@ -179,6 +178,6 @@ void main() {
     expect(find.text('Account'), findsOneWidget);
 
     await _pressBack(tester);
-    expect(find.text(_greeting), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
   });
 }

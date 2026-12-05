@@ -92,8 +92,9 @@ void main() {
     await tester.pumpWidget(OneOrgStaffApp(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Hi, OneOrg'), findsNothing);
+    expect(find.text('Sign in to OneOrg'), findsOneWidget);
+    expect(find.byKey(const ValueKey('login-passkey')), findsNothing);
+    expect(find.byKey(const ValueKey('home-greeting')), findsNothing);
   });
 
   testWidgets('restores a valid saved token into the landing page', (
@@ -107,7 +108,7 @@ void main() {
     await tester.pumpWidget(OneOrgStaffApp(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hi, OneOrg'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     // The phone bar, like the web's for a regular teacher.
     expect(find.text('Schedule'), findsOneWidget);
@@ -157,11 +158,11 @@ void main() {
     expect(find.text('ahror@school.uz'), findsOneWidget);
     expect(find.text('Not set'), findsOneWidget);
     expect(find.text('App'), findsOneWidget);
-    expect(find.text('Language, color, dark mode'), findsOneWidget);
+    expect(find.text('Language, color, theme'), findsOneWidget);
     expect(find.text('Log out'), findsOneWidget);
 
-    // Password opens its own screen, and back returns to the list.
-    await tester.tap(find.text('Password'));
+    // Security (password + passkeys) opens its own screen, and back returns to the list.
+    await tester.tap(find.text('Security'));
     await tester.pumpAndSettle();
     expect(find.text('Update password'), findsWidgets);
     expect(find.text('Account'), findsNothing);
@@ -169,15 +170,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Account'), findsOneWidget);
 
-    // Dark mode lives under System.
-    await tester.tap(find.text('System'));
+    // Light or dark lives under Preferences, like the web.
+    await tester.tap(find.text('Preferences'));
     await tester.pumpAndSettle();
-    final switchFinder = find.byType(Switch);
-    await tester.ensureVisible(switchFinder);
-    expect(tester.widget<Switch>(switchFinder).value, isFalse);
-    await tester.tap(switchFinder);
+    final dark = find.text('Dark');
+    await tester.ensureVisible(dark);
+    expect(Theme.of(tester.element(dark)).brightness, Brightness.light);
+    await tester.tap(dark);
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(
+      Theme.of(tester.element(find.text('Dark'))).brightness,
+      Brightness.dark,
+    );
   });
 
   testWidgets('editing the phone saves through /settings/profile', (
@@ -195,7 +199,9 @@ void main() {
 
     await tester.tap(find.text('Phone'));
     await tester.pumpAndSettle();
-    expect(find.text('Contact details'), findsOneWidget);
+    // Only the phone: the email has its own pencil.
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Email'), findsNothing);
 
     final phoneField = find.widgetWithText(TextField, 'Phone');
     await tester.enterText(phoneField, 'abc');
@@ -276,7 +282,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('System'));
+    await tester.tap(find.text('Preferences'));
     await tester.pumpAndSettle();
 
     // The swatches are in palette order, so Cyan is the sixth.
@@ -496,7 +502,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hi, OneOrg'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
   });
 }
 

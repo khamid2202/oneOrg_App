@@ -1134,10 +1134,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePassword => 'Password';
 
   @override
-  String get profileSystem => 'System';
+  String get profileSystem => 'Preferences';
 
   @override
-  String get profileSystemHint => 'Language, color, dark mode';
+  String get profileSystemHint => 'Language, color, theme';
 
   @override
   String get profileSuggestions => 'Suggestions';
@@ -2415,4 +2415,222 @@ class AppLocalizationsEn extends AppLocalizations {
   String rtTypeScore(String min, String max) {
     return 'Or type a score, $min to $max';
   }
+
+  @override
+  String get updateTitle => 'A new version is available';
+
+  @override
+  String get updateBody => 'A new version of Dombit School is out. Update now?';
+
+  @override
+  String get updateLater => 'Remind later';
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String get profilePasskeys => 'Passkeys';
+
+  @override
+  String get passkeysHint =>
+      'Sign in with Face ID, your fingerprint or your phone\'s passcode instead of a password.';
+
+  @override
+  String get passkeyNone => 'No passkeys yet.';
+
+  @override
+  String get passkeyLoadFailed => 'Couldn\'t load your passkeys.';
+
+  @override
+  String get passkeyAlreadyHere =>
+      'This phone already has a passkey for your account.';
+
+  @override
+  String get passkeyRename => 'Rename';
+
+  @override
+  String get passkeyNameHint => 'e.g. My phone';
+
+  @override
+  String get passkeySave => 'Save';
+
+  @override
+  String get passkeyChangeFailed => 'Couldn\'t change the passkey. Try again.';
+
+  @override
+  String get passkeyRemoveTitle => 'Remove this passkey?';
+
+  @override
+  String get passkeyRemoveBody =>
+      'You won\'t be able to sign in with it any more.';
+
+  @override
+  String get passkeyRemove => 'Remove';
+
+  @override
+  String get passkeyRemoved => 'Passkey removed';
+
+  @override
+  String passkeyLimit(int count) {
+    return 'You can have up to $count passkeys.';
+  }
+
+  @override
+  String get passkeySynced => 'Synced';
+
+  @override
+  String get passkeyNeverUsed => 'Never used';
+
+  @override
+  String passkeyLastUsed(String date) {
+    return 'Used $date';
+  }
+
+  @override
+  String get passkeyUnnamed => 'Passkey';
+
+  @override
+  String todayThings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things today',
+      one: '1 thing today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayGotIt => 'Got it';
+
+  @override
+  String get todayOpenSchedule => 'Open schedule';
+
+  @override
+  String get todayOpenCalendar => 'Open calendar';
+
+  @override
+  String get todayAllDay => 'All day';
+
+  @override
+  String get todayEndsToday => 'Ends today';
+
+  @override
+  String todayUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get profileSecurity => 'Security';
+
+  @override
+  String get profileSecurityHint => 'Password and passkeys';
+
+  @override
+  String get loginTitle => 'Sign in to OneOrg';
+
+  @override
+  String get loginSubtitle => 'Use your staff account';
+
+  @override
+  String get loginUsername => 'Username';
+
+  @override
+  String get loginPassword => 'Password';
+
+  @override
+  String get loginUsernameHint => 'Enter your username';
+
+  @override
+  String get loginPasswordHint => 'Enter your password';
+
+  @override
+  String get loginSignIn => 'Sign in';
+
+  @override
+  String get loginOr => 'or';
+
+  @override
+  String get loginShowPassword => 'Show password';
+
+  @override
+  String get loginHidePassword => 'Hide password';
+
+  @override
+  String get loginUsernameShort => 'Enter at least 3 characters.';
+
+  @override
+  String get loginPasswordShort => 'Enter at least 6 characters.';
+
+  @override
+  String get prefsDescription => 'Saved on this phone and only affect you.';
+
+  @override
+  String get prefsAppearance => 'Appearance';
+
+  @override
+  String get prefsAppearanceHint =>
+      'Choose the system color used across the whole app.';
+
+  @override
+  String get prefsTheme => 'Theme';
+
+  @override
+  String get prefsThemeHint => 'Light or dark, and which dark shade to use.';
+
+  @override
+  String get prefsLight => 'Light';
+
+  @override
+  String get prefsDark => 'Dark';
+
+  @override
+  String get prefsDarkShade => 'Dark shade';
+
+  @override
+  String get prefsThemes => 'Themes';
+
+  @override
+  String get prefsThemesHint =>
+      'Pictures, photos and colors. Each theme downloads only when you tap it.';
+
+  @override
+  String get packOff => 'Off';
+
+  @override
+  String get packRemove => 'Remove';
+
+  @override
+  String get packFailed => 'Couldn\'t download the theme';
+
+  @override
+  String get packPhoto => 'Photo';
+
+  @override
+  String get packPhotoLevel => 'Photo strength';
+
+  @override
+  String get packPicture => 'Picture';
+
+  @override
+  String get packPattern => 'Pattern';
+
+  @override
+  String get packPatternSize => 'Pattern size';
+
+  @override
+  String get packColors => 'Colors';
+
+  @override
+  String get packColorsPack => 'Theme';
+
+  @override
+  String get packColorsMine => 'Mine';
+
+  @override
+  String get packGlass => 'See-through pages';
+
+  @override
+  String get loginOffline =>
+      'No internet connection. Check your connection and try again.';
 }

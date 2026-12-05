@@ -6,6 +6,8 @@ import 'package:one_org_staff/app/theme.dart';
 import 'package:one_org_staff/app/theme_controller.dart';
 
 import 'package:one_org_staff/features/auth/domain/auth_repository.dart';
+import 'package:one_org_staff/features/Profile/passkeys_section.dart';
+import 'package:one_org_staff/features/Profile/theme_packs_section.dart';
 import 'package:one_org_staff/features/branches/application/branch_controller.dart';
 import 'package:one_org_staff/features/branches/presentation/branch_switcher.dart';
 
@@ -14,7 +16,7 @@ import 'package:one_org_staff/shared/editable_avatar.dart';
 import 'package:one_org_staff/shared/app_toast.dart';
 
 /// What Profile shows: the list itself, or one of the screens it opens.
-enum ProfileView { list, password, system, suggestions }
+enum ProfileView { list, security, system, suggestions }
 
 final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 final _phonePattern = RegExp(r'^\+?[\d\s()-]{7,20}$');
@@ -34,6 +36,7 @@ class ProfilePage extends StatefulWidget {
     this.loadContact,
     this.saveContact,
     this.sendSuggestion,
+    this.passkeys,
     this.branchController,
     this.onLogout,
     this.onStartTour,
@@ -68,6 +71,9 @@ class ProfilePage extends StatefulWidget {
     required bool anonymous,
   })?
   sendSuggestion;
+
+  /// Without it there is no Passkeys row.
+  final ProfilePasskeys? passkeys;
 
   /// Shown on the card when the person works at more than one branch.
   final BranchController? branchController;
@@ -228,7 +234,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _editContact({
     required String email,
     required String phone,
-    required bool focusPhone,
+    required bool editPhone,
   }) async {
     final save = widget.saveContact;
     if (save == null) return;
@@ -239,7 +245,7 @@ class _ProfilePageState extends State<ProfilePage> {
       builder: (_) => _EditContactSheet(
         email: email,
         phone: phone,
-        focusPhone: focusPhone,
+        editPhone: editPhone,
         save: save,
       ),
     );
@@ -286,10 +292,26 @@ class _ProfilePageState extends State<ProfilePage> {
             final l = AppLocalizations.of(context);
             return switch (_view) {
               ProfileView.list => _buildList(profile),
-              ProfileView.password => _SubScreen(
-                title: l.profilePassword,
+              // Password and passkeys together, like the web's Security.
+              ProfileView.security => _SubScreen(
+                title: l.profileSecurity,
                 onBack: () => _open(ProfileView.list),
-                child: _buildPasswordSection(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildPasswordSection(),
+                    if (widget.passkeys != null) ...[
+                      const SizedBox(height: 24),
+                      Text(
+                        l.profilePasskeys,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
+                      PasskeysSection(passkeys: widget.passkeys!),
+                    ],
+                  ],
+                ),
               ),
               ProfileView.system => _SubScreen(
                 title: l.profileSystem,
@@ -347,7 +369,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ? () => _editContact(
                       email: email,
                       phone: phone,
-                      focusPhone: false,
+                      editPhone: false,
                     )
                   : null,
             ),
@@ -360,15 +382,19 @@ class _ProfilePageState extends State<ProfilePage> {
                   ? () => _editContact(
                       email: email,
                       phone: phone,
-                      focusPhone: true,
+                      editPhone: true,
                     )
                   : null,
             ),
             _Item(
-              icon: Icons.key_outlined,
-              title: l.profilePassword,
+              key: const ValueKey('profile-security'),
+              icon: Icons.shield_outlined,
+              title: l.profileSecurity,
+              subtitle: widget.passkeys != null
+                  ? l.profileSecurityHint
+                  : l.profilePassword,
               trailing: chevron,
-              onTap: () => _open(ProfileView.password),
+              onTap: () => _open(ProfileView.security),
             ),
           ],
         ),
@@ -473,64 +499,89 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Preferences, in the web's order: language first (it makes the rest
+  /// readable), the colour, light or dark and the dark shade, then themes.
   Widget _buildSystemSection() {
+    final l = AppLocalizations.of(context);
     final colors = appColorsOf(context);
+    final theme = widget.themeController;
+    final packColors = theme.activePack != null && !theme.packOptions.ownColors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          l.prefsDescription,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: colors.mutedText),
+        ),
+        const SizedBox(height: 16),
         if (widget.languageController != null) ...[
           _SettingsSection(
-            title: AppLocalizations.of(context).language.toUpperCase(),
+            title: l.language,
             mutedColor: colors.mutedText,
             child: _LanguagePicker(controller: widget.languageController!),
           ),
           const SizedBox(height: 24),
         ],
-
         _SettingsSection(
-          title: 'APPEARANCE',
-          description: 'Choose the system color used across the whole app.',
+          title: l.prefsAppearance,
+          description: l.prefsAppearanceHint,
           mutedColor: colors.mutedText,
           child: _AccentPicker(
-            selected: widget.themeController.accent,
-            onSelected: widget.themeController.setAccent,
+            // While a theme's colours are on, no plain colour is the one.
+            selected: packColors ? null : theme.accent,
+            onSelected: theme.setAccent,
           ),
         ),
         const SizedBox(height: 24),
-
         _SettingsSection(
-          title: 'DARK MODE',
-          description:
-              'Pick the dark flavor. The toggle below turns dark on and off; '
-              'this sets which shade it uses.',
+          title: l.prefsTheme,
+          description: l.prefsThemeHint,
           mutedColor: colors.mutedText,
-          child: _DarkVariantPicker(
-            selected: widget.themeController.darkVariant,
-            onSelected: widget.themeController.setDarkVariant,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SegmentedButton<ThemeMode>(
+                key: const ValueKey('prefs-mode'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: const Icon(Icons.light_mode_outlined, size: 18),
+                    label: Text(l.prefsLight),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: const Icon(Icons.dark_mode_outlined, size: 18),
+                    label: Text(l.prefsDark),
+                  ),
+                ],
+                selected: {_isDarkMode ? ThemeMode.dark : ThemeMode.light},
+                onSelectionChanged: (v) => theme.setThemeMode(v.first),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l.prefsDarkShade,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.mutedText),
+              ),
+              const SizedBox(height: 6),
+              _DarkVariantPicker(
+                selected: theme.darkVariant,
+                onSelected: theme.setDarkVariant,
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 24),
-
-        Container(
-          decoration: BoxDecoration(
-            color: colors.card,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: colors.line),
-          ),
-          child: SwitchListTile(
-            value: _isDarkMode,
-            title: const Text('Dark mode'),
-            subtitle: const Text('Switch between light and dark themes.'),
-            secondary: Icon(
-              _isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-            ),
-            onChanged: (value) {
-              widget.themeController.setThemeMode(
-                value ? ThemeMode.dark : ThemeMode.light,
-              );
-            },
-          ),
+        _SettingsSection(
+          title: l.prefsThemes,
+          description: l.prefsThemesHint,
+          mutedColor: colors.mutedText,
+          child: ThemePacksSection(controller: theme),
         ),
       ],
     );
@@ -769,7 +820,7 @@ class _Group extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = appColorsOf(context);
-    final gap = Theme.of(context).scaffoldBackgroundColor;
+    final gap = colors.page;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -877,19 +928,19 @@ class _Item extends StatelessWidget {
   }
 }
 
-/// Email and phone in one sheet, as the web's `EditContactModal`. Pops with
-/// what the server saved.
+/// One of email or phone, whichever pencil was tapped; the other is sent
+/// back unchanged. Pops with what the server saved.
 class _EditContactSheet extends StatefulWidget {
   const _EditContactSheet({
     required this.email,
     required this.phone,
-    required this.focusPhone,
+    required this.editPhone,
     required this.save,
   });
 
   final String email;
   final String phone;
-  final bool focusPhone;
+  final bool editPhone;
   final Future<ProfileContact> Function({
     required String email,
     required String phone,
@@ -917,11 +968,15 @@ class _EditContactSheetState extends State<_EditContactSheet> {
     final l = AppLocalizations.of(context);
     final email = _email.text.trim();
     final phone = _phone.text.trim();
-    if (email.isNotEmpty && !_emailPattern.hasMatch(email)) {
+    if (!widget.editPhone &&
+        email.isNotEmpty &&
+        !_emailPattern.hasMatch(email)) {
       setState(() => _error = l.profileInvalidEmail);
       return;
     }
-    if (phone.isNotEmpty && !_phonePattern.hasMatch(phone)) {
+    if (widget.editPhone &&
+        phone.isNotEmpty &&
+        !_phonePattern.hasMatch(phone)) {
       setState(() => _error = l.profileInvalidPhone);
       return;
     }
@@ -959,35 +1014,37 @@ class _EditContactSheetState extends State<_EditContactSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              l.profileContactTitle,
+              widget.editPhone ? l.profilePhone : l.profileEmail,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _email,
-              autofocus: !widget.focusPhone,
-              keyboardType: TextInputType.emailAddress,
-              autocorrect: false,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l.profileEmail,
-                prefixIcon: const Icon(Icons.mail_outline_rounded),
+            if (widget.editPhone)
+              TextField(
+                controller: _phone,
+                autofocus: true,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: l.profilePhone,
+                  prefixIcon: const Icon(Icons.phone_outlined),
+                ),
+              )
+            else
+              TextField(
+                controller: _email,
+                autofocus: true,
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: l.profileEmail,
+                  prefixIcon: const Icon(Icons.mail_outline_rounded),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _phone,
-              autofocus: widget.focusPhone,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: l.profilePhone,
-                prefixIcon: const Icon(Icons.phone_outlined),
-              ),
-            ),
             if (_error != null) ...[
               const SizedBox(height: 10),
               Text(
@@ -1250,7 +1307,7 @@ class _LanguagePicker extends StatelessWidget {
 class _AccentPicker extends StatelessWidget {
   const _AccentPicker({required this.selected, required this.onSelected});
 
-  final AppAccent selected;
+  final AppAccent? selected;
   final ValueChanged<AppAccent> onSelected;
 
   @override
@@ -1265,7 +1322,7 @@ class _AccentPicker extends StatelessWidget {
             for (final accent in kAccents)
               Semantics(
                 label: accent.label,
-                selected: accent.key == selected.key,
+                selected: accent.key == selected?.key,
                 button: true,
                 child: GestureDetector(
                   onTap: () => onSelected(accent),
@@ -1276,7 +1333,7 @@ class _AccentPicker extends StatelessWidget {
                       gradient: accent.gradient,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: accent.key == selected.key
+                        color: accent.key == selected?.key
                             ? (Theme.of(context).brightness == Brightness.dark
                                   ? Colors.white
                                   : Colors.black87)
@@ -1284,7 +1341,7 @@ class _AccentPicker extends StatelessWidget {
                         width: 2.5,
                       ),
                     ),
-                    child: accent.key == selected.key
+                    child: accent.key == selected?.key
                         ? const Icon(
                             Icons.check_rounded,
                             size: 20,
@@ -1296,13 +1353,15 @@ class _AccentPicker extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 14),
-        Text(
-          selected.label,
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-        ),
+        if (selected != null) ...[
+          const SizedBox(height: 14),
+          Text(
+            selected!.label,
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
       ],
     );
   }

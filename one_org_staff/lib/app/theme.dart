@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'theme_packs.dart';
+
 /// The app's colour system.
 ///
 /// Ported from the web staff app's `shared/theme/ThemeContext.jsx` so the two
@@ -230,6 +232,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.line,
     required this.mutedText,
     required this.avatarPlaceholder,
+    required this.page,
+    this.hasBackdrop = false,
   });
 
   /// The full accent, for the rare case a widget needs `from`/`to` directly.
@@ -260,6 +264,14 @@ class AppColors extends ThemeExtension<AppColors> {
   /// weight to register as a placeholder holding a space.
   final Color avatarPlaceholder;
 
+  /// The solid page colour: what shows between grouped rows and under a page
+  /// sliding away. With a theme pack on, the pack's.
+  final Color page;
+
+  /// A theme pack paints the page (photo, pattern), so screens must not
+  /// cover it with a background of their own.
+  final bool hasBackdrop;
+
   /// Builds the extension for one accent + mode. Mirrors the web's
   /// `applyAccent`: the gradient, solid and ring stay vivid in both modes, and
   /// only the *soft* surfaces flip, since a pale -50 tint is unreadable on a
@@ -268,18 +280,27 @@ class AppColors extends ThemeExtension<AppColors> {
     required AppAccent accent,
     required Brightness brightness,
     required AppDarkVariant darkVariant,
+    PackLook? pack,
   }) {
     final isDark = brightness == Brightness.dark;
+    final card = isDark ? darkVariant.card : Colors.white;
+    final glass = pack == null ? 1.0 : packCardOpacity(pack.options);
 
     return AppColors(
+      page:
+          pack?.pack.shade(brightness).bg ??
+          defaultPageColor(isDark, darkVariant),
+      hasBackdrop: pack != null,
       accent: accent,
       softBg: isDark ? accent.solid.withValues(alpha: 0.22) : accent.softBg,
       softText: isDark ? accent.border : accent.softText,
       border: isDark ? accent.ring.withValues(alpha: 0.45) : accent.border,
       ring: accent.ring,
       gradient: accent.gradient,
-      card: isDark ? darkVariant.card : Colors.white,
-      line: isDark ? darkVariant.line : const Color(0xFFE3EBF4),
+      card: glass < 1 ? card.withValues(alpha: glass) : card,
+      line: glass < 1
+          ? accent.solid.withValues(alpha: 0.18)
+          : (isDark ? darkVariant.line : const Color(0xFFE3EBF4)),
       mutedText: isDark ? const Color(0xFF9DB0C1) : const Color(0xFF5C738B),
       // Blended rather than translucent so it stays solid over any row
       // background, including the tinted one an expanded row uses.
@@ -289,6 +310,9 @@ class AppColors extends ThemeExtension<AppColors> {
       ),
     );
   }
+
+  static Color defaultPageColor(bool isDark, AppDarkVariant darkVariant) =>
+      isDark ? darkVariant.background : const Color(0xFFF3F6FB);
 
   @override
   AppColors copyWith({
@@ -302,8 +326,12 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? line,
     Color? mutedText,
     Color? avatarPlaceholder,
+    Color? page,
+    bool? hasBackdrop,
   }) {
     return AppColors(
+      page: page ?? this.page,
+      hasBackdrop: hasBackdrop ?? this.hasBackdrop,
       accent: accent ?? this.accent,
       softBg: softBg ?? this.softBg,
       softText: softText ?? this.softText,
@@ -323,6 +351,8 @@ class AppColors extends ThemeExtension<AppColors> {
       return this;
     }
     return AppColors(
+      page: Color.lerp(page, other.page, t)!,
+      hasBackdrop: t < 0.5 ? hasBackdrop : other.hasBackdrop,
       // The accent itself is a discrete choice, so it snaps at the halfway
       // point rather than interpolating into a colour nobody picked.
       accent: t < 0.5 ? accent : other.accent,
@@ -364,6 +394,7 @@ ThemeData buildAppTheme({
   required AppAccent accent,
   required Brightness brightness,
   required AppDarkVariant darkVariant,
+  PackLook? pack,
 }) {
   final isDark = brightness == Brightness.dark;
 
@@ -383,21 +414,31 @@ ThemeData buildAppTheme({
     accent: accent,
     brightness: brightness,
     darkVariant: darkVariant,
+    pack: pack,
   );
 
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
     extensions: [colors],
-    scaffoldBackgroundColor: isDark
-        ? darkVariant.background
-        : const Color(0xFFF3F6FB),
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      },
-    ),
+    // Under a theme pack every page is see-through onto the pack's backdrop,
+    // which each route paints for itself (see PackPageTransitionsBuilder).
+    scaffoldBackgroundColor: pack != null
+        ? Colors.transparent
+        : AppColors.defaultPageColor(isDark, darkVariant),
+    pageTransitionsTheme: pack != null
+        ? PageTransitionsTheme(
+            builders: {
+              for (final platform in TargetPlatform.values)
+                platform: PackPageTransitionsBuilder(pack),
+            },
+          )
+        : const PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+            },
+          ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: isDark ? darkVariant.card : Colors.white,

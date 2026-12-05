@@ -44,7 +44,7 @@ String _hhmm(String? value) {
   return text.length >= 5 ? text.substring(0, 5) : text;
 }
 
-List<TodayItem> _itemsOf(LessonDay day) {
+List<TodayItem> lessonDayItems(LessonDay day) {
   final items = [
     for (final lesson in day.lessons)
       if (!lesson.isCancelled)
@@ -158,7 +158,7 @@ class NextLessonDayLoader extends ChangeNotifier {
       final day = DateTime(today.year, today.month, today.day + offset);
       final List<TodayItem> items;
       try {
-        items = _itemsOf(await _getDay(day));
+        items = lessonDayItems(await _getDay(day));
       } catch (_) {
         // Offline, later days aren't kept on the phone; today still is.
         if (first != null) return first;
