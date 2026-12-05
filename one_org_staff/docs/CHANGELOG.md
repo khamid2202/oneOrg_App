@@ -12,6 +12,15 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-04 — Department meetings, lab week and objective ticks
+
+- **Meetings** tile on My Department (`department_meetings.dart`), from the web's `DepartmentMeetings`: the department's weekly meetings with day, time and how many teachers attend. Heads and deputies (`can_edit`) add, change and remove them (title, Mon–Sat, start period, 1–4 periods) through `/departments/:id/meetings`. Members get notified by the server; a save that clashes with lessons says how many.
+- **Labs** tile for science departments (`department_labs.dart`), from `DepartmentLabs`: a Mon–Fri × period grid of the lab-room, lab-on-request and practical lessons for Week A or B (this week marked), tinted by teacher, with a count per mode, a teacher filter and a red ring where two lessons share the lab room. Tapping a period lists its lessons. Heads set each one's mode, week (every / A / B) and "+ after", saved with `PATCH /departments/:id/labs`.
+- **Objective ticks**: tapping a teacher's card opens their lesson-plan objectives for the year, latest week first (`member_objectives.dart`, `GET /departments/:id/members/:userId/objectives`). Each line shows whether a lesson ticked it and how many, with a covered count on top.
+- All labels in English, Uzbek and Russian.
+
+---
+
 ## 2026-12-03 — Back goes one step at a time
 
 - Android's back button stepped out of the whole tab (often to Schedule) from a student's profile, any Exams step and their inner pages. `TabBackHandler` now covers them, and works on pushed pages too (a student opened from search).
