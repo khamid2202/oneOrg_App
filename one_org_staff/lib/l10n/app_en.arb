@@ -819,6 +819,89 @@
   "deptSubjects": "Subjects",
   "deptClasses": "Classes",
   "deptAllClasses": "All classes",
+  "deptMeetings": "Meetings",
+  "deptMeetingsNone": "No meetings",
+  "deptMeetingNew": "New meeting",
+  "deptMeetingTitle": "Title",
+  "deptMeetingLength": "Periods",
+  "deptMeetingRemove": "Remove \"{title}\"?",
+  "@deptMeetingRemove": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deptMeetingRemoveBody": "Members are notified.",
+  "deptMeetingClashes": "Saved · {count} lessons clash",
+  "@deptMeetingClashes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deptRemove": "Remove",
+  "deptSaveFailed": "Couldn't save",
+  "deptLabs": "Labs",
+  "deptLabWeek": "Week {week}",
+  "@deptLabWeek": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "deptLabThisWeek": "This week",
+  "deptLabRoom": "Lab room",
+  "deptLabOnRequest": "Classroom, lab on request",
+  "deptLabPractical": "Practical in the classroom",
+  "deptLabNone": "No lab",
+  "deptLabEveryWeek": "Every week",
+  "deptLabWeekOnly": "Week {week} only",
+  "@deptLabWeekOnly": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "deptLabClash": "Two lessons in the lab room",
+  "deptLabNoPeriods": "No periods",
+  "deptLabNoLessons": "No lessons",
+  "deptObjectives": "Lesson objectives",
+  "deptObjectivesSummary": "{weeks, plural, =1{1 week} other{{weeks} weeks}} · {done}/{total} covered",
+  "@deptObjectivesSummary": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "deptObjectivesNone": "No objectives in their lesson plans for this period",
+  "deptObjectiveTicked": "{count, plural, =1{Ticked in 1 lesson} other{Ticked in {count} lessons}}",
+  "@deptObjectiveTicked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deptObjectiveNotTicked": "Not ticked on a lesson yet",
+  "deptGradesShort": "Gr {grades}",
+  "@deptGradesShort": {
+    "placeholders": {
+      "grades": {
+        "type": "String"
+      }
+    }
+  },
   "cashier": "Cashier",
   "cashReview": "Behaviour marks with no reason",
   "cashSync": "Sync grades",

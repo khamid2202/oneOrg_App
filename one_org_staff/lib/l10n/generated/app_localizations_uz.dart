@@ -1494,6 +1494,104 @@ class AppLocalizationsUz extends AppLocalizations {
   String get deptAllClasses => 'Barcha sinflar';
 
   @override
+  String get deptMeetings => 'Yig\'ilishlar';
+
+  @override
+  String get deptMeetingsNone => 'Yig\'ilishlar yo\'q';
+
+  @override
+  String get deptMeetingNew => 'Yangi yig\'ilish';
+
+  @override
+  String get deptMeetingTitle => 'Nomi';
+
+  @override
+  String get deptMeetingLength => 'Darslar soni';
+
+  @override
+  String deptMeetingRemove(String title) {
+    return '\"$title\" o\'chirilsinmi?';
+  }
+
+  @override
+  String get deptMeetingRemoveBody => 'A\'zolarga xabar boradi.';
+
+  @override
+  String deptMeetingClashes(int count) {
+    return 'Saqlandi · $count ta dars to\'qnashadi';
+  }
+
+  @override
+  String get deptRemove => 'O\'chirish';
+
+  @override
+  String get deptSaveFailed => 'Saqlab bo\'lmadi';
+
+  @override
+  String get deptLabs => 'Laboratoriya';
+
+  @override
+  String deptLabWeek(String week) {
+    return '$week-hafta';
+  }
+
+  @override
+  String get deptLabThisWeek => 'Shu hafta';
+
+  @override
+  String get deptLabRoom => 'Laboratoriya xonasi';
+
+  @override
+  String get deptLabOnRequest => 'Sinfxona, jihoz so\'rov bo\'yicha';
+
+  @override
+  String get deptLabPractical => 'Sinfxonada amaliy mashg\'ulot';
+
+  @override
+  String get deptLabNone => 'Laboratoriyasiz';
+
+  @override
+  String get deptLabEveryWeek => 'Har hafta';
+
+  @override
+  String deptLabWeekOnly(String week) {
+    return 'Faqat $week-hafta';
+  }
+
+  @override
+  String get deptLabClash => 'Laboratoriya xonasida ikki dars';
+
+  @override
+  String get deptLabNoPeriods => 'Darslar vaqti yo\'q';
+
+  @override
+  String get deptLabNoLessons => 'Darslar yo\'q';
+
+  @override
+  String get deptObjectives => 'Dars maqsadlari';
+
+  @override
+  String deptObjectivesSummary(int weeks, int done, int total) {
+    return '$weeks hafta · $done/$total bajarildi';
+  }
+
+  @override
+  String get deptObjectivesNone => 'Bu davrda dars rejalarida maqsadlar yo\'q';
+
+  @override
+  String deptObjectiveTicked(int count) {
+    return '$count ta darsda belgilangan';
+  }
+
+  @override
+  String get deptObjectiveNotTicked => 'Hali darsda belgilanmagan';
+
+  @override
+  String deptGradesShort(String grades) {
+    return '$grades-sinf';
+  }
+
+  @override
   String get cashier => 'Kassa';
 
   @override
