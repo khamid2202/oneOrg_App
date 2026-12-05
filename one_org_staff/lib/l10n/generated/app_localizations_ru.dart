@@ -1515,6 +1515,104 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deptAllClasses => 'Все классы';
 
   @override
+  String get deptMeetings => 'Собрания';
+
+  @override
+  String get deptMeetingsNone => 'Собраний нет';
+
+  @override
+  String get deptMeetingNew => 'Новое собрание';
+
+  @override
+  String get deptMeetingTitle => 'Название';
+
+  @override
+  String get deptMeetingLength => 'Уроков';
+
+  @override
+  String deptMeetingRemove(String title) {
+    return 'Удалить «$title»?';
+  }
+
+  @override
+  String get deptMeetingRemoveBody => 'Участники получат уведомление.';
+
+  @override
+  String deptMeetingClashes(int count) {
+    return 'Сохранено · пересекается уроков: $count';
+  }
+
+  @override
+  String get deptRemove => 'Удалить';
+
+  @override
+  String get deptSaveFailed => 'Не удалось сохранить';
+
+  @override
+  String get deptLabs => 'Лаборатория';
+
+  @override
+  String deptLabWeek(String week) {
+    return 'Неделя $week';
+  }
+
+  @override
+  String get deptLabThisWeek => 'Эта неделя';
+
+  @override
+  String get deptLabRoom => 'Кабинет лаборатории';
+
+  @override
+  String get deptLabOnRequest => 'Класс, оборудование по запросу';
+
+  @override
+  String get deptLabPractical => 'Практика в классе';
+
+  @override
+  String get deptLabNone => 'Без лаборатории';
+
+  @override
+  String get deptLabEveryWeek => 'Каждую неделю';
+
+  @override
+  String deptLabWeekOnly(String week) {
+    return 'Только неделя $week';
+  }
+
+  @override
+  String get deptLabClash => 'Два урока в кабинете лаборатории';
+
+  @override
+  String get deptLabNoPeriods => 'Нет звонков';
+
+  @override
+  String get deptLabNoLessons => 'Уроков нет';
+
+  @override
+  String get deptObjectives => 'Цели уроков';
+
+  @override
+  String deptObjectivesSummary(int weeks, int done, int total) {
+    return 'Недель: $weeks · выполнено $done/$total';
+  }
+
+  @override
+  String get deptObjectivesNone => 'В планах уроков за этот период нет целей';
+
+  @override
+  String deptObjectiveTicked(int count) {
+    return 'Отмечено на уроках: $count';
+  }
+
+  @override
+  String get deptObjectiveNotTicked => 'Ещё не отмечено на уроке';
+
+  @override
+  String deptGradesShort(String grades) {
+    return '$grades кл.';
+  }
+
+  @override
   String get cashier => 'Касса';
 
   @override

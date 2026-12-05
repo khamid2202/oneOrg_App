@@ -1511,6 +1511,117 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deptAllClasses => 'All classes';
 
   @override
+  String get deptMeetings => 'Meetings';
+
+  @override
+  String get deptMeetingsNone => 'No meetings';
+
+  @override
+  String get deptMeetingNew => 'New meeting';
+
+  @override
+  String get deptMeetingTitle => 'Title';
+
+  @override
+  String get deptMeetingLength => 'Periods';
+
+  @override
+  String deptMeetingRemove(String title) {
+    return 'Remove \"$title\"?';
+  }
+
+  @override
+  String get deptMeetingRemoveBody => 'Members are notified.';
+
+  @override
+  String deptMeetingClashes(int count) {
+    return 'Saved · $count lessons clash';
+  }
+
+  @override
+  String get deptRemove => 'Remove';
+
+  @override
+  String get deptSaveFailed => 'Couldn\'t save';
+
+  @override
+  String get deptLabs => 'Labs';
+
+  @override
+  String deptLabWeek(String week) {
+    return 'Week $week';
+  }
+
+  @override
+  String get deptLabThisWeek => 'This week';
+
+  @override
+  String get deptLabRoom => 'Lab room';
+
+  @override
+  String get deptLabOnRequest => 'Classroom, lab on request';
+
+  @override
+  String get deptLabPractical => 'Practical in the classroom';
+
+  @override
+  String get deptLabNone => 'No lab';
+
+  @override
+  String get deptLabEveryWeek => 'Every week';
+
+  @override
+  String deptLabWeekOnly(String week) {
+    return 'Week $week only';
+  }
+
+  @override
+  String get deptLabClash => 'Two lessons in the lab room';
+
+  @override
+  String get deptLabNoPeriods => 'No periods';
+
+  @override
+  String get deptLabNoLessons => 'No lessons';
+
+  @override
+  String get deptObjectives => 'Lesson objectives';
+
+  @override
+  String deptObjectivesSummary(int weeks, int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks weeks',
+      one: '1 week',
+    );
+    return '$_temp0 · $done/$total covered';
+  }
+
+  @override
+  String get deptObjectivesNone =>
+      'No objectives in their lesson plans for this period';
+
+  @override
+  String deptObjectiveTicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ticked in $count lessons',
+      one: 'Ticked in 1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deptObjectiveNotTicked => 'Not ticked on a lesson yet';
+
+  @override
+  String deptGradesShort(String grades) {
+    return 'Gr $grades';
+  }
+
+  @override
   String get cashier => 'Cashier';
 
   @override

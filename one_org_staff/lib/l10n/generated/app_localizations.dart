@@ -2812,6 +2812,174 @@ abstract class AppLocalizations {
   /// **'All classes'**
   String get deptAllClasses;
 
+  /// No description provided for @deptMeetings.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetings'**
+  String get deptMeetings;
+
+  /// No description provided for @deptMeetingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No meetings'**
+  String get deptMeetingsNone;
+
+  /// No description provided for @deptMeetingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New meeting'**
+  String get deptMeetingNew;
+
+  /// No description provided for @deptMeetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get deptMeetingTitle;
+
+  /// No description provided for @deptMeetingLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Periods'**
+  String get deptMeetingLength;
+
+  /// No description provided for @deptMeetingRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{title}\"?'**
+  String deptMeetingRemove(String title);
+
+  /// No description provided for @deptMeetingRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members are notified.'**
+  String get deptMeetingRemoveBody;
+
+  /// No description provided for @deptMeetingClashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved · {count} lessons clash'**
+  String deptMeetingClashes(int count);
+
+  /// No description provided for @deptRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get deptRemove;
+
+  /// No description provided for @deptSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save'**
+  String get deptSaveFailed;
+
+  /// No description provided for @deptLabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Labs'**
+  String get deptLabs;
+
+  /// No description provided for @deptLabWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}'**
+  String deptLabWeek(String week);
+
+  /// No description provided for @deptLabThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get deptLabThisWeek;
+
+  /// No description provided for @deptLabRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab room'**
+  String get deptLabRoom;
+
+  /// No description provided for @deptLabOnRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Classroom, lab on request'**
+  String get deptLabOnRequest;
+
+  /// No description provided for @deptLabPractical.
+  ///
+  /// In en, this message translates to:
+  /// **'Practical in the classroom'**
+  String get deptLabPractical;
+
+  /// No description provided for @deptLabNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No lab'**
+  String get deptLabNone;
+
+  /// No description provided for @deptLabEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get deptLabEveryWeek;
+
+  /// No description provided for @deptLabWeekOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} only'**
+  String deptLabWeekOnly(String week);
+
+  /// No description provided for @deptLabClash.
+  ///
+  /// In en, this message translates to:
+  /// **'Two lessons in the lab room'**
+  String get deptLabClash;
+
+  /// No description provided for @deptLabNoPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'No periods'**
+  String get deptLabNoPeriods;
+
+  /// No description provided for @deptLabNoLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons'**
+  String get deptLabNoLessons;
+
+  /// No description provided for @deptObjectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson objectives'**
+  String get deptObjectives;
+
+  /// No description provided for @deptObjectivesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}} · {done}/{total} covered'**
+  String deptObjectivesSummary(int weeks, int done, int total);
+
+  /// No description provided for @deptObjectivesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No objectives in their lesson plans for this period'**
+  String get deptObjectivesNone;
+
+  /// No description provided for @deptObjectiveTicked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Ticked in 1 lesson} other{Ticked in {count} lessons}}'**
+  String deptObjectiveTicked(int count);
+
+  /// No description provided for @deptObjectiveNotTicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ticked on a lesson yet'**
+  String get deptObjectiveNotTicked;
+
+  /// No description provided for @deptGradesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Gr {grades}'**
+  String deptGradesShort(String grades);
+
   /// No description provided for @cashier.
   ///
   /// In en, this message translates to:

@@ -5,11 +5,16 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../shared/api_client.dart';
 import '../../shared/staff_context.dart';
 import '../../shared/sub_page.dart';
+import 'department_labs.dart';
+import 'department_meetings.dart';
+import 'member_objectives.dart';
 
 /// A department's statistics for its heads and deputies (and `read_all`
 /// holders, who can pick any department): lessons, attendance and grade
 /// completeness, averages and exams per teacher, subject and class over the
-/// active year — the web's `/my-department`.
+/// active year — the web's `/my-department`. Tiles open the department's
+/// meetings and, for science departments, the lab week; a teacher's card
+/// opens their lesson-plan objectives.
 class MyDepartmentPage extends StatefulWidget {
   const MyDepartmentPage({super.key, required this.ctx});
   final StaffContext ctx;
@@ -34,6 +39,8 @@ class _MyDepartmentPageState extends State<MyDepartmentPage> {
   String _sort = 'name';
   bool _desc = false;
   Map<String, dynamic>? _stats;
+  String? _start;
+  String? _end;
   bool _loading = false;
   Object? _error;
 
@@ -94,11 +101,12 @@ class _MyDepartmentPageState extends State<MyDepartmentPage> {
     });
     try {
       final year = await ctx.academicYear();
+      final hasYear = year?.startDate != null && year?.endDate != null;
+      _start = hasYear ? year!.startDate!.substring(0, 10) : null;
+      _end = hasYear ? year!.endDate!.substring(0, 10) : null;
       final body = await ctx.api.get('/departments/$id/statistics', {
-        if (year?.startDate != null && year?.endDate != null) ...{
-          'start_date': year!.startDate!.substring(0, 10),
-          'end_date': year.endDate!.substring(0, 10),
-        },
+        'start_date': _start,
+        'end_date': _end,
         'group_id': _groupId,
       });
       final stats = ApiClient.one(body);
@@ -173,6 +181,9 @@ class _MyDepartmentPageState extends State<MyDepartmentPage> {
           : EmptyState(icon: Icons.account_tree_outlined, message: l.deptNone);
     } else {
       final rows = _rows(stats);
+      final current = departments
+          .where((d) => d.id == _departmentId)
+          .firstOrNull;
       body = RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -203,6 +214,35 @@ class _MyDepartmentPageState extends State<MyDepartmentPage> {
                   _load();
                 },
               ),
+            if (current != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _hubTile(
+                    Icons.groups_outlined,
+                    l.deptMeetings,
+                    () => SubPage.push(
+                      context,
+                      DepartmentMeetingsPage(
+                        ctx: ctx,
+                        departmentId: current.id,
+                      ),
+                    ),
+                  ),
+                  if (departmentHasLabs(current.name)) ...[
+                    const SizedBox(width: 6),
+                    _hubTile(
+                      Icons.science_outlined,
+                      l.deptLabs,
+                      () => SubPage.push(
+                        context,
+                        DepartmentLabsPage(ctx: ctx, departmentId: current.id),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
             if (summary != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -362,6 +402,30 @@ class _MyDepartmentPageState extends State<MyDepartmentPage> {
     return list;
   }
 
+  Widget _hubTile(IconData icon, String label, VoidCallback onTap) => Expanded(
+    child: AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: appColorsOf(context).softText),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: appColorsOf(context).mutedText,
+          ),
+        ],
+      ),
+    ),
+  );
+
   Widget _tile(String label, String value, Color? tone) {
     final colors = appColorsOf(context);
     return Container(
@@ -401,6 +465,8 @@ class _MyDepartmentPageState extends State<MyDepartmentPage> {
   ) {
     final colors = appColorsOf(context);
     final role = asStr(r['role']);
+    final memberId = _tab == 'teachers' ? asInt(r['user_id']) : null;
+    final departmentId = _departmentId;
     Widget fig(String label, String value, [Color? tone]) => Padding(
       padding: const EdgeInsets.only(right: 14, top: 4),
       child: Column(
@@ -417,6 +483,19 @@ class _MyDepartmentPageState extends State<MyDepartmentPage> {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: AppCard(
+        onTap: memberId == null || departmentId == null
+            ? null
+            : () => SubPage.push(
+                context,
+                MemberObjectivesPage(
+                  ctx: ctx,
+                  departmentId: departmentId,
+                  memberId: memberId,
+                  memberName: '${r['_name']}',
+                  start: _start,
+                  end: _end,
+                ),
+              ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -430,6 +509,18 @@ class _MyDepartmentPageState extends State<MyDepartmentPage> {
                 ),
                 if (role == 'head' || role == 'deputy')
                   Tag(roleLabel(role), color: colors.accent.solid),
+                if (memberId != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Tooltip(
+                      message: l.deptObjectives,
+                      child: Icon(
+                        Icons.track_changes_rounded,
+                        size: 16,
+                        color: colors.mutedText,
+                      ),
+                    ),
+                  ),
               ],
             ),
             Wrap(
