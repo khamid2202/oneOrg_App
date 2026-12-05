@@ -453,6 +453,16 @@ class HttpLessonsRepository
             headers: headers,
             body: encoded,
           ),
+          UploadKind.homework => _client.put(
+            _uri('/lesson-instances/$lessonId/homework'),
+            headers: headers,
+            body: encoded,
+          ),
+          UploadKind.objectives => _client.put(
+            _uri('/lesson-instances/$lessonId/objectives'),
+            headers: headers,
+            body: encoded,
+          ),
         }.timeout(_uploadTimeout);
       } on Exception catch (error) {
         throw UploadRetryLater('$error');
@@ -470,6 +480,51 @@ class HttpLessonsRepository
 
   @override
   Future<void> clearOffline() => _cache.clear();
+
+  @override
+  Future<List<TeacherLesson>> getLessonRecords({
+    required DateTime from,
+    required DateTime to,
+    required int teacherId,
+  }) {
+    return acrossBranches(() async {
+      final body = await _get(
+        '/lesson-instances',
+        'Unable to load your lessons.',
+        {
+          'from': _dateKey(from),
+          'to': _dateKey(to),
+          'teacher_id': '$teacherId',
+        },
+      );
+      final rows = body is Map ? body['result'] ?? body['lessons'] : body;
+      // These rows are lesson records: their own id is the record's.
+      return [
+        for (final row in _maps(rows))
+          TeacherLesson.fromJson({...row, 'lesson_instance_id': row['id']}),
+      ];
+    });
+  }
+
+  @override
+  Future<void> setTestDay(int lessonId, Map<String, dynamic> body) {
+    return acrossBranches(() async {
+      final response = await _client
+          .put(
+            _uri('/lesson-instances/$lessonId/test'),
+            headers: await _headers(),
+            body: jsonEncode(body),
+          )
+          .timeout(_uploadTimeout);
+      final status = response.statusCode;
+      if (status >= 200 && status < 300) return;
+      final message = _messageOf(response) ?? 'Could not switch ($status)';
+      if (status == 409 && message.contains('already have')) {
+        throw TestDayConflict(message);
+      }
+      throw UploadRefused(message);
+    });
+  }
 
   static String? _messageOf(http.Response response) {
     try {

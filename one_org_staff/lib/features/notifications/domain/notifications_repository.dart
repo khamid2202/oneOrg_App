@@ -24,9 +24,18 @@ class AppNotification {
   /// a generic bell rather than dropping the row.
   final String? type;
 
-  /// Opaque payload the sender attached — e.g. `{ "invoice_id": 12 }`. Kept as
-  /// raw JSON because nothing in this app routes on it yet.
+  /// Payload the sender attached — e.g. `{ "invoice_id": 12 }`, or a `url`
+  /// to the page to act on.
   final Map<String, dynamic> data;
+
+  /// The lesson a notification is about, from its link to the lesson's
+  /// sheet (`/teacher/lessons/7/grades`): attendance reminders open it.
+  int? get lessonId {
+    final url = data['url'];
+    if (url is! String) return null;
+    final match = RegExp(r'^/teacher/lessons/(\d+)/grades').firstMatch(url);
+    return match == null ? null : int.parse(match[1]!);
+  }
 
   final DateTime? readAt;
   final DateTime? createdAt;

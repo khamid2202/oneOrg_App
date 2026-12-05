@@ -757,19 +757,6 @@ class _HistoryRow extends StatelessWidget {
               ],
             ),
           ),
-          if (mark.authorName != null) ...[
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 110),
-              child: Text(
-                mark.authorName!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.right,
-                style: muted,
-              ),
-            ),
-          ],
         ],
       ),
     );

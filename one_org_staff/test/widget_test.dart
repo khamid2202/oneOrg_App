@@ -93,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Hi, OneOrg'), findsNothing);
+    expect(find.byKey(const ValueKey('home-greeting')), findsNothing);
   });
 
   testWidgets('restores a valid saved token into the landing page', (
@@ -107,7 +107,7 @@ void main() {
     await tester.pumpWidget(OneOrgStaffApp(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hi, OneOrg'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     // The phone bar, like the web's for a regular teacher.
     expect(find.text('Schedule'), findsOneWidget);
@@ -496,7 +496,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hi, OneOrg'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
   });
 }
 

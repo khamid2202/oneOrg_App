@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app/pack_backdrop.dart';
 
 import '../app/theme.dart';
 import '../features/auth/domain/auth_repository.dart';
@@ -26,10 +27,12 @@ class SubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title), actions: actions, bottom: bottom),
-      floatingActionButton: floatingActionButton,
-      body: SafeArea(top: false, child: body),
+    return PackBackdrop(
+      child: Scaffold(
+        appBar: AppBar(title: Text(title), actions: actions, bottom: bottom),
+        floatingActionButton: floatingActionButton,
+        body: SafeArea(top: false, child: body),
+      ),
     );
   }
 }

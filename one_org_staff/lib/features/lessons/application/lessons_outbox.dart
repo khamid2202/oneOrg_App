@@ -182,6 +182,10 @@ class LessonsOutbox extends ChangeNotifier {
     Map<String, dynamic> older,
     Map<String, dynamic> newer,
   ) {
+    // Homework and objective ticks are the whole state: the newer one wins.
+    if (kind == UploadKind.homework || kind == UploadKind.objectives) {
+      return newer;
+    }
     final field = kind == UploadKind.attendance ? 'marks' : 'grades';
     final byStudent = <dynamic, Map<String, dynamic>>{
       for (final row in older[field] as List)

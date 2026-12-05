@@ -153,6 +153,7 @@ class _AttendanceCheckPageState extends State<AttendanceCheckPage> {
     return SubPage(
       title: l.attendanceCheck,
       actions: [
+        AutoPenaltySwitch(ctx: widget.ctx),
         IconButton(
           tooltip: l.attStatistics,
           icon: const Icon(Icons.bar_chart_rounded),
@@ -411,6 +412,83 @@ class _AttendanceCheckPageState extends State<AttendanceCheckPage> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The branch's automatic "No attendance" penalty
+/// (docs/staff/attendance-penalties.md): every day after its run time, each
+/// lesson that ended with no attendance mark costs its teacher KPI points.
+/// `attendance.auto_penalty` flips it; everyone else only sees its state.
+class AutoPenaltySwitch extends StatefulWidget {
+  const AutoPenaltySwitch({super.key, required this.ctx});
+  final StaffContext ctx;
+
+  @override
+  State<AutoPenaltySwitch> createState() => _AutoPenaltySwitchState();
+}
+
+class _AutoPenaltySwitchState extends State<AutoPenaltySwitch> {
+  static const _path = '/attendance-penalties/settings';
+  Map<String, dynamic>? _settings;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final body = await widget.ctx.api.get(_path);
+      final result = body is Map ? body['result'] : null;
+      if (mounted && result is Map) {
+        setState(() => _settings = Map<String, dynamic>.from(result));
+      }
+    } catch (_) {
+      // An older server or no branch picked: no switch to show.
+    }
+  }
+
+  Future<void> _toggle(bool on) async {
+    final l = AppLocalizations.of(context);
+    setState(() => _saving = true);
+    try {
+      final body = await widget.ctx.api.patch(_path, {'enabled': on});
+      final result = body is Map ? body['result'] : null;
+      if (!mounted) return;
+      setState(
+        () => _settings = result is Map
+            ? Map<String, dynamic>.from(result)
+            : {..._settings!, 'enabled': on},
+      );
+      toast(context, on ? l.autoPenaltyOn : l.autoPenaltyOff);
+    } catch (e) {
+      if (mounted) toast(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = _settings;
+    if (settings == null) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final canEdit = widget.ctx.can('attendance.auto_penalty');
+    final rule = l.autoPenaltyRule(
+      '${settings['run_at'] ?? ''}',
+      '${settings['points'] ?? ''}',
+    );
+    return Tooltip(
+      message: canEdit ? rule : '$rule · ${l.cantChangeThis}',
+      child: Switch(
+        key: const ValueKey('auto-penalty'),
+        value: settings['enabled'] == true,
+        activeTrackColor: Colors.red.shade600,
+        onChanged: canEdit && !_saving ? _toggle : null,
       ),
     );
   }

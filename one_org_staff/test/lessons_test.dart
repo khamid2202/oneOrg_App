@@ -30,9 +30,10 @@ GradingSheet sheetOf(
     id: 7,
     subject: 'Math',
     classLabel: '7-B',
-    date: date ?? DateTime.now().add(const Duration(days: 1)),
-    startTime: '08:30:00',
-    endTime: '09:15:00',
+    // Under way today: marking is open and the grading window too.
+    date: date ?? DateTime.now(),
+    startTime: date == null ? '00:00:00' : '08:30:00',
+    endTime: date == null ? '23:59:00' : '09:15:00',
     status: status,
   ),
   students: students,

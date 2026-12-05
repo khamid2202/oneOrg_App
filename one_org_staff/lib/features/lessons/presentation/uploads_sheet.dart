@@ -78,6 +78,8 @@ class _UploadsSheet extends StatelessWidget {
     UploadKind.attendance => l.attendance,
     UploadKind.grades => l.scores,
     UploadKind.behavior => l.behavior,
+    UploadKind.homework => l.homeworkTitle,
+    UploadKind.objectives => l.annualPlanObjectives,
   };
 
   @override

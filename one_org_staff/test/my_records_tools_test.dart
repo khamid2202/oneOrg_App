@@ -74,6 +74,14 @@ class _FakeMe implements MyRepository {
   @override
   Future<List<PeriodScore>> getPointHistory(int userId) async => periods;
 
+  final List<(int, String)> requests = [];
+
+  @override
+  Future<void> requestPoints({
+    required int points,
+    required String note,
+  }) async => requests.add((points, note));
+
   @override
   Future<List<Funding>> getFundings(int userId) async {
     asked.add(userId);

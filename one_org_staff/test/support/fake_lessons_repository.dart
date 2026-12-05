@@ -35,6 +35,15 @@ class FakeLessonsRepository implements LessonsRepository {
   final List<List<Map<String, dynamic>>> gradeSaves = [];
   final List<Map<String, dynamic>> behaviorSaves = [];
   final List<BehaviorMark> behaviorMarks = [];
+  final List<Map<String, dynamic>> homeworkSaves = [];
+  final List<Map<String, dynamic>> objectiveSaves = [];
+
+  /// The Tests page's week, and the test switches it sent.
+  List<TeacherLesson> records = const [];
+  final List<Map<String, dynamic>> testSwitches = [];
+
+  /// Thrown once by [setTestDay] unless the body discards scores.
+  TestDayConflict? testConflict;
 
   @override
   Future<LessonDay> getDay(DateTime date) async {
@@ -80,7 +89,25 @@ class FakeLessonsRepository implements LessonsRepository {
             type: body['type'] as String,
           ),
         );
+      case UploadKind.homework:
+        homeworkSaves.add(body);
+      case UploadKind.objectives:
+        objectiveSaves.add(body);
     }
+  }
+
+  @override
+  Future<List<TeacherLesson>> getLessonRecords({
+    required DateTime from,
+    required DateTime to,
+    required int teacherId,
+  }) async => records;
+
+  @override
+  Future<void> setTestDay(int lessonId, Map<String, dynamic> body) async {
+    final conflict = testConflict;
+    if (conflict != null && body['discard_scores'] != true) throw conflict;
+    testSwitches.add(body);
   }
 
   @override

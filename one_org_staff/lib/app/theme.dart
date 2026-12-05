@@ -359,11 +359,58 @@ AppColors appColorsOf(BuildContext context) {
       );
 }
 
-/// Builds the [ThemeData] for one accent, brightness and dark flavor.
+/// How an applied theme pack paints the app: its page tint, the photo
+/// behind every page (blurred, under a veil of the tint), and ice glass.
+@immutable
+class PackStyle extends ThemeExtension<PackStyle> {
+  const PackStyle({
+    required this.background,
+    this.photo,
+    this.veil = 0.62,
+    this.cardOpacity,
+  });
+
+  /// The pack's page tint for this mode.
+  final Color background;
+
+  /// The chosen photo, or null for none.
+  final ImageProvider? photo;
+
+  /// How much of the tint lies over the photo (0 shows it fully).
+  final double veil;
+
+  /// Ice glass: how solid cards and bars stay; null keeps them solid.
+  final double? cardOpacity;
+
+  @override
+  PackStyle copyWith({
+    Color? background,
+    ImageProvider? photo,
+    double? veil,
+    double? cardOpacity,
+  }) => PackStyle(
+    background: background ?? this.background,
+    photo: photo ?? this.photo,
+    veil: veil ?? this.veil,
+    cardOpacity: cardOpacity ?? this.cardOpacity,
+  );
+
+  @override
+  PackStyle lerp(ThemeExtension<PackStyle>? other, double t) =>
+      other is PackStyle && t >= 0.5 ? other : this;
+}
+
+/// The applied pack's look, or null when no pack is on.
+PackStyle? packStyleOf(BuildContext context) =>
+    Theme.of(context).extension<PackStyle>();
+
+/// Builds the [ThemeData] for one accent, brightness and dark flavor, and
+/// an applied theme pack's look when there is one.
 ThemeData buildAppTheme({
   required AppAccent accent,
   required Brightness brightness,
   required AppDarkVariant darkVariant,
+  PackStyle? pack,
 }) {
   final isDark = brightness == Brightness.dark;
 
@@ -379,19 +426,24 @@ ThemeData buildAppTheme({
         surface: isDark ? darkVariant.card : Colors.white,
       );
 
-  final colors = AppColors.resolve(
+  var colors = AppColors.resolve(
     accent: accent,
     brightness: brightness,
     darkVariant: darkVariant,
   );
+  final glass = pack?.cardOpacity;
+  if (glass != null) {
+    colors = colors.copyWith(card: colors.card.withValues(alpha: glass));
+  }
 
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
-    extensions: [colors],
-    scaffoldBackgroundColor: isDark
-        ? darkVariant.background
-        : const Color(0xFFF3F6FB),
+    extensions: [colors, ?pack],
+    scaffoldBackgroundColor:
+        pack?.background ??
+        (isDark ? darkVariant.background : const Color(0xFFF3F6FB)),
+    cardTheme: glass == null ? null : CardThemeData(color: colors.card),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
         TargetPlatform.android: CupertinoPageTransitionsBuilder(),

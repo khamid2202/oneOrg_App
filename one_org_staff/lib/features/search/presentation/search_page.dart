@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../app/pack_backdrop.dart';
 
 import '../../../app/theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -269,176 +270,188 @@ class _SearchPageState extends State<SearchPage> {
         !_loading &&
         _error == null;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                  ),
-                  Expanded(
-                    child: TextField(
-                      key: const ValueKey('search-field'),
-                      controller: _query,
-                      autofocus: true,
-                      onChanged: _onChanged,
-                      textInputAction: TextInputAction.search,
-                      autocorrect: false,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: _peopleOn ? l.searchHint : l.searchPagesHint,
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          size: 20,
-                          color: colors.mutedText,
-                        ),
-                        suffixIcon: _loading
-                            ? const Padding(
-                                padding: EdgeInsets.all(12),
-                                child: SizedBox.square(
-                                  dimension: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                              )
-                            : _query.text.isEmpty
-                            ? null
-                            : IconButton(
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                                onPressed: () {
-                                  _query.clear();
-                                  _onChanged('');
-                                },
-                              ),
-                        filled: true,
-                        fillColor: colors.softBg,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
+    return PackBackdrop(
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                children: [
-                  if (entries.isNotEmpty) ...[
-                    _Heading(browsing ? l.searchSuggested : l.searchPages),
-                    for (final entry in entries)
-                      _Row(
-                        key: ValueKey('search-${entry.id}'),
-                        icon: _icon(entry),
-                        title: _title(l, entry),
-                        tokens: tokens,
-                        onTap: () => _openEntry(entry),
-                      ),
-                  ],
-                  if (_people.isNotEmpty) ...[
-                    _Heading(
-                      _total > _people.length
-                          ? '${l.searchPeople} · ${l.searchFound(_total)}'
-                          : l.searchPeople,
-                    ),
-                    for (final person in _people)
-                      _PersonRow(
-                        key: ValueKey('person-${person.id}'),
-                        person: person,
-                        tokens: tokens,
-                        opening: _opening == person.id,
-                        onTap: () => _openPerson(person),
-                      ),
-                    if (_page < _pages && _term == term)
-                      Align(
-                        child: TextButton(
-                          onPressed: _loadingMore
-                              ? null
-                              : () => _search(_term, _page + 1),
-                          child: _loadingMore
-                              ? const SizedBox.square(
-                                  dimension: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(l.searchShowMore),
-                        ),
-                      ),
-                  ],
-                  if (_error != null && peopleWaiting)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _error!,
-                              style: TextStyle(color: colors.mutedText),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => _search(term, 1),
-                            child: Text(l.retry),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (_peopleOn && !browsing && term.length < minPeopleQuery)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                      child: Text(
-                        l.searchMinChars(minPeopleQuery),
-                        style: TextStyle(fontSize: 12, color: colors.mutedText),
-                      ),
-                    ),
-                  if (nothing)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 48),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.search_off_rounded,
-                            size: 32,
+                    Expanded(
+                      child: TextField(
+                        key: const ValueKey('search-field'),
+                        controller: _query,
+                        autofocus: true,
+                        onChanged: _onChanged,
+                        textInputAction: TextInputAction.search,
+                        autocorrect: false,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          hintText: _peopleOn
+                              ? l.searchHint
+                              : l.searchPagesHint,
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            size: 20,
                             color: colors.mutedText,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l.searchNothing(term),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          suffixIcon: _loading
+                              ? const Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: SizedBox.square(
+                                    dimension: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : _query.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    _query.clear();
+                                    _onChanged('');
+                                  },
+                                ),
+                          filled: true,
+                          fillColor: colors.softBg,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _peopleOn
-                                ? l.searchNothingBody
-                                : l.searchNothingPagesBody,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.mutedText,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              Expanded(
+                child: ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                  children: [
+                    if (entries.isNotEmpty) ...[
+                      _Heading(browsing ? l.searchSuggested : l.searchPages),
+                      for (final entry in entries)
+                        _Row(
+                          key: ValueKey('search-${entry.id}'),
+                          icon: _icon(entry),
+                          title: _title(l, entry),
+                          tokens: tokens,
+                          onTap: () => _openEntry(entry),
+                        ),
+                    ],
+                    if (_people.isNotEmpty) ...[
+                      _Heading(
+                        _total > _people.length
+                            ? '${l.searchPeople} · ${l.searchFound(_total)}'
+                            : l.searchPeople,
+                      ),
+                      for (final person in _people)
+                        _PersonRow(
+                          key: ValueKey('person-${person.id}'),
+                          person: person,
+                          tokens: tokens,
+                          opening: _opening == person.id,
+                          onTap: () => _openPerson(person),
+                        ),
+                      if (_page < _pages && _term == term)
+                        Align(
+                          child: TextButton(
+                            onPressed: _loadingMore
+                                ? null
+                                : () => _search(_term, _page + 1),
+                            child: _loadingMore
+                                ? const SizedBox.square(
+                                    dimension: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(l.searchShowMore),
+                          ),
+                        ),
+                    ],
+                    if (_error != null && peopleWaiting)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _error!,
+                                style: TextStyle(color: colors.mutedText),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => _search(term, 1),
+                              child: Text(l.retry),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (_peopleOn && !browsing && term.length < minPeopleQuery)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                        child: Text(
+                          l.searchMinChars(minPeopleQuery),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.mutedText,
+                          ),
+                        ),
+                      ),
+                    if (nothing)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 48),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: 32,
+                              color: colors.mutedText,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              l.searchNothing(term),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _peopleOn
+                                  ? l.searchNothingBody
+                                  : l.searchNothingPagesBody,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.mutedText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

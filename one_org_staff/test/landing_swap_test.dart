@@ -10,7 +10,8 @@ import 'widget_test.dart' show FakeAuthRepository, InMemoryTokenStorage;
 const _previousPage = 'Colleagues are not configured.';
 
 /// Unique to the dashboard.
-const _dashboard = 'Hi, OneOrg';
+/// Home's greeting, once the profile has loaded.
+final _dashboard = find.byKey(const ValueKey('home-greeting'));
 
 /// Where the page being left sits this frame, or null once it is off the tree.
 ///
@@ -47,7 +48,7 @@ void main() {
     await tester.tap(find.text('Colleagues'));
     await tester.pumpAndSettle();
     expect(find.text(_previousPage), findsOneWidget);
-    expect(find.text(_dashboard), findsNothing);
+    expect(_dashboard, findsNothing);
 
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
     final gesture = await tester.startGesture(const Offset(5, 300));
@@ -62,7 +63,7 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 16));
       final offset = _outgoingOffset(tester);
-      final home = find.text(_dashboard).evaluate().isNotEmpty;
+      final home = _dashboard.evaluate().isNotEmpty;
       frames.add(
         offset == null
             ? (home ? 'home' : '-')

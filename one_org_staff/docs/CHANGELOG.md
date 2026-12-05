@@ -12,6 +12,40 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-05 — Theme packs
+
+- **Version 1.0.12 (build 17)** in `pubspec.yaml`, for this release with the 2026-12-04 port.
+- **Themes** in Settings, from the web: an Off chip and a card per pack (photo, name, tagline). A pack downloads on tap from the web host's `/theme-packs/` (`https://oneorg.uz/theme-packs/`), with its photos saved in the app's files so it works offline, and stays until removed (`lib/app/theme_packs.dart`, `theme_packs_view.dart`).
+- The applied pack tints the page and shows its photo (public domain / CC0) blurred under a veil behind every page, a little clearer at the top like the web's header banner (`PackBackdrop`). Options: which photo or none, photo strength (3 levels), **Ice glass** (see-through cards and bars, 3 levels), and the pack's colors or your own accent.
+- Same storage keys and pack format as the web (`system_theme_packs`, `system_theme_pack`, `system_theme_look`, pack version 4); packs kept from an older version refresh themselves.
+- Differences from the web: ice glass is see-through without the backdrop blur (blurring every card is costly on phones).
+- `path_provider` is now a direct dependency (it already came in through other packages). Tests in `test/theme_packs_test.dart`.
+
+---
+
+## 2026-12-04 — Homework step, test days, self-reported points and the web's latest
+
+Ported from the web app (2026-11-27 to 12-04).
+
+- **Grading sheet step 3: Homework.** One tap on this week's plan homework (the first one is suggested), "No homework", or custom text, plus a folding lesson note (`homework_step.dart`). Taps save at once and typing after a pause, through the outbox (`UploadKind.homework`), so it works offline.
+- **Plan objectives** fold out under the header as a checklist ("Objectives 2/4"); ticks save through the outbox (`UploadKind.objectives`).
+- **Draft grades.** A lesson where most scored students have no homework is a draft: a badge on the sheet, "Saved as draft" after saving, and an amber icon on Schedule and Home's recent grades.
+- **Marking opens 10 minutes before the start** ("Opens at 08:20"), as the server now enforces.
+- **Test days and a Tests page** (Home tile and search, teachers): a week of lessons, "+ Test" to make one with a name and an "Out of" max, then one score per student with the % (`tests_page.dart`, `test_scoring_page.dart`). On the sheet, a test day shows Test in place of Scores; Undo test returns to daily scores. Switching asks first when it would clear scores (409).
+- **Bulk scores**: long-press a category in the scores legend to give everyone one value.
+- **Lab tags**: lab lessons are tinted; new `lab_req` and `practical` tags; Week A / B labs show their week.
+- **Branch on lessons**: a teacher whose day spans two branches sees the branch name on each lesson card.
+- **Request points** on My Points: ask for points about yourself with a note; rows show Pending / Rejected, and only approved points count. **Staff Points** has an inbox of pending requests to approve or reject (`user_points.update`).
+- **Home greeting** follows the web's: by time of day, holidays, terms and exams of the past week, and "long time no see". The `firstDay` greeting isn't ported (the profile has no `created_at`).
+- **Today reminder**: the first opening each day (per branch) lists what is on your calendar today, with "Open calendar" (`today_reminder.dart`).
+- **Attendance reminders** in Notifications open the lesson's sheet.
+- **Attendance Tracker**: the automatic "No attendance" penalty switch in the header; `attendance.auto_penalty` flips it, everyone else sees its state.
+- My Class history no longer shows who wrote each mark, as on the web.
+- Not ported (web only for now): department heads' Meetings and Labs views and their view of members' objective ticks, Home app folders, the merged multi-branch timetable, and admin-only screens.
+- All labels in English, Uzbek and Russian. Tests in `test/web_port_1204_test.dart`.
+
+---
+
 ## 2026-12-03 — Back goes one step at a time
 
 - Android's back button stepped out of the whole tab (often to Schedule) from a student's profile, any Exams step and their inner pages. `TabBackHandler` now covers them, and works on pushed pages too (a student opened from search).

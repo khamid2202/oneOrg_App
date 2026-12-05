@@ -13,6 +13,7 @@ class TodayItem {
     this.tags = const [],
     this.isLunchDuty = false,
     this.planWeek,
+    this.labWeek,
   });
 
   /// "HH:mm"; these compare correctly as strings.
@@ -26,6 +27,9 @@ class TodayItem {
 
   /// The lesson plan week, shown with its topic when it has one.
   final PlanWeek? planWeek;
+
+  /// 'A' / 'B' when the lab tags apply only in that week.
+  final String? labWeek;
 }
 
 class NextLessonDay {
@@ -57,6 +61,7 @@ List<TodayItem> _itemsOf(LessonDay day) {
           tags: lesson.tags,
           isLunchDuty: lesson.isLunchDuty,
           planWeek: lesson.planWeek,
+          labWeek: lesson.labWeek,
         ),
     for (final meeting in day.meetings)
       TodayItem(

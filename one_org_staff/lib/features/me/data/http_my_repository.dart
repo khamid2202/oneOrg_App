@@ -227,11 +227,21 @@ class HttpMyRepository implements MyRepository {
 
   @override
   Future<List<PointRecord>> getPoints(int userId) async {
+    // `all`: your own pending and rejected requests are listed too.
     final rows = await _all('/user-points', {
       'user_id': '$userId',
+      'status': 'all',
     }, 'Unable to load your points.');
     return rows.map(PointRecord.fromJson).toList();
   }
+
+  @override
+  Future<void> requestPoints({required int points, required String note}) =>
+      _sendJson('POST', '/user-points/self', {
+        'points': points,
+        'note': note,
+        'date': dateKey(DateTime.now()),
+      }, 'Unable to send the request.');
 
   @override
   Future<List<PeriodScore>> getPointHistory(int userId) async {

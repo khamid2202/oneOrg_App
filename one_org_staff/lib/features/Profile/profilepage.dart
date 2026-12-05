@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:one_org_staff/features/Profile/theme_packs_view.dart';
 
 import 'package:one_org_staff/app/language_controller.dart';
 import 'package:one_org_staff/app/tab_back.dart';
@@ -496,6 +497,14 @@ class _ProfilePageState extends State<ProfilePage> {
             selected: widget.themeController.accent,
             onSelected: widget.themeController.setAccent,
           ),
+        ),
+        const SizedBox(height: 24),
+
+        _SettingsSection(
+          title: AppLocalizations.of(context).packsTitle.toUpperCase(),
+          description: AppLocalizations.of(context).packsDescription,
+          mutedColor: colors.mutedText,
+          child: ThemePacksView(controller: widget.themeController),
         ),
         const SizedBox(height: 24),
 

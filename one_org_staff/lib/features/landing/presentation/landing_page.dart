@@ -1,6 +1,9 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
+import '../../../app/pack_backdrop.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:one_org_staff/features/landing/domain/greeting.dart';
+import 'package:one_org_staff/features/me/domain/my_records.dart' show dateKey;
 
 import 'package:one_org_staff/features/BottomBar/bottom_menu.dart';
 import 'package:one_org_staff/app/swipe_back_detector.dart';
@@ -24,11 +27,13 @@ import 'package:one_org_staff/features/landing/presentation/coming_soon.dart';
 import 'package:one_org_staff/features/search/domain/app_search.dart';
 import 'package:one_org_staff/features/search/presentation/search_page.dart';
 import 'package:one_org_staff/features/exams/presentation/exams_page.dart';
+import 'package:one_org_staff/features/lessons/presentation/tests_page.dart';
 import 'package:one_org_staff/features/grades/domain/gradebook.dart';
 import 'package:one_org_staff/features/grades/presentation/gradebooks_page.dart';
 import 'package:one_org_staff/features/landing/application/next_lesson_day.dart';
 import 'package:one_org_staff/features/landing/domain/app_items.dart';
 import 'package:one_org_staff/features/landing/presentation/teacher_home.dart';
+import 'package:one_org_staff/features/landing/presentation/today_reminder.dart';
 import 'package:one_org_staff/features/landing/presentation/updates_card.dart';
 import 'package:one_org_staff/features/MyClass/dombit_pdf.dart';
 import 'package:one_org_staff/shared/api_client.dart';
@@ -338,11 +343,69 @@ class _LandingPageState extends State<LandingPage> {
     ];
   }
 
+  /// Holidays, terms and exam periods of the past week, for the greeting.
+  List<GreetingDay> _greetingDays = const [];
+
+  /// The day this person last opened the app, before today.
+  String? _lastVisit;
+
+  Future<void> _loadGreeting(int userId) async {
+    final now = DateTime.now();
+    final today = dateKey(now);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'greetingLastVisit:$userId';
+      final last = prefs.getString(key);
+      await prefs.setString(key, today);
+      if (mounted) setState(() => _lastVisit = last);
+    } catch (_) {
+      // No storage: no "long time no see".
+    }
+    try {
+      final from = dateKey(now.subtract(const Duration(days: 7)));
+      final entries =
+          await widget.controller.me?.getFullCalendar(from: from, to: today) ??
+          const [];
+      const sources = {'holiday', 'term_start', 'term_end', 'exam_period'};
+      if (!mounted) return;
+      setState(
+        () => _greetingDays = [
+          for (final e in entries)
+            if (sources.contains(e.source))
+              (
+                source: e.source,
+                title: e.title,
+                start: e.startDate,
+                end: e.endDate,
+              ),
+        ],
+      );
+    } catch (_) {
+      // The time of day is greeting enough.
+    }
+  }
+
+  /// Once a day per branch: what is on my calendar today.
+  Future<void> _showTodayReminder() async {
+    final api = widget.controller.api;
+    final userId = _profile?.id;
+    if (api == null || userId == null) return;
+    await maybeShowTodayReminder(
+      context,
+      api: api,
+      userId: userId,
+      branchId: _branchId,
+      onOpenCalendar: () => _openItem(AppItem.calendar),
+    );
+  }
+
   Future<void> _loadProfile() async {
     try {
       final profile = await widget.controller.loadCurrentUserProfile();
       if (!mounted) return;
       setState(() => _profile = profile);
+      unawaited(_loadGreeting(profile.id));
+      unawaited(_showTodayReminder());
       unawaited(_maybeStartTour(profile.id));
       if (_access.allows(AppItem.lessons)) {
         unawaited(_prepareLessonsOffline());
@@ -364,6 +427,7 @@ class _LandingPageState extends State<LandingPage> {
       _recentGrades = null;
     });
     unawaited(_loadBranchData());
+    unawaited(_showTodayReminder());
     if (_access.allows(AppItem.lessons)) {
       unawaited(_prepareLessonsOffline());
     }
@@ -457,6 +521,14 @@ class _LandingPageState extends State<LandingPage> {
 
   Widget _buildHeader() {
     final name = _profile?.fullName.trim().split(RegExp(r'\s+')).first ?? '';
+    final greeting = name.isEmpty
+        ? null
+        : pickGreeting(
+            now: DateTime.now(),
+            userKey: '${_profile?.id ?? ''}',
+            calendar: _greetingDays,
+            lastVisit: _lastVisit,
+          );
     final notifications = widget.notificationsController;
     return Row(
       children: [
@@ -464,14 +536,38 @@ class _LandingPageState extends State<LandingPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                name.isEmpty ? ' ' : AppLocalizations.of(context).hiName(name),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                children: [
+                  if (greeting != null) ...[
+                    Icon(
+                      greeting.icon,
+                      size: 24,
+                      color: appColorsOf(context).accent.solid,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      key: greeting == null
+                          ? null
+                          : const ValueKey('home-greeting'),
+                      greeting == null
+                          ? ' '
+                          : greetingText(
+                              greeting,
+                              Localizations.localeOf(context).languageCode,
+                              name,
+                            ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                  ),
+                ],
               ),
               if (widget.branchController != null)
                 BranchSwitcher(controller: widget.branchController!),
@@ -534,6 +630,12 @@ class _LandingPageState extends State<LandingPage> {
                   loadAcademicYears: widget.controller.loadAcademicYears,
                   bottomInset: _bottomMenuOverlaySpace,
                   initialDate: _lessonsDate,
+                  branchNames: {
+                    for (final b
+                        in widget.branchController?.branches ?? const [])
+                      b.id: b.name,
+                  },
+                  activeBranchId: _branchId,
                 ))
         : _selectedIndex == _timetableTab
         ? TimetablePage(
@@ -603,6 +705,7 @@ class _LandingPageState extends State<LandingPage> {
             controller: notifications,
             pushService: push,
             bottomInset: _bottomMenuOverlaySpace,
+            onOpenLesson: _openLesson,
           )
         : _selectedIndex == _myClassTab
         ? MyClassPage(
@@ -768,6 +871,7 @@ class _LandingPageState extends State<LandingPage> {
     AppItem.myFundings => _fundingsTab,
     // Pushed over the shell by [_openItem]; never a tab.
     AppItem.ratings ||
+    AppItem.tests ||
     AppItem.calendar ||
     AppItem.myLessonAnalysis ||
     AppItem.lessonAnalysis ||
@@ -817,7 +921,12 @@ class _LandingPageState extends State<LandingPage> {
     final ctx = _staffContext;
     if (ctx == null) return;
     final me = widget.controller.me;
+    final lessons = widget.controller.lessons;
+    final outbox = widget.controller.outbox;
+    final userId = _profile?.id;
     final page = switch (item) {
+      AppItem.tests when lessons != null && outbox != null && userId != null =>
+        TestsPage(repository: lessons, outbox: outbox, teacherId: userId),
       AppItem.ratings => RatingsPage(ctx: ctx),
       AppItem.calendar => CalendarPage(ctx: ctx),
       AppItem.myLessonAnalysis => MyLessonAnalysisPage(ctx: ctx),
@@ -883,6 +992,22 @@ class _LandingPageState extends State<LandingPage> {
               return body is Map ? asInt(body['deletedPoints']) ?? 0 : 0;
             }
           : null,
+    );
+  }
+
+  /// A lesson's sheet over the shell (an attendance reminder's lesson).
+  void _openLesson(int lessonId) {
+    final lessons = widget.controller.lessons;
+    final outbox = widget.controller.outbox;
+    if (lessons == null || outbox == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GradingSheetPage(
+          repository: lessons,
+          outbox: outbox,
+          lessonId: lessonId,
+        ),
+      ),
     );
   }
 
@@ -990,10 +1115,32 @@ class _LandingPageState extends State<LandingPage> {
       userId: _profile?.id,
       scheduleKey: _tourSchedule,
       tilesKey: _tourTiles,
-      onOpenGradebook: (row) => setState(() {
-        _gradebookRow = row;
-        _select(_gradesTab);
-      }),
+      onOpenGradebook: (row) {
+        // A draft opens its grading sheet, to finish the homework.
+        final lessons = widget.controller.lessons;
+        final outbox = widget.controller.outbox;
+        if (row != null &&
+            row.gradesDraft &&
+            lessons != null &&
+            outbox != null) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => GradingSheetPage(
+                repository: lessons,
+                outbox: outbox,
+                lessonId: row.lessonId,
+                fallbackTitle: row.classLabel,
+                fallbackSubject: row.subject,
+              ),
+            ),
+          );
+          return;
+        }
+        setState(() {
+          _gradebookRow = row;
+          _select(_gradesTab);
+        });
+      },
       onOpenDay: (day) => setState(() {
         _lessonsDate = day;
         _select(_lessonsTab);
@@ -1047,139 +1194,145 @@ class _LandingPageState extends State<LandingPage> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _goBack();
       },
-      child: Scaffold(
-        extendBody: true,
-        body: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            // A faint wash of the accent over the scaffold colour, so the chosen
-            // colour reads on the page itself and not only on the controls.
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Theme.of(context).scaffoldBackgroundColor,
-                Color.alphaBlend(
-                  accentColors.accent.solid.withValues(
-                    alpha: isDarkMode ? 0.10 : 0.07,
-                  ),
+      child: PackBackdrop(
+        child: Scaffold(
+          extendBody: true,
+          body: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              // A faint wash of the accent over the scaffold colour, so the chosen
+              // colour reads on the page itself and not only on the controls.
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
                   Theme.of(context).scaffoldBackgroundColor,
-                ),
-              ],
+                  Color.alphaBlend(
+                    accentColors.accent.solid.withValues(
+                      alpha: isDarkMode ? 0.10 : 0.07,
+                    ),
+                    Theme.of(context).scaffoldBackgroundColor,
+                  ),
+                ],
+              ),
             ),
-          ),
-          child: Stack(
-            children: [
-              SafeArea(
-                bottom: false,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 820),
-                        child: AnimatedSwitcher(
-                          duration: _returningViaSwipe
-                              ? Duration.zero
-                              : const Duration(milliseconds: 220),
-                          // The page being left has to go at once, not fade.
-                          // Tabs paint no background of their own — the gradient
-                          // behind them belongs to the shell — so an outgoing
-                          // page is *visible through* the incoming one for as
-                          // long as it lingers, which read as the old page
-                          // flashing back before the dashboard settled. It has to
-                          // be a constant: `AnimatedSwitcher` hands each entry
-                          // its durations when the entry is created and never
-                          // revisits them, so the conditional `duration` above
-                          // only ever shortens the fade *in* — the outgoing page
-                          // still left on whatever duration was in force when it
-                          // arrived.
-                          reverseDuration: Duration.zero,
-                          switchInCurve: Curves.easeOut,
-                          switchOutCurve: Curves.easeIn,
-                          child: SwipeBackDetector(
-                            key: ValueKey(_selectedIndex),
-                            enabled: _selectedIndex != _homeTab,
-                            onSwipeBack: () {
-                              // A page's own step first, as with back.
-                              if (TabBackScope.dispatch(_backHandlers)) return;
-                              setState(() {
-                                _returningViaSwipe = true;
-                                _select(_homeTab);
-                              });
-                              // Reset the flag after the frame so future
-                              // tab switches animate normally.
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted) {
-                                  _returningViaSwipe = false;
+            child: Stack(
+              children: [
+                SafeArea(
+                  bottom: false,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 820),
+                          child: AnimatedSwitcher(
+                            duration: _returningViaSwipe
+                                ? Duration.zero
+                                : const Duration(milliseconds: 220),
+                            // The page being left has to go at once, not fade.
+                            // Tabs paint no background of their own — the gradient
+                            // behind them belongs to the shell — so an outgoing
+                            // page is *visible through* the incoming one for as
+                            // long as it lingers, which read as the old page
+                            // flashing back before the dashboard settled. It has to
+                            // be a constant: `AnimatedSwitcher` hands each entry
+                            // its durations when the entry is created and never
+                            // revisits them, so the conditional `duration` above
+                            // only ever shortens the fade *in* — the outgoing page
+                            // still left on whatever duration was in force when it
+                            // arrived.
+                            reverseDuration: Duration.zero,
+                            switchInCurve: Curves.easeOut,
+                            switchOutCurve: Curves.easeIn,
+                            child: SwipeBackDetector(
+                              key: ValueKey(_selectedIndex),
+                              enabled: _selectedIndex != _homeTab,
+                              onSwipeBack: () {
+                                // A page's own step first, as with back.
+                                if (TabBackScope.dispatch(_backHandlers)) {
+                                  return;
                                 }
-                              });
-                            },
-                            underneathChild: _selectedIndex == _homeTab
-                                ? null
-                                : SizedBox(
-                                    height: constraints.maxHeight,
-                                    width: double.infinity,
-                                    child: SingleChildScrollView(
-                                      physics: const ClampingScrollPhysics(),
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: _bottomMenuOverlaySpace,
-                                        ),
-                                        child: ConstrainedBox(
-                                          constraints: BoxConstraints(
-                                            minHeight:
-                                                (constraints.maxHeight -
-                                                        _bottomMenuOverlaySpace) >
-                                                    0
-                                                ? constraints.maxHeight -
-                                                      _bottomMenuOverlaySpace
-                                                : 0,
+                                setState(() {
+                                  _returningViaSwipe = true;
+                                  _select(_homeTab);
+                                });
+                                // Reset the flag after the frame so future
+                                // tab switches animate normally.
+                                WidgetsBinding.instance.addPostFrameCallback((
+                                  _,
+                                ) {
+                                  if (mounted) {
+                                    _returningViaSwipe = false;
+                                  }
+                                });
+                              },
+                              underneathChild: _selectedIndex == _homeTab
+                                  ? null
+                                  : SizedBox(
+                                      height: constraints.maxHeight,
+                                      width: double.infinity,
+                                      child: SingleChildScrollView(
+                                        physics: const ClampingScrollPhysics(),
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: _bottomMenuOverlaySpace,
                                           ),
-                                          child: _buildHomeDashboard(),
+                                          child: ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              minHeight:
+                                                  (constraints.maxHeight -
+                                                          _bottomMenuOverlaySpace) >
+                                                      0
+                                                  ? constraints.maxHeight -
+                                                        _bottomMenuOverlaySpace
+                                                  : 0,
+                                            ),
+                                            child: _buildHomeDashboard(),
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                            child: TabBackScope(
-                              handlers: _backHandlers,
-                              child: _buildTabViewport(constraints),
+                              child: TabBackScope(
+                                handlers: _backHandlers,
+                                child: _buildTabViewport(constraints),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              if (widget.controller.outbox != null)
-                Positioned(
-                  right: 14,
-                  bottom: 104,
-                  child: UploadsPill(outbox: widget.controller.outbox!),
-                ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: KeyedSubtree(
-                  key: _tourNav,
-                  child: notifications == null
-                      ? _buildBottomMenu(context)
-                      : ListenableBuilder(
-                          listenable: notifications,
-                          builder: (context, _) => _buildBottomMenu(context),
-                        ),
-                ),
-              ),
-              if (_touring)
-                Positioned.fill(
-                  child: ProductTour(
-                    steps: _tourSteps(AppLocalizations.of(context)),
-                    onDone: _endTour,
+                      );
+                    },
                   ),
                 ),
-            ],
+                if (widget.controller.outbox != null)
+                  Positioned(
+                    right: 14,
+                    bottom: 104,
+                    child: UploadsPill(outbox: widget.controller.outbox!),
+                  ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: KeyedSubtree(
+                    key: _tourNav,
+                    child: notifications == null
+                        ? _buildBottomMenu(context)
+                        : ListenableBuilder(
+                            listenable: notifications,
+                            builder: (context, _) => _buildBottomMenu(context),
+                          ),
+                  ),
+                ),
+                if (_touring)
+                  Positioned.fill(
+                    child: ProductTour(
+                      steps: _tourSteps(AppLocalizations.of(context)),
+                      onDone: _endTour,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

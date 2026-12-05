@@ -12,7 +12,8 @@ import 'package:one_org_staff/features/auth/application/auth_controller.dart';
 import 'support/back_fixture.dart';
 import 'widget_test.dart' show FakeAuthRepository, InMemoryTokenStorage;
 
-const _greeting = 'Hi, OneOrg';
+/// Home's greeting, once the profile has loaded.
+final _greeting = find.byKey(const ValueKey('home-greeting'));
 
 /// Android's system back button, as the engine delivers it.
 Future<void> _pressBack(WidgetTester tester) async {
@@ -56,7 +57,7 @@ void main() {
     await _pressBack(tester);
     expect(find.byType(LessonsPage), findsOneWidget);
     await _pressBack(tester);
-    expect(find.text(_greeting), findsOneWidget);
+    expect(_greeting, findsOneWidget);
   });
 
   testWidgets('Exams: grading, exams, periods, hub, then back', (tester) async {
@@ -102,7 +103,7 @@ void main() {
     await _pressBack(tester);
     expect(find.text('Create a new exam'), findsOneWidget);
     await _pressBack(tester);
-    expect(find.text(_greeting), findsOneWidget);
+    expect(_greeting, findsOneWidget);
   });
 
   testWidgets('grading sheet: Scores goes back to Attendance first', (
@@ -130,7 +131,7 @@ void main() {
     );
     await tester.pumpWidget(OneOrgStaffApp(controller: controller));
     await tester.pumpAndSettle();
-    expect(find.text(_greeting), findsOneWidget);
+    expect(_greeting, findsOneWidget);
 
     // Home → Point Report (tile) → Profile (bottom bar).
     await tester.tap(find.text('Point Report'));
@@ -147,11 +148,11 @@ void main() {
     // Back to Point Report, not out of the app.
     await _pressBack(tester);
     expect(find.text('Account'), findsNothing);
-    expect(find.text(_greeting), findsNothing);
+    expect(_greeting, findsNothing);
 
     // Back again lands on Home.
     await _pressBack(tester);
-    expect(find.text(_greeting), findsOneWidget);
+    expect(_greeting, findsOneWidget);
   });
 
   testWidgets('a Profile sub-screen closes first, then the tab history', (
@@ -179,6 +180,6 @@ void main() {
     expect(find.text('Account'), findsOneWidget);
 
     await _pressBack(tester);
-    expect(find.text(_greeting), findsOneWidget);
+    expect(_greeting, findsOneWidget);
   });
 }

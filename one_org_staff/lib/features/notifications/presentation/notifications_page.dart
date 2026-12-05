@@ -17,11 +17,15 @@ class NotificationsPage extends StatefulWidget {
     required this.controller,
     required this.pushService,
     this.bottomInset = 0,
+    this.onOpenLesson,
   });
 
   final NotificationsController controller;
   final PushService pushService;
   final double bottomInset;
+
+  /// Opens a lesson's sheet, for notifications about one.
+  final void Function(int lessonId)? onOpenLesson;
 
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();
@@ -270,7 +274,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
             final item = controller.items[index];
             return _NotificationTile(
               notification: item,
-              onTap: () => controller.markAsRead(item.id),
+              onTap: () {
+                controller.markAsRead(item.id);
+                final lesson = item.lessonId;
+                if (lesson != null) widget.onOpenLesson?.call(lesson);
+              },
             );
           },
         ),
@@ -409,6 +417,7 @@ class _NotificationTile extends StatelessWidget {
       case 'points':
         return Icons.workspace_premium_rounded;
       case 'attendance':
+      case 'attendance_reminder':
         return Icons.how_to_reg_rounded;
       case 'timetable':
       case 'lesson':

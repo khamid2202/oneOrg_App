@@ -126,7 +126,6 @@ class ClassMark {
     this.studentId,
     this.reason,
     this.comment,
-    this.authorName,
     this.createdAt,
   });
 
@@ -138,7 +137,6 @@ class ClassMark {
   final bool positive;
   final String? reason;
   final String? comment;
-  final String? authorName;
   final DateTime? createdAt;
 
   /// The reason and the teacher's comment, as the web's full history shows
@@ -153,7 +151,6 @@ class ClassMark {
     positive: json['type'] == 'positive',
     reason: _text(json['reasonLabel']) ?? _text(json['comment']),
     comment: _text(json['comment']),
-    authorName: _text(json['authorName']),
     createdAt: DateTime.tryParse('${json['createdAt'] ?? ''}')?.toLocal(),
   );
 }

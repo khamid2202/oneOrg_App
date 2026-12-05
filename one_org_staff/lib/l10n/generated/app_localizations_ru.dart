@@ -296,11 +296,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profile => 'Профиль';
 
   @override
-  String hiName(String name) {
-    return 'Привет, $name';
-  }
-
-  @override
   String lessonsExamsCount(int lessons, int exams) {
     return 'Уроки: $lessons · Экзамены: $exams';
   }
@@ -2419,4 +2414,256 @@ class AppLocalizationsRu extends AppLocalizations {
   String rtTypeScore(String min, String max) {
     return 'Или введите балл от $min до $max';
   }
+
+  @override
+  String get homeworkTitle => 'Домашнее задание';
+
+  @override
+  String get homeworkHint => 'Выберите задание для учеников.';
+
+  @override
+  String get homeworkPlan => 'План';
+
+  @override
+  String get homeworkNone => 'Без задания';
+
+  @override
+  String get homeworkCustom => 'Своё';
+
+  @override
+  String get lessonNote => 'Заметка к уроку';
+
+  @override
+  String get lessonNoteHint => 'Для контекста урока; задание укажите выше.';
+
+  @override
+  String get lessonNoteAdded => 'Добавлена';
+
+  @override
+  String get lessonNotePlaceholder => 'Опишите урок';
+
+  @override
+  String get draftSaved => 'Черновик сохранён';
+
+  @override
+  String get draftBadge => 'Черновик';
+
+  @override
+  String get draftHint =>
+      'Черновик: оцените домашнее задание у большинства, чтобы урок попал в отчёты';
+
+  @override
+  String opensAt(String time) {
+    return 'Откроется в $time';
+  }
+
+  @override
+  String get testLabel => 'Тест';
+
+  @override
+  String testOutOf(int max) {
+    return 'Из $max · оценка урока /100';
+  }
+
+  @override
+  String get testScoresElsewhere =>
+      'Баллы за тест вводятся на странице «Тесты» и считаются оценкой урока из 100.';
+
+  @override
+  String get openTestGrades => 'Открыть баллы теста';
+
+  @override
+  String get undoTest => 'Отменить тест';
+
+  @override
+  String get undoTestConfirm =>
+      'Отменить тест? Урок вернётся к обычным оценкам.';
+
+  @override
+  String get testUndone => 'Тест отменён';
+
+  @override
+  String get clearForTest => 'Удалить их и сделать урок тестом?';
+
+  @override
+  String get clearForDailyScores => 'Удалить их и вернуться к обычным оценкам?';
+
+  @override
+  String get needsConnection => 'Нужно подключение';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String unsavedTestChanges(int count) {
+    return 'Несохранённые изменения у $count учеников пропадут. Продолжить?';
+  }
+
+  @override
+  String get testMaxRange => 'От 1 до 1000';
+
+  @override
+  String get testNameHint => 'Название (необязательно)';
+
+  @override
+  String get testOutOfLabel => 'Из';
+
+  @override
+  String get testScored => 'Оценено';
+
+  @override
+  String get testAverage => 'Среднее';
+
+  @override
+  String get takeAttendanceFirst => 'Сначала отметьте посещаемость на уроке';
+
+  @override
+  String get testsTitle => 'Тесты';
+
+  @override
+  String get previousWeek => 'Прошлая неделя';
+
+  @override
+  String get nextWeek => 'Следующая неделя';
+
+  @override
+  String get testsHint =>
+      'Нажмите на урок, чтобы сделать его тестом; на тест — чтобы выставить баллы. Балл идёт в оценку урока.';
+
+  @override
+  String get addTest => 'Тест';
+
+  @override
+  String get newTest => 'Новый тест';
+
+  @override
+  String get createTest => 'Создать тест';
+
+  @override
+  String get tagLabReq => 'Класс, лаборатория по запросу';
+
+  @override
+  String get tagPractical => 'Практика в классе';
+
+  @override
+  String tagWeek(String week) {
+    return 'Неделя $week';
+  }
+
+  @override
+  String get requestPoints => 'Запросить баллы';
+
+  @override
+  String get pointsRequestHint =>
+      'Запрос должен одобрить администратор. Баллы засчитываются только после одобрения.';
+
+  @override
+  String get pointsRequestSent => 'Запрос отправлен — ждёт одобрения';
+
+  @override
+  String get pointsPending => 'Ожидает';
+
+  @override
+  String get pointsRejected => 'Отклонено';
+
+  @override
+  String get pointsApproved => 'Одобрено';
+
+  @override
+  String get negative => 'Отрицательный';
+
+  @override
+  String get pointsShort => 'баллы';
+
+  @override
+  String get pointsReason => 'Причина';
+
+  @override
+  String get sendRequest => 'Отправить запрос';
+
+  @override
+  String get selfReported => 'Запросы сотрудников';
+
+  @override
+  String get nothingPending => 'Нет запросов';
+
+  @override
+  String get approve => 'Одобрить';
+
+  @override
+  String get reject => 'Отклонить';
+
+  @override
+  String todayThings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дел сегодня',
+      few: '$count дела сегодня',
+      one: '$count дело сегодня',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gotIt => 'Понятно';
+
+  @override
+  String get openCalendar => 'Открыть календарь';
+
+  @override
+  String get endsToday => 'Заканчивается сегодня';
+
+  @override
+  String untilDay(String day) {
+    return 'До $day';
+  }
+
+  @override
+  String get autoPenalty => 'Автоматический штраф за посещаемость';
+
+  @override
+  String autoPenaltyRule(String time, String points) {
+    return 'Каждый день в $time: -$points KPI за каждый урок без отметки посещаемости';
+  }
+
+  @override
+  String get autoPenaltyOn => 'Автоштраф включён';
+
+  @override
+  String get autoPenaltyOff => 'Автоштраф выключен';
+
+  @override
+  String get cantChangeThis => 'Вы не можете это изменить';
+
+  @override
+  String get packsTitle => 'Темы';
+
+  @override
+  String get packsDescription =>
+      'Бесплатные фото и цвета. Тема загружается только по нажатию.';
+
+  @override
+  String get packsOff => 'Выкл';
+
+  @override
+  String get packsRemove => 'Удалить';
+
+  @override
+  String get packsFailed => 'Не удалось загрузить тему';
+
+  @override
+  String get packsPhotoLevel => 'Яркость фото';
+
+  @override
+  String get packsColors => 'Цвета';
+
+  @override
+  String get packsColorsPack => 'Темы';
+
+  @override
+  String get packsColorsMine => 'Мои';
+
+  @override
+  String get packsGlass => 'Ледяное стекло';
 }

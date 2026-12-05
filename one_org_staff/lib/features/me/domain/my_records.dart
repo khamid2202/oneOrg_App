@@ -274,10 +274,27 @@ class PointRecord {
     this.categoryName,
     this.updatedAt,
     this.updatedBy,
+    this.userId,
+    this.status = 'approved',
   });
 
   final int id;
   final int points;
+
+  /// Whose points these are.
+  final int? userId;
+
+  /// `approved`, or a self-report still `pending` / `rejected`. Only approved
+  /// points count.
+  final String status;
+
+  bool get pending => status == 'pending';
+  bool get rejected => status == 'rejected';
+  bool get counts => status == 'approved';
+
+  /// A self-report (added by the person it is about).
+  bool get selfReported =>
+      createdBy != null && userId != null && createdBy == userId;
 
   /// "YYYY-MM-DD", the day the points count for.
   final String date;
@@ -313,6 +330,8 @@ class PointRecord {
     categoryName: _text(_map(json['category'])['name']),
     updatedAt: _instant(json['updated_at']),
     updatedBy: _int(json['updated_by']),
+    userId: _int(json['user_id']),
+    status: _text(json['status']) ?? 'approved',
   );
 }
 
@@ -326,8 +345,10 @@ List<PointRecord> newestPointsFirst(Iterable<PointRecord> records) =>
       return b.id.compareTo(a.id);
     });
 
-int pointsTotal(Iterable<PointRecord> records) =>
-    records.fold(0, (sum, record) => sum + record.points);
+/// Pending and rejected self-reports don't count.
+int pointsTotal(Iterable<PointRecord> records) => records
+    .where((record) => record.counts)
+    .fold(0, (sum, record) => sum + record.points);
 
 /// A stretch of dates (usually a quarter) that points are counted in; scores
 /// start over in each. Closed ones keep the totals they had when they closed.
@@ -654,6 +675,9 @@ abstract class MyRepository {
   /// [userId]'s score in every point period that has started, newest first.
   /// Empty when there are none (or the server has no periods yet).
   Future<List<PeriodScore>> getPointHistory(int userId);
+
+  /// Points about yourself, waiting for an admin to approve them.
+  Future<void> requestPoints({required int points, required String note});
 
   Future<List<Funding>> getFundings(int userId);
 

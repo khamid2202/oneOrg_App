@@ -26,6 +26,7 @@ IconData appIcon(AppItem item) => switch (item) {
   AppItem.myPoints => Icons.emoji_events_rounded,
   AppItem.myFundings => Icons.account_balance_wallet_rounded,
   AppItem.ratings => Icons.stars_rounded,
+  AppItem.tests => Icons.fact_check_rounded,
   AppItem.exams => Icons.description_rounded,
   AppItem.timetable => Icons.calendar_month_rounded,
   AppItem.rewards => Icons.card_giftcard_rounded,
@@ -54,6 +55,7 @@ String appLabel(AppLocalizations l, AppItem item, {bool short = false}) =>
       AppItem.myPoints => l.myPoints,
       AppItem.myFundings => l.myFundings,
       AppItem.ratings => l.rtTitle,
+      AppItem.tests => l.testsTitle,
       AppItem.exams => l.exams,
       AppItem.timetable => l.timetable,
       AppItem.rewards => l.rewards,
@@ -92,6 +94,7 @@ AppHue appHue(BuildContext context, AppItem item) {
     AppItem.myFundings => (0xFF059669, 0xFF34D399, 0xFFECFDF5),
     AppItem.myPoints => (0xFFD97706, 0xFFFBBF24, 0xFFFFFBEB),
     AppItem.ratings => (0xFFDB2777, 0xFFF472B6, 0xFFFDF2F8),
+    AppItem.tests => (0xFF7C3AED, 0xFFA78BFA, 0xFFF5F3FF),
     AppItem.exams => (0xFFE11D48, 0xFFFB7185, 0xFFFFF1F2),
     AppItem.timetable => (0xFF0D9488, 0xFF2DD4BF, 0xFFF0FDFA),
     AppItem.colleagues => (0xFF4F46E5, 0xFF818CF8, 0xFFEEF2FF),
@@ -549,7 +552,7 @@ class _TodayCardState extends State<_TodayCard> {
               ],
             ),
           ),
-          LessonTags(tags: item.tags, onDark: current),
+          LessonTags(tags: item.tags, onDark: current, labWeek: item.labWeek),
           if (item.room != null && item.room!.isNotEmpty) ...[
             const SizedBox(width: 8),
             Text(
@@ -798,6 +801,17 @@ class _GradesCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 5),
+                      if (row.gradesDraft) ...[
+                        Tooltip(
+                          message: AppLocalizations.of(context).draftHint,
+                          child: const Icon(
+                            Icons.edit_note_rounded,
+                            size: 15,
+                            color: Color(0xFFD97706),
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                      ],
                       Builder(
                         builder: (context) {
                           final (soft, strong) = _tone(context, row.average);

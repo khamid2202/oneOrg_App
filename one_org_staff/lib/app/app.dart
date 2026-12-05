@@ -225,6 +225,20 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
     super.dispose();
   }
 
+  /// The applied theme pack's look for one mode; null with no pack.
+  PackStyle? _packStyle(Brightness brightness) {
+    final pack = _themeController.pack;
+    if (pack == null) return null;
+    final look = _themeController.look;
+    final photo = _themeController.packPhoto;
+    return PackStyle(
+      background: brightness == Brightness.dark ? pack.darkBg : pack.lightBg,
+      photo: photo == null ? null : FileImage(photo),
+      veil: look.veil,
+      cardOpacity: look.glass ? look.cardOpacity : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Rebuilds on every appearance change, so picking an accent or a dark
@@ -236,14 +250,16 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
           title: 'Dombit School',
           debugShowCheckedModeBanner: false,
           theme: buildAppTheme(
-            accent: _themeController.accent,
+            accent: _themeController.effectiveAccent,
             brightness: Brightness.light,
             darkVariant: _themeController.darkVariant,
+            pack: _packStyle(Brightness.light),
           ),
           darkTheme: buildAppTheme(
-            accent: _themeController.accent,
+            accent: _themeController.effectiveAccent,
             brightness: Brightness.dark,
             darkVariant: _themeController.darkVariant,
+            pack: _packStyle(Brightness.dark),
           ),
           themeMode: _themeController.themeMode,
           locale: _languageController.locale,

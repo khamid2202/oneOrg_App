@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../app/pack_backdrop.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme.dart';
@@ -393,56 +394,58 @@ class _PlanWeeksPageState extends State<PlanWeeksPage> {
     final today = widget.today ?? DateTime.now();
     final dates = DateFormat('d MMM', locale);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.plan.title),
-        backgroundColor: colors.card,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: FutureBuilder<LessonPlan>(
-        future: _plan,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final plan = snapshot.data;
-          if (snapshot.hasError || plan == null) {
-            return _Centered(
-              text: l.annualPlansFailed,
-              action: OutlinedButton(
-                onPressed: () =>
-                    setState(() => _plan = widget.api.load(widget.plan.id)),
-                child: Text(l.retry),
+    return PackBackdrop(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.plan.title),
+          backgroundColor: colors.card,
+          surfaceTintColor: Colors.transparent,
+        ),
+        body: FutureBuilder<LessonPlan>(
+          future: _plan,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final plan = snapshot.data;
+            if (snapshot.hasError || plan == null) {
+              return _Centered(
+                text: l.annualPlansFailed,
+                action: OutlinedButton(
+                  onPressed: () =>
+                      setState(() => _plan = widget.api.load(widget.plan.id)),
+                  child: Text(l.retry),
+                ),
+              );
+            }
+            if (plan.weeks.isEmpty) return _Centered(text: l.annualPlanNoWeeks);
+            final current = plan.weeks.indexWhere((w) => w.contains(today));
+            if (current >= 0 && !_scrolled) {
+              _scrolled = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                final target = _currentKey.currentContext;
+                if (target != null && target.mounted) {
+                  Scrollable.ensureVisible(target, alignment: 0.05);
+                }
+              });
+            }
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < plan.weeks.length; i++)
+                    _WeekCard(
+                      key: i == current ? _currentKey : null,
+                      week: plan.weeks[i],
+                      current: i == current,
+                      dates: dates,
+                    ),
+                ],
               ),
             );
-          }
-          if (plan.weeks.isEmpty) return _Centered(text: l.annualPlanNoWeeks);
-          final current = plan.weeks.indexWhere((w) => w.contains(today));
-          if (current >= 0 && !_scrolled) {
-            _scrolled = true;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              final target = _currentKey.currentContext;
-              if (target != null && target.mounted) {
-                Scrollable.ensureVisible(target, alignment: 0.05);
-              }
-            });
-          }
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < plan.weeks.length; i++)
-                  _WeekCard(
-                    key: i == current ? _currentKey : null,
-                    week: plan.weeks[i],
-                    current: i == current,
-                    dates: dates,
-                  ),
-              ],
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }
