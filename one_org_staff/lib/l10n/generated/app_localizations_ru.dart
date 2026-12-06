@@ -2931,4 +2931,42 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cantChangeThis => 'Вы не можете это изменить';
+
+  @override
+  String agendaDone(int done, int total) {
+    return '$done/$total пройдено';
+  }
+
+  @override
+  String agendaNext(String text) {
+    return 'Далее: $text';
+  }
+
+  @override
+  String get agendaUpNext => 'Далее';
+
+  @override
+  String get agendaWholePlan => 'Весь план';
+
+  @override
+  String get agendaUpNextOnly => 'Только ближайшие';
+
+  @override
+  String get agendaPlan => 'Запланировать на урок';
+
+  @override
+  String get agendaRemove => 'Убрать с урока';
+
+  @override
+  String paceBehind(int count) {
+    return 'Отставание: $count';
+  }
+
+  @override
+  String paceAhead(int count) {
+    return 'Опережение: $count';
+  }
+
+  @override
+  String get paceOnTrack => 'По плану';
 }

@@ -91,7 +91,8 @@ class GradingSheetController extends ChangeNotifier {
   BehaviorReasons _reasons = const BehaviorReasons();
   HomeworkStep _homework = const HomeworkStep();
   Timer? _homeworkTyping;
-  List<LessonObjective> _objectives = const [];
+  List<AgendaItem> _agenda = const [];
+  LessonPlanObjectives? _plan;
   Map<String, List<BehaviorMark>> _marksByStudent = const {};
 
   LessonDetail? get lesson => _lesson;
@@ -167,8 +168,24 @@ class GradingSheetController extends ChangeNotifier {
   /// The step has a choice that was sent (or is waiting to upload).
   bool get homeworkSaved => _homework.body != null && _homeworkTyping == null;
 
-  /// The plan week's objectives, ticked for what this lesson covered.
-  List<LessonObjective> get objectives => _objectives;
+  /// The lesson's agenda: plan objectives planned for it or done in it.
+  List<AgendaItem> get agenda => _agenda;
+
+  /// The lesson's whole plan and the class's pace; null until loaded, or
+  /// without a plan.
+  LessonPlanObjectives? get plan => _plan;
+
+  bool get hasPlan => _plan != null || _agenda.isNotEmpty;
+
+  /// The first plan objectives the class hasn't covered and that aren't on
+  /// the agenda yet.
+  List<PlanObjective> get upNext {
+    final onAgenda = {for (final a in _agenda) a.key};
+    return [
+      for (final o in _plan?.all ?? const <PlanObjective>[])
+        if (o.doneOn == null && !onAgenda.contains(o.key)) o,
+    ].take(5).toList();
+  }
 
   void _outboxChanged() {
     if (!_disposed) notifyListeners();
@@ -193,7 +210,18 @@ class GradingSheetController extends ChangeNotifier {
     }
     _loading = false;
     _notify();
+    unawaited(loadPlan());
     await _loadBehavior();
+  }
+
+  /// The lesson's plan, to pick objectives from (kept for offline use).
+  Future<void> loadPlan() async {
+    try {
+      _plan = await _repository.getPlanObjectives(lessonId);
+    } catch (_) {
+      // Without the plan the agenda still shows what was picked.
+    }
+    _notify();
   }
 
   List<SheetStudent> _overlaid(List<SheetStudent> rows) =>
@@ -223,6 +251,7 @@ class GradingSheetController extends ChangeNotifier {
   Future<void> _refreshFromServer() async {
     try {
       await _reloadMarks();
+      unawaited(loadPlan());
       if (!_edited) {
         final sheet = await _repository.getSheet(lessonId);
         if (!_edited && !_disposed) {
@@ -241,10 +270,7 @@ class GradingSheetController extends ChangeNotifier {
   void _setLesson(LessonDetail lesson) {
     _lesson = lesson;
     var homework = lesson.homeworkStep;
-    var checked = {
-      for (final o in lesson.objectives)
-        if (o.checked) o.text,
-    };
+    var agenda = lesson.agenda;
     for (final entry in _outbox.waitingFor(lessonId)) {
       if (entry.kind == UploadKind.homework) {
         homework = HomeworkStep(
@@ -253,15 +279,15 @@ class GradingSheetController extends ChangeNotifier {
           text: entry.body['text'] as String?,
           note: entry.body['note'] as String?,
         );
-      } else if (entry.kind == UploadKind.objectives) {
-        checked = {...(entry.body['checked'] as List).cast<String>()};
+      } else if (entry.kind == UploadKind.objectives &&
+          entry.body['items'] is List) {
+        agenda = [
+          for (final o in entry.body['items'] as List) ?AgendaItem.fromJson(o),
+        ];
       }
     }
     if (_homeworkTyping == null) _homework = homework;
-    _objectives = [
-      for (final o in lesson.objectives)
-        LessonObjective(text: o.text, checked: checked.contains(o.text)),
-    ];
+    _agenda = agenda;
   }
 
   /// Picks or types step 3. A tap saves at once; typing after a pause.
@@ -297,21 +323,39 @@ class GradingSheetController extends ChangeNotifier {
     );
   }
 
-  /// Ticks or unticks one of the plan's objectives; saves at once.
-  void toggleObjective(String text) {
-    _objectives = [
-      for (final o in _objectives)
-        o.text == text ? LessonObjective(text: o.text, checked: !o.checked) : o,
-    ];
+  /// Puts an objective on the agenda, or changes it: planned, or done.
+  /// Planning first is optional. Saves at once.
+  void setObjective(AgendaItem item) {
+    final order = {
+      for (final (i, o) in (_plan?.all ?? const <PlanObjective>[]).indexed)
+        o.key: i,
+    };
+    final next =
+        [
+          for (final o in _agenda)
+            if (o.key != item.key) o,
+          item,
+        ]..sort(
+          (a, b) =>
+              (order[a.key] ?? 1 << 30).compareTo(order[b.key] ?? 1 << 30),
+        );
+    _queueAgenda(next);
+  }
+
+  /// Takes an objective off the agenda. Saves at once.
+  void removeObjective(String key) => _queueAgenda([
+    for (final o in _agenda)
+      if (o.key != key) o,
+  ]);
+
+  void _queueAgenda(List<AgendaItem> next) {
+    _agenda = next;
     _outbox.enqueue(
       kind: UploadKind.objectives,
       lessonId: lessonId,
       label: _label,
       body: {
-        'checked': [
-          for (final o in _objectives)
-            if (o.checked) o.text,
-        ],
+        'items': [for (final o in next) o.toJson()],
       },
     );
     _notify();

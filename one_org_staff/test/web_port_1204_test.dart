@@ -142,13 +142,56 @@ void main() {
       sheet.dispose();
     });
 
-    test('ticking an objective sends every ticked text', () async {
+    test('planning then ticking an objective sends the whole agenda', () async {
+      repository.planObjectives = const LessonPlanObjectives(
+        pace: 'behind',
+        behind: 1,
+        weeks: [
+          PlanObjectiveWeek(
+            id: 40,
+            weekNo: 10,
+            items: [
+              PlanObjective(
+                weekId: 40,
+                weekNo: 10,
+                text: 'Fractions',
+                doneOn: '2026-12-01',
+              ),
+              PlanObjective(weekId: 40, weekNo: 10, text: 'Decimals'),
+            ],
+          ),
+          PlanObjectiveWeek(
+            id: 41,
+            weekNo: 11,
+            items: [PlanObjective(weekId: 41, weekNo: 11, text: 'Percent')],
+          ),
+        ],
+      );
       final sheet = await open();
-      sheet.toggleObjective('Decimals');
-      expect(sheet.objectives.where((o) => o.checked).single.text, 'Decimals');
+      await pumpEventQueue();
+      expect(sheet.hasPlan, isTrue);
+      // Covered in an earlier lesson: not "up next".
+      expect(sheet.upNext.map((o) => o.text), ['Decimals', 'Percent']);
+
+      sheet.setObjective(
+        const AgendaItem(weekId: 41, weekNo: 11, text: 'Percent'),
+      );
+      sheet.setObjective(
+        const AgendaItem(weekId: 40, weekNo: 10, text: 'Decimals', done: true),
+      );
+      expect(sheet.upNext, isEmpty);
+      // In plan order, planning first optional.
+      expect(sheet.agenda.map((o) => (o.text, o.done)), [
+        ('Decimals', true),
+        ('Percent', false),
+      ]);
+      sheet.removeObjective('41:Percent');
+      expect(sheet.agenda.single.text, 'Decimals');
       await pumpEventQueue();
       expect(repository.objectiveSaves.last, {
-        'checked': ['Decimals'],
+        'items': [
+          {'week_id': 40, 'week_no': 10, 'text': 'Decimals', 'status': 'done'},
+        ],
       });
     });
 

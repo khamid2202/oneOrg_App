@@ -1662,5 +1662,46 @@
   },
   "autoPenaltyOn": "Auto penalty on",
   "autoPenaltyOff": "Auto penalty off",
-  "cantChangeThis": "You can't change this"
+  "cantChangeThis": "You can't change this",
+  "agendaDone": "{done}/{total} done",
+  "@agendaDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "agendaNext": "Next: {text}",
+  "@agendaNext": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaUpNext": "Up next",
+  "agendaWholePlan": "Whole plan",
+  "agendaUpNextOnly": "Up next only",
+  "agendaPlan": "Plan for this lesson",
+  "agendaRemove": "Take off this lesson",
+  "paceBehind": "{count} behind",
+  "@paceBehind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paceAhead": "{count} ahead",
+  "@paceAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paceOnTrack": "On track"
 }

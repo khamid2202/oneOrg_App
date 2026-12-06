@@ -877,5 +877,15 @@
   "autoPenaltyRule": "Har kuni soat {time} da: davomat olinmay tugagan har bir dars uchun -{points} KPI",
   "autoPenaltyOn": "Avtomatik jarima yoqildi",
   "autoPenaltyOff": "Avtomatik jarima o'chirildi",
-  "cantChangeThis": "Siz buni o'zgartira olmaysiz"
+  "cantChangeThis": "Siz buni o'zgartira olmaysiz",
+  "agendaDone": "{done}/{total} bajarildi",
+  "agendaNext": "Keyingi: {text}",
+  "agendaUpNext": "Keyingilar",
+  "agendaWholePlan": "Butun reja",
+  "agendaUpNextOnly": "Faqat keyingilar",
+  "agendaPlan": "Darsga rejalash",
+  "agendaRemove": "Darsdan olib tashlash",
+  "paceBehind": "{count} ta orqada",
+  "paceAhead": "{count} ta oldinda",
+  "paceOnTrack": "Reja bo'yicha"
 }

@@ -144,4 +144,10 @@ class FakeLessonsRepository implements LessonsRepository {
   @override
   Future<List<BehaviorMark>> getBehaviorMarks(int lessonId) async =>
       behaviorMarks;
+
+  LessonPlanObjectives? planObjectives;
+
+  @override
+  Future<LessonPlanObjectives?> getPlanObjectives(int lessonId) async =>
+      planObjectives;
 }

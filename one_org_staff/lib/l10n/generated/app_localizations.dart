@@ -5289,6 +5289,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can\'t change this'**
   String get cantChangeThis;
+
+  /// No description provided for @agendaDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} done'**
+  String agendaDone(int done, int total);
+
+  /// No description provided for @agendaNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {text}'**
+  String agendaNext(String text);
+
+  /// No description provided for @agendaUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get agendaUpNext;
+
+  /// No description provided for @agendaWholePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole plan'**
+  String get agendaWholePlan;
+
+  /// No description provided for @agendaUpNextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next only'**
+  String get agendaUpNextOnly;
+
+  /// No description provided for @agendaPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for this lesson'**
+  String get agendaPlan;
+
+  /// No description provided for @agendaRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take off this lesson'**
+  String get agendaRemove;
+
+  /// No description provided for @paceBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} behind'**
+  String paceBehind(int count);
+
+  /// No description provided for @paceAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ahead'**
+  String paceAhead(int count);
+
+  /// No description provided for @paceOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get paceOnTrack;
 }
 
 class _AppLocalizationsDelegate

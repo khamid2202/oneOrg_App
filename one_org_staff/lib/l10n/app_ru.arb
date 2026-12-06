@@ -877,5 +877,15 @@
   "autoPenaltyRule": "Каждый день в {time}: -{points} KPI за каждый урок без отметки посещаемости",
   "autoPenaltyOn": "Автоштраф включён",
   "autoPenaltyOff": "Автоштраф выключен",
-  "cantChangeThis": "Вы не можете это изменить"
+  "cantChangeThis": "Вы не можете это изменить",
+  "agendaDone": "{done}/{total} пройдено",
+  "agendaNext": "Далее: {text}",
+  "agendaUpNext": "Далее",
+  "agendaWholePlan": "Весь план",
+  "agendaUpNextOnly": "Только ближайшие",
+  "agendaPlan": "Запланировать на урок",
+  "agendaRemove": "Убрать с урока",
+  "paceBehind": "Отставание: {count}",
+  "paceAhead": "Опережение: {count}",
+  "paceOnTrack": "По плану"
 }

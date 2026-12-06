@@ -2937,4 +2937,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cantChangeThis => 'You can\'t change this';
+
+  @override
+  String agendaDone(int done, int total) {
+    return '$done/$total done';
+  }
+
+  @override
+  String agendaNext(String text) {
+    return 'Next: $text';
+  }
+
+  @override
+  String get agendaUpNext => 'Up next';
+
+  @override
+  String get agendaWholePlan => 'Whole plan';
+
+  @override
+  String get agendaUpNextOnly => 'Up next only';
+
+  @override
+  String get agendaPlan => 'Plan for this lesson';
+
+  @override
+  String get agendaRemove => 'Take off this lesson';
+
+  @override
+  String paceBehind(int count) {
+    return '$count behind';
+  }
+
+  @override
+  String paceAhead(int count) {
+    return '$count ahead';
+  }
+
+  @override
+  String get paceOnTrack => 'On track';
 }

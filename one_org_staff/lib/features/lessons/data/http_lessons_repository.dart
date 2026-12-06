@@ -638,6 +638,15 @@ class HttpLessonsRepository
       ).map(BehaviorMark.fromJson).toList();
     });
   }
+
+  @override
+  Future<LessonPlanObjectives?> getPlanObjectives(int lessonId) async {
+    final body = await _get(
+      '/lesson-instances/$lessonId/plan-objectives',
+      'Unable to load the lesson plan.',
+    );
+    return LessonPlanObjectives.fromJson(body is Map ? body['result'] : null);
+  }
 }
 
 class _Settled {

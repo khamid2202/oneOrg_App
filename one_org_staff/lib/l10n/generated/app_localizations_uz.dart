@@ -2889,4 +2889,42 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get cantChangeThis => 'Siz buni o\'zgartira olmaysiz';
+
+  @override
+  String agendaDone(int done, int total) {
+    return '$done/$total bajarildi';
+  }
+
+  @override
+  String agendaNext(String text) {
+    return 'Keyingi: $text';
+  }
+
+  @override
+  String get agendaUpNext => 'Keyingilar';
+
+  @override
+  String get agendaWholePlan => 'Butun reja';
+
+  @override
+  String get agendaUpNextOnly => 'Faqat keyingilar';
+
+  @override
+  String get agendaPlan => 'Darsga rejalash';
+
+  @override
+  String get agendaRemove => 'Darsdan olib tashlash';
+
+  @override
+  String paceBehind(int count) {
+    return '$count ta orqada';
+  }
+
+  @override
+  String paceAhead(int count) {
+    return '$count ta oldinda';
+  }
+
+  @override
+  String get paceOnTrack => 'Reja bo\'yicha';
 }

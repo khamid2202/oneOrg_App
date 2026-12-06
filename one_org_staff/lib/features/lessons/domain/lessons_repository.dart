@@ -64,6 +64,138 @@ class LessonObjective {
   final bool checked;
 }
 
+/// An objective of the lesson's plan on this lesson's agenda: planned for
+/// the lesson, or [done] once covered. It can come from any plan week.
+class AgendaItem {
+  const AgendaItem({
+    required this.weekId,
+    required this.weekNo,
+    required this.text,
+    this.done = false,
+  });
+
+  final int weekId;
+  final int weekNo;
+  final String text;
+  final bool done;
+
+  String get key => '$weekId:$text';
+
+  AgendaItem withDone(bool value) =>
+      AgendaItem(weekId: weekId, weekNo: weekNo, text: text, done: value);
+
+  Map<String, dynamic> toJson() => {
+    'week_id': weekId,
+    'week_no': weekNo,
+    'text': text,
+    'status': done ? 'done' : 'planned',
+  };
+
+  static AgendaItem? fromJson(dynamic json) {
+    if (json is! Map) return null;
+    final weekId = _asInt(json['week_id']);
+    final text = _asString(json['text']);
+    if (weekId == null || text == null) return null;
+    return AgendaItem(
+      weekId: weekId,
+      weekNo: _asInt(json['week_no']) ?? 0,
+      text: text,
+      done: json['status'] == 'done',
+    );
+  }
+}
+
+/// One objective of the lesson's plan, and when the class last covered it
+/// in another lesson.
+class PlanObjective {
+  const PlanObjective({
+    required this.weekId,
+    required this.weekNo,
+    required this.text,
+    this.doneOn,
+  });
+
+  final int weekId;
+  final int weekNo;
+  final String text;
+
+  /// YYYY-MM-DD, or null while the class hasn't covered it.
+  final String? doneOn;
+
+  String get key => '$weekId:$text';
+}
+
+class PlanObjectiveWeek {
+  const PlanObjectiveWeek({
+    required this.id,
+    required this.weekNo,
+    this.startDate,
+    this.topic,
+    this.items = const [],
+  });
+
+  final int id;
+  final int weekNo;
+  final String? startDate;
+  final String? topic;
+  final List<PlanObjective> items;
+}
+
+/// The lesson's whole plan to pick its agenda from, with the class's pace:
+/// `behind`, `on_track`, `ahead` or `no_objectives`.
+class LessonPlanObjectives {
+  const LessonPlanObjectives({
+    this.currentWeekId,
+    this.pace,
+    this.behind = 0,
+    this.ahead = 0,
+    this.weeks = const [],
+  });
+
+  final int? currentWeekId;
+  final String? pace;
+  final int behind;
+  final int ahead;
+  final List<PlanObjectiveWeek> weeks;
+
+  /// Every objective, in plan order.
+  List<PlanObjective> get all => [for (final w in weeks) ...w.items];
+
+  /// Null without a plan for the lesson.
+  static LessonPlanObjectives? fromJson(dynamic json) {
+    if (json is! Map || json['plan'] == null) return null;
+    final progress = json['progress'];
+    return LessonPlanObjectives(
+      currentWeekId: _asInt(json['current_week_id']),
+      pace: progress is Map ? _asString(progress['status']) : null,
+      behind: progress is Map ? _asInt(progress['behind']) ?? 0 : 0,
+      ahead: progress is Map ? _asInt(progress['ahead']) ?? 0 : 0,
+      weeks: [
+        if (json['weeks'] is List)
+          for (final w in json['weeks'] as List)
+            if (w is Map && _asInt(w['id']) != null)
+              PlanObjectiveWeek(
+                id: _asInt(w['id'])!,
+                weekNo: _asInt(w['week_no']) ?? 0,
+                startDate: _asString(w['start_date']),
+                topic: _asString(w['topic']),
+                items: [
+                  if (w['objectives'] is List)
+                    for (final o in w['objectives'] as List)
+                      if (o is Map && _asString(o['text']) != null)
+                        PlanObjective(
+                          weekId: _asInt(w['id'])!,
+                          weekNo: _asInt(w['week_no']) ?? 0,
+                          text: _asString(o['text'])!,
+                          doneOn: _asString(o['done_on']),
+                        ),
+                ],
+              ),
+      ],
+    );
+  }
+}
+
 /// Step 3 of a lesson: this week's plan homework, none, or custom text; and
 /// a note. `choice` is null until the teacher picks.
 class HomeworkStep {
@@ -471,6 +603,7 @@ class LessonDetail {
     this.testName,
     this.gradesDraft = false,
     this.objectives = const [],
+    this.agenda = const [],
     this.homeworkStep = const HomeworkStep(),
   });
 
@@ -493,6 +626,9 @@ class LessonDetail {
   final String? testName;
   final bool gradesDraft;
   final List<LessonObjective> objectives;
+
+  /// Objectives from any week of the plan, planned for or done in this lesson.
+  final List<AgendaItem> agenda;
   final HomeworkStep homeworkStep;
 
   bool get isCancelled => status == 'cancelled';
@@ -524,6 +660,10 @@ class LessonDetail {
                 text: _asString(o['text'])!,
                 checked: o['checked'] == true,
               ),
+      ],
+      agenda: [
+        if (json['agenda'] is List)
+          for (final o in json['agenda'] as List) ?AgendaItem.fromJson(o),
       ],
       homeworkStep: HomeworkStep.fromJson(json['homework_step']),
       groupIds: many is List && many.isNotEmpty
@@ -793,6 +933,9 @@ abstract class LessonsRepository {
   Future<BehaviorStatistics> getBehaviorStatistics({String? from, String? to});
 
   Future<List<BehaviorMark>> getBehaviorMarks(int lessonId);
+
+  /// The lesson's whole plan to pick its agenda from; null without a plan.
+  Future<LessonPlanObjectives?> getPlanObjectives(int lessonId);
 
   /// Forgets what's kept for offline use. Sign-out calls this.
   Future<void> clearOffline();
