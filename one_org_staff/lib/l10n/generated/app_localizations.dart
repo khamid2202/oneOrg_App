@@ -5349,6 +5349,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On track'**
   String get paceOnTrack;
+
+  /// No description provided for @whatsNewAgendaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson agenda'**
+  String get whatsNewAgendaTitle;
+
+  /// No description provided for @whatsNewAgendaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead.'**
+  String get whatsNewAgendaBody;
 }
 
 class _AppLocalizationsDelegate

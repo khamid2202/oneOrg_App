@@ -2927,4 +2927,11 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get paceOnTrack => 'Reja bo\'yicha';
+
+  @override
+  String get whatsNewAgendaTitle => 'Dars rejasi';
+
+  @override
+  String get whatsNewAgendaBody =>
+      'Darsda dars rejangizdan maqsadlarni tanlang va o\'tilgach belgilang. Dars sinf orqadami yoki oldindami, ko\'rsatadi.';
 }

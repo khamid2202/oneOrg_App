@@ -2969,4 +2969,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paceOnTrack => 'По плану';
+
+  @override
+  String get whatsNewAgendaTitle => 'План урока';
+
+  @override
+  String get whatsNewAgendaBody =>
+      'Выберите цели из учебного плана на уроке и отметьте пройденные. Урок показывает, отстаёт класс или опережает.';
 }

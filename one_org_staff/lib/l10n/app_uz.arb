@@ -887,5 +887,7 @@
   "agendaRemove": "Darsdan olib tashlash",
   "paceBehind": "{count} ta orqada",
   "paceAhead": "{count} ta oldinda",
-  "paceOnTrack": "Reja bo'yicha"
+  "paceOnTrack": "Reja bo'yicha",
+  "whatsNewAgendaTitle": "Dars rejasi",
+  "whatsNewAgendaBody": "Darsda dars rejangizdan maqsadlarni tanlang va o'tilgach belgilang. Dars sinf orqadami yoki oldindami, ko'rsatadi."
 }

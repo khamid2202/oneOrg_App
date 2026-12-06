@@ -2975,4 +2975,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paceOnTrack => 'On track';
+
+  @override
+  String get whatsNewAgendaTitle => 'Lesson agenda';
+
+  @override
+  String get whatsNewAgendaBody =>
+      'Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead.';
 }

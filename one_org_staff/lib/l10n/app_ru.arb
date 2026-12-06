@@ -887,5 +887,7 @@
   "agendaRemove": "Убрать с урока",
   "paceBehind": "Отставание: {count}",
   "paceAhead": "Опережение: {count}",
-  "paceOnTrack": "По плану"
+  "paceOnTrack": "По плану",
+  "whatsNewAgendaTitle": "План урока",
+  "whatsNewAgendaBody": "Выберите цели из учебного плана на уроке и отметьте пройденные. Урок показывает, отстаёт класс или опережает."
 }

@@ -1703,5 +1703,7 @@
       }
     }
   },
-  "paceOnTrack": "On track"
+  "paceOnTrack": "On track",
+  "whatsNewAgendaTitle": "Lesson agenda",
+  "whatsNewAgendaBody": "Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead."
 }
