@@ -1046,7 +1046,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get annualPlansNone =>
-      'Годовых планов пока нет. Планы составляются на сайте, в разделе «Мои планы».';
+      'Годовых планов пока нет. Нажмите +, чтобы составить план, или заполните его из .docx.';
 
   @override
   String get annualPlanNoWeeks => 'В этом плане пока нет недель.';
@@ -2931,4 +2931,92 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cantChangeThis => 'Вы не можете это изменить';
+
+  @override
+  String get planNew => 'Новый план';
+
+  @override
+  String get planEdit => 'Изменить план';
+
+  @override
+  String get planCopy => 'Копировать в мои планы';
+
+  @override
+  String get planShare => 'Поделиться с кафедрой';
+
+  @override
+  String get planDelete => 'Удалить план';
+
+  @override
+  String get planDeleteConfirm => 'Удалить этот план и все его недели?';
+
+  @override
+  String get planDeleted => 'План удалён';
+
+  @override
+  String get planTitleHint => 'Название';
+
+  @override
+  String get planSubject => 'Предмет';
+
+  @override
+  String get planClasses => 'Классы';
+
+  @override
+  String get planNoLessons => 'В расписании на этот год нет уроков';
+
+  @override
+  String get planPickSubject => 'Выберите предмет';
+
+  @override
+  String get planPickClass => 'Выберите класс';
+
+  @override
+  String get planAddWeek => 'Добавить неделю';
+
+  @override
+  String get planUpload => 'Заполнить из .docx';
+
+  @override
+  String get planSample => 'Образец .docx';
+
+  @override
+  String planWeeksRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Прочитано $count недель',
+      few: 'Прочитано $count недели',
+      one: 'Прочитана $count неделя',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planUploadReplaces(int count) {
+    return 'Недели из файла заменят $count недель здесь.';
+  }
+
+  @override
+  String get planUnit => 'Раздел';
+
+  @override
+  String get planTopic => 'Тема';
+
+  @override
+  String get planOnePerLine => 'По одному в строке';
+
+  @override
+  String get planRemoveWeek => 'Удалить неделю';
+
+  @override
+  String get planWeekDates => 'Даты';
+
+  @override
+  String get planNotSaved => 'Выйти без сохранения?';
+
+  @override
+  String planCopyOf(String title) {
+    return '$title (копия)';
+  }
 }

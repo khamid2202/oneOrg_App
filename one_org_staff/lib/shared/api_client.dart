@@ -116,6 +116,38 @@ class ApiClient {
     return _decode(response);
   }
 
+  /// Sends one file as `multipart/form-data` field [field].
+  Future<dynamic> postFile(
+    String path, {
+    Map<String, Object?>? query,
+    String field = 'file',
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final headers = await _headers()..remove('Content-Type');
+    final request = http.MultipartRequest('POST', _uri(path, query))
+      ..headers.addAll(headers)
+      ..files.add(http.MultipartFile.fromBytes(field, bytes, filename: filename));
+    final streamed = await _client.send(request).timeout(_timeout);
+    return _decode(await http.Response.fromStream(streamed));
+  }
+
+  /// Downloads a file: its bytes and the name the server gives it.
+  Future<({List<int> bytes, String? filename})> getBytes(
+    String path, [
+    Map<String, Object?>? query,
+  ]) async {
+    final response = await _client
+        .get(_uri(path, query), headers: await _headers())
+        .timeout(_timeout);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _decode(response);
+    }
+    final disposition = response.headers['content-disposition'] ?? '';
+    final name = RegExp(r'filename="?([^";]+)"?').firstMatch(disposition)?[1];
+    return (bytes: response.bodyBytes, filename: name);
+  }
+
   /// `result` as a list of maps (empty when missing).
   static List<Map<String, dynamic>> rows(dynamic body) {
     final result = body is Map ? body['result'] : body;

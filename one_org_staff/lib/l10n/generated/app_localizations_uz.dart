@@ -1035,7 +1035,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get annualPlansNone =>
-      'Hali yillik reja yo‘q. Rejalar veb-saytda, Mening rejalarim bo‘limida tuziladi.';
+      'Hali yillik reja yo‘q. Yangisini tuzish uchun + ni bosing yoki .docx fayldan to‘ldiring.';
 
   @override
   String get annualPlanNoWeeks => 'Bu rejada hali haftalar yo‘q.';
@@ -2889,4 +2889,86 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get cantChangeThis => 'Siz buni o\'zgartira olmaysiz';
+
+  @override
+  String get planNew => 'Yangi reja';
+
+  @override
+  String get planEdit => 'Rejani tahrirlash';
+
+  @override
+  String get planCopy => 'Rejalarimga nusxalash';
+
+  @override
+  String get planShare => 'Kafedram bilan ulashish';
+
+  @override
+  String get planDelete => 'Rejani o‘chirish';
+
+  @override
+  String get planDeleteConfirm =>
+      'Bu reja va uning barcha haftalari o‘chirilsinmi?';
+
+  @override
+  String get planDeleted => 'Reja o‘chirildi';
+
+  @override
+  String get planTitleHint => 'Sarlavha';
+
+  @override
+  String get planSubject => 'Fan';
+
+  @override
+  String get planClasses => 'Sinflar';
+
+  @override
+  String get planNoLessons => 'Bu yil jadvalda darslar yo‘q';
+
+  @override
+  String get planPickSubject => 'Fanni tanlang';
+
+  @override
+  String get planPickClass => 'Sinfni tanlang';
+
+  @override
+  String get planAddWeek => 'Hafta qo‘shish';
+
+  @override
+  String get planUpload => '.docx dan to‘ldirish';
+
+  @override
+  String get planSample => 'Namuna .docx';
+
+  @override
+  String planWeeksRead(int count) {
+    return '$count ta hafta o‘qildi';
+  }
+
+  @override
+  String planUploadReplaces(int count) {
+    return 'Fayldagi haftalar bu yerdagi $count ta haftaning o‘rnini egallaydi.';
+  }
+
+  @override
+  String get planUnit => 'Bo‘lim';
+
+  @override
+  String get planTopic => 'Mavzu';
+
+  @override
+  String get planOnePerLine => 'Har qatorda bittadan';
+
+  @override
+  String get planRemoveWeek => 'Haftani olib tashlash';
+
+  @override
+  String get planWeekDates => 'Sanalar';
+
+  @override
+  String get planNotSaved => 'Saqlamasdan chiqilsinmi?';
+
+  @override
+  String planCopyOf(String title) {
+    return '$title (nusxa)';
+  }
 }

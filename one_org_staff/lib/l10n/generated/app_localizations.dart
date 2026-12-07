@@ -1957,7 +1957,7 @@ abstract class AppLocalizations {
   /// No description provided for @annualPlansNone.
   ///
   /// In en, this message translates to:
-  /// **'No annual plans yet. Plans are made on the web, under My Plans.'**
+  /// **'No annual plans yet. Tap + to make one, or fill it from a .docx.'**
   String get annualPlansNone;
 
   /// No description provided for @annualPlanNoWeeks.
@@ -5289,6 +5289,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can\'t change this'**
   String get cantChangeThis;
+
+  /// No description provided for @planNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
+  String get planNew;
+
+  /// No description provided for @planEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get planEdit;
+
+  /// No description provided for @planCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to my plans'**
+  String get planCopy;
+
+  /// No description provided for @planShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with my department'**
+  String get planShare;
+
+  /// No description provided for @planDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete plan'**
+  String get planDelete;
+
+  /// No description provided for @planDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this plan and all its weeks?'**
+  String get planDeleteConfirm;
+
+  /// No description provided for @planDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan deleted'**
+  String get planDeleted;
+
+  /// No description provided for @planTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get planTitleHint;
+
+  /// No description provided for @planSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get planSubject;
+
+  /// No description provided for @planClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get planClasses;
+
+  /// No description provided for @planNoLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons in the timetable this year'**
+  String get planNoLessons;
+
+  /// No description provided for @planPickSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a subject'**
+  String get planPickSubject;
+
+  /// No description provided for @planPickClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a class'**
+  String get planPickClass;
+
+  /// No description provided for @planAddWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Add week'**
+  String get planAddWeek;
+
+  /// No description provided for @planUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill from .docx'**
+  String get planUpload;
+
+  /// No description provided for @planSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample .docx'**
+  String get planSample;
+
+  /// No description provided for @planWeeksRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week read} other{{count} weeks read}}'**
+  String planWeeksRead(int count);
+
+  /// No description provided for @planUploadReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'The file\'s weeks will replace the {count} weeks here.'**
+  String planUploadReplaces(int count);
+
+  /// No description provided for @planUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get planUnit;
+
+  /// No description provided for @planTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get planTopic;
+
+  /// No description provided for @planOnePerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line'**
+  String get planOnePerLine;
+
+  /// No description provided for @planRemoveWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove week'**
+  String get planRemoveWeek;
+
+  /// No description provided for @planWeekDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get planWeekDates;
+
+  /// No description provided for @planNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get planNotSaved;
+
+  /// No description provided for @planCopyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (copy)'**
+  String planCopyOf(String title);
 }
 
 class _AppLocalizationsDelegate

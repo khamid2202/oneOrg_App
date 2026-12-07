@@ -594,7 +594,7 @@
   "annualPlan": "Annual Plan",
   "planGoals": "Goals",
   "annualPlansFailed": "Couldn't load the plans.",
-  "annualPlansNone": "No annual plans yet. Plans are made on the web, under My Plans.",
+  "annualPlansNone": "No annual plans yet. Tap + to make one, or fill it from a .docx.",
   "annualPlanNoWeeks": "This plan has no weeks yet.",
   "annualPlanGrades": "Grades {grades}",
   "@annualPlanGrades": {
@@ -1662,5 +1662,51 @@
   },
   "autoPenaltyOn": "Auto penalty on",
   "autoPenaltyOff": "Auto penalty off",
-  "cantChangeThis": "You can't change this"
+  "cantChangeThis": "You can't change this",
+  "planNew": "New plan",
+  "planEdit": "Edit plan",
+  "planCopy": "Copy to my plans",
+  "planShare": "Share with my department",
+  "planDelete": "Delete plan",
+  "planDeleteConfirm": "Delete this plan and all its weeks?",
+  "planDeleted": "Plan deleted",
+  "planTitleHint": "Title",
+  "planSubject": "Subject",
+  "planClasses": "Classes",
+  "planNoLessons": "No lessons in the timetable this year",
+  "planPickSubject": "Pick a subject",
+  "planPickClass": "Pick a class",
+  "planAddWeek": "Add week",
+  "planUpload": "Fill from .docx",
+  "planSample": "Sample .docx",
+  "planWeeksRead": "{count, plural, =1{1 week read} other{{count} weeks read}}",
+  "@planWeeksRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planUploadReplaces": "The file's weeks will replace the {count} weeks here.",
+  "@planUploadReplaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planUnit": "Unit",
+  "planTopic": "Topic",
+  "planOnePerLine": "One per line",
+  "planRemoveWeek": "Remove week",
+  "planWeekDates": "Dates",
+  "planNotSaved": "Leave without saving?",
+  "planCopyOf": "{title} (copy)",
+  "@planCopyOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

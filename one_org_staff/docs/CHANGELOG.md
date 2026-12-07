@@ -12,6 +12,17 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-07 — Make and edit annual plans in the app
+
+- **Annual Plan** (My Plan) can now make, edit, delete, share and copy plans, not only read them, from the web's `LessonPlans` (`lesson_plans/plan_editor.dart`, docs/staff/lesson-plans.md). Each is offered by its key: `lesson_plans.create`, `.update`, `.delete`.
+- **New plan**: the subject and classes come from your published timetable (`GET /lesson-plans/teaching`); picking a subject selects all its classes, and tapping a class narrows the plan to those classes. Title, "Share with my department", and weeks with number, dates (a range picker), topic, unit, objectives and homework (one per line). "Add week" continues a week on with the same unit.
+- **Fill from .docx**: pick a `.docx` and its weeks replace the ones on screen (`POST /lesson-plans/parse`), asking first when there are weeks already. **Sample .docx** downloads the year's template (`GET /lesson-plans/template`) to the share sheet.
+- On a plan: **Edit** for your own, **Copy to my plans** for a colleague's shared plan (a new plan on your own classes, not shared). Delete asks first; leaving with unsaved changes asks too.
+- `ApiClient.postFile` (multipart) and `getBytes` (a download with its file name).
+- Not ported: the admin side (`lesson_plans.manage`): picking another teacher and any subject or grade. The app always plans for you.
+
+---
+
 ## 2026-12-05 — Merged with the 1.0.12 web port
 
 - Version **1.0.12 (build 17)**. The 2026-12-04 web port (below) also brought its own theme packs, greeting and today reminder; one of each is kept: the Preferences → Themes packs (`theme_packs.dart`, with pattern and picture), `greeting.dart`, and the reminder that lists lessons and calendar. Its `pack_backdrop.dart` and `theme_packs_view.dart` are gone; every route already paints the pack, so pages no longer wrap themselves in `PackBackdrop`.

@@ -1044,7 +1044,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get annualPlansNone =>
-      'No annual plans yet. Plans are made on the web, under My Plans.';
+      'No annual plans yet. Tap + to make one, or fill it from a .docx.';
 
   @override
   String get annualPlanNoWeeks => 'This plan has no weeks yet.';
@@ -2937,4 +2937,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cantChangeThis => 'You can\'t change this';
+
+  @override
+  String get planNew => 'New plan';
+
+  @override
+  String get planEdit => 'Edit plan';
+
+  @override
+  String get planCopy => 'Copy to my plans';
+
+  @override
+  String get planShare => 'Share with my department';
+
+  @override
+  String get planDelete => 'Delete plan';
+
+  @override
+  String get planDeleteConfirm => 'Delete this plan and all its weeks?';
+
+  @override
+  String get planDeleted => 'Plan deleted';
+
+  @override
+  String get planTitleHint => 'Title';
+
+  @override
+  String get planSubject => 'Subject';
+
+  @override
+  String get planClasses => 'Classes';
+
+  @override
+  String get planNoLessons => 'No lessons in the timetable this year';
+
+  @override
+  String get planPickSubject => 'Pick a subject';
+
+  @override
+  String get planPickClass => 'Pick a class';
+
+  @override
+  String get planAddWeek => 'Add week';
+
+  @override
+  String get planUpload => 'Fill from .docx';
+
+  @override
+  String get planSample => 'Sample .docx';
+
+  @override
+  String planWeeksRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks read',
+      one: '1 week read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planUploadReplaces(int count) {
+    return 'The file\'s weeks will replace the $count weeks here.';
+  }
+
+  @override
+  String get planUnit => 'Unit';
+
+  @override
+  String get planTopic => 'Topic';
+
+  @override
+  String get planOnePerLine => 'One per line';
+
+  @override
+  String get planRemoveWeek => 'Remove week';
+
+  @override
+  String get planWeekDates => 'Dates';
+
+  @override
+  String get planNotSaved => 'Leave without saving?';
+
+  @override
+  String planCopyOf(String title) {
+    return '$title (copy)';
+  }
 }

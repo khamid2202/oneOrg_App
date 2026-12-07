@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_org_staff/app/theme.dart';
 import 'package:one_org_staff/features/lesson_plans/annual_plans.dart';
+import 'package:one_org_staff/features/lesson_plans/plan_editor.dart';
 import 'package:one_org_staff/features/lessons/domain/lessons_repository.dart';
 import 'package:one_org_staff/features/lessons/presentation/plan_week_badge.dart';
 import 'package:one_org_staff/l10n/generated/app_localizations.dart';
@@ -172,6 +173,203 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('No annual plans yet'), findsOneWidget);
+    });
+  });
+
+  group('plan editor', () {
+    const stem = {
+      'subject_id': 11,
+      'subject': 'STEM',
+      'groups': [
+        {'id': 31, 'grade': 6, 'class': 'B'},
+        {'id': 32, 'grade': 6, 'class': 'C'},
+      ],
+    };
+
+    late List<(int?, Map<String, dynamic>)> saves;
+    late List<int> removed;
+
+    LessonPlansApi editable({
+      List<LessonPlan> plans = const [],
+      LessonPlan? detail,
+    }) => LessonPlansApi(
+      list: () async => plans,
+      load: (id) async => detail ?? _detail(),
+      academicYearId: () async => 2,
+      teaching: (year) async => [TaughtSubject.fromJson(stem)],
+      save: (id, body) async {
+        saves.add((id, body));
+        return _detail();
+      },
+      remove: (id) async => removed.add(id),
+      canCreate: true,
+      canUpdate: true,
+      canDelete: true,
+    );
+
+    setUp(() {
+      saves = [];
+      removed = [];
+    });
+
+    test('weeks send blanks as null and the next week moves on 7 days', () {
+      final week = PlanWeekDraft.fromJson({
+        'week_no': 3,
+        'start_date': '2026-09-14',
+        'end_date': '2026-09-18',
+        'unit': 'Forces',
+        'topic': '  ',
+      });
+      expect(week.toJson(), {
+        'week_no': 3,
+        'start_date': '2026-09-14',
+        'end_date': '2026-09-18',
+        'unit': 'Forces',
+        'topic': null,
+        'objectives': null,
+        'homework': null,
+      });
+      final next = week.next();
+      expect(next.weekNo, 4);
+      expect(next.start, '2026-09-21');
+      expect(next.end, '2026-09-25');
+      expect(next.unit, 'Forces');
+    });
+
+    testWidgets('a new plan takes the taught subject and chosen classes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(AnnualPlansView(api: editable(), userId: 15)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('plan-new')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('New plan'), findsOneWidget);
+      // Every class of the subject starts selected; one tap narrows it.
+      await tester.tap(find.byKey(const ValueKey('plan-class-32')));
+      await tester.pump();
+      await tester.enterText(
+        find.byKey(const ValueKey('plan-title')),
+        'STEM 6B',
+      );
+      await tester.tap(find.byKey(const ValueKey('plan-add-week')));
+      await tester.pump();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Topic'),
+        'Collisions',
+      );
+      await tester.tap(find.byKey(const ValueKey('plan-share')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('plan-save')));
+      await tester.pumpAndSettle();
+
+      final (id, body) = saves.single;
+      expect(id, isNull);
+      expect(body['academic_year_id'], 2);
+      expect(body['subject_id'], 11);
+      expect(body['grades'], [6]);
+      expect(body['group_ids'], [31]);
+      expect(body['title'], 'STEM 6B');
+      expect(body['shared'], isTrue);
+      final weeks = body['weeks'] as List;
+      expect((weeks.single as Map)['week_no'], 1);
+      expect((weeks.single as Map)['topic'], 'Collisions');
+      // Back on the list.
+      expect(find.text('New plan'), findsOneWidget);
+      expect(find.byKey(const ValueKey('plan-save')), findsNothing);
+    });
+
+    testWidgets('my plan edits and deletes; a shared one copies', (
+      tester,
+    ) async {
+      final api = editable();
+      final mine = LessonPlan.fromJson({
+        'id': 3,
+        'title': 'STEM 4-5',
+        'teacher_id': 15,
+        'academic_year_id': 2,
+        'subject_id': 11,
+      });
+      Future<void> open(LessonPlan plan) async {
+        await tester.pumpWidget(
+          _app(
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        PlanWeeksPage(api: api, plan: plan, userId: 15),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+      }
+
+      await open(mine);
+      expect(find.byKey(const ValueKey('plan-copy')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('plan-edit')));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit plan'), findsOneWidget);
+      expect(find.text('The Anchor'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('plan-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+      expect(removed, [3]);
+      // Deleting goes back past the plan.
+      expect(find.text('open'), findsOneWidget);
+
+      final shared = LessonPlan.fromJson({
+        'id': 4,
+        'title': 'STEM 6',
+        'teacher_id': 20,
+        'shared': true,
+        'academic_year_id': 2,
+        'subject_id': 11,
+      });
+      await open(shared);
+      expect(find.byKey(const ValueKey('plan-edit')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('plan-copy')));
+      await tester.pumpAndSettle();
+      expect(find.text('New plan'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('plan-save')));
+      await tester.pumpAndSettle();
+      final (id, body) = saves.single;
+      expect(id, isNull);
+      expect(body['shared'], isFalse);
+      expect(body['grades'], [6]);
+      expect((body['weeks'] as List).length, 2);
+    });
+
+    testWidgets('leaving with changes asks first', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => openPlanEditor(context, api: editable()),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('plan-title')), 'x');
+      await tester.pump();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Leave without saving?'), findsOneWidget);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.text('open'), findsOneWidget);
     });
   });
 }

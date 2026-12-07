@@ -1142,6 +1142,12 @@ class _LandingPageState extends State<LandingPage> {
                   api: LessonPlansApi.http(
                     api,
                     () async => (await _activeYear())?.id,
+                    canCreate:
+                        _staffContext?.can('lesson_plans.create') == true,
+                    canUpdate:
+                        _staffContext?.can('lesson_plans.update') == true,
+                    canDelete:
+                        _staffContext?.can('lesson_plans.delete') == true,
                   ),
                   userId: userId,
                   bottomInset: _bottomMenuOverlaySpace,
