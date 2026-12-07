@@ -14,6 +14,7 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ## 2026-12-07 — Make and edit annual plans in the app
 
+- **Version 1.0.13 (build 18)** in `pubspec.yaml`, for this release.
 - **Annual Plan** (My Plan) can now make, edit, delete, share and copy plans, not only read them, from the web's `LessonPlans` (`lesson_plans/plan_editor.dart`, docs/staff/lesson-plans.md). Each is offered by its key: `lesson_plans.create`, `.update`, `.delete`.
 - **New plan**: the subject and classes come from your published timetable (`GET /lesson-plans/teaching`); picking a subject selects all its classes, and tapping a class narrows the plan to those classes. Title, "Share with my department", and weeks with number, dates (a range picker), topic, unit, objectives and homework (one per line). "Add week" continues a week on with the same unit.
 - **Fill from .docx**: pick a `.docx` and its weeks replace the ones on screen (`POST /lesson-plans/parse`), asking first when there are weeks already. **Sample .docx** downloads the year's template (`GET /lesson-plans/template`) to the share sheet.
