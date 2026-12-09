@@ -5361,6 +5361,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead.'**
   String get whatsNewAgendaBody;
+
+  /// No description provided for @profileNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile:'**
+  String get profileNudgeTitle;
+
+  /// No description provided for @profileNudgePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get profileNudgePhoto;
+
+  /// No description provided for @profileNudgePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your phone number'**
+  String get profileNudgePhone;
+
+  /// No description provided for @profileNudgeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your email'**
+  String get profileNudgeEmail;
+
+  /// No description provided for @profileIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile incomplete'**
+  String get profileIncomplete;
+
+  /// No description provided for @updProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get updProfileTitle;
+
+  /// No description provided for @updProfileWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes a minute'**
+  String get updProfileWhen;
 }
 
 class _AppLocalizationsDelegate

@@ -2934,4 +2934,25 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get whatsNewAgendaBody =>
       'Darsda dars rejangizdan maqsadlarni tanlang va o\'tilgach belgilang. Dars sinf orqadami yoki oldindami, ko\'rsatadi.';
+
+  @override
+  String get profileNudgeTitle => 'Profilingizni toʻldiring:';
+
+  @override
+  String get profileNudgePhoto => 'Rasm qoʻshing';
+
+  @override
+  String get profileNudgePhone => 'Telefon raqamingizni qoʻshing';
+
+  @override
+  String get profileNudgeEmail => 'Emailingizni qoʻshing';
+
+  @override
+  String get profileIncomplete => 'Profil toʻliq emas';
+
+  @override
+  String get updProfileTitle => 'Profilingizni toʻldiring';
+
+  @override
+  String get updProfileWhen => 'Bir daqiqa oladi';
 }

@@ -2976,4 +2976,25 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get whatsNewAgendaBody =>
       'Выберите цели из учебного плана на уроке и отметьте пройденные. Урок показывает, отстаёт класс или опережает.';
+
+  @override
+  String get profileNudgeTitle => 'Заполните профиль:';
+
+  @override
+  String get profileNudgePhoto => 'Добавьте фото';
+
+  @override
+  String get profileNudgePhone => 'Добавьте номер телефона';
+
+  @override
+  String get profileNudgeEmail => 'Добавьте email';
+
+  @override
+  String get profileIncomplete => 'Профиль не заполнен';
+
+  @override
+  String get updProfileTitle => 'Заполните профиль';
+
+  @override
+  String get updProfileWhen => 'Займёт минуту';
 }

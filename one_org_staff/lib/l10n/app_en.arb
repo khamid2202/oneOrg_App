@@ -1705,5 +1705,12 @@
   },
   "paceOnTrack": "On track",
   "whatsNewAgendaTitle": "Lesson agenda",
-  "whatsNewAgendaBody": "Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead."
+  "whatsNewAgendaBody": "Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead.",
+  "profileNudgeTitle": "Complete your profile:",
+  "profileNudgePhoto": "Add a photo",
+  "profileNudgePhone": "Add your phone number",
+  "profileNudgeEmail": "Add your email",
+  "profileIncomplete": "Profile incomplete",
+  "updProfileTitle": "Complete your profile",
+  "updProfileWhen": "Takes a minute"
 }

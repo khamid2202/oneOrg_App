@@ -7,6 +7,7 @@ import 'package:one_org_staff/app/theme_controller.dart';
 
 import 'package:one_org_staff/features/auth/domain/auth_repository.dart';
 import 'package:one_org_staff/features/Profile/passkeys_section.dart';
+import 'package:one_org_staff/features/Profile/profile_gaps.dart';
 import 'package:one_org_staff/features/Profile/theme_packs_section.dart';
 import 'package:one_org_staff/features/branches/application/branch_controller.dart';
 import 'package:one_org_staff/features/branches/presentation/branch_switcher.dart';
@@ -41,6 +42,7 @@ class ProfilePage extends StatefulWidget {
     this.branchController,
     this.onLogout,
     this.onStartTour,
+    this.onGapsChanged,
   });
 
   final ThemeController themeController;
@@ -83,6 +85,10 @@ class ProfilePage extends StatefulWidget {
   /// Shows the product tour again, from the start.
   final VoidCallback? onStartTour;
 
+  /// Tells Home what's still missing (photo / phone / email) whenever that
+  /// changes here, so the red "!" and the Updates slide follow edits.
+  final ValueChanged<List<ProfileGap>>? onGapsChanged;
+
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
@@ -98,6 +104,17 @@ class _ProfilePageState extends State<ProfilePage> {
 
   ProfileContact? _contact;
   bool _resolvingContact = false;
+  final _avatarKey = GlobalKey<EditableAvatarState>();
+  String? _reportedGaps;
+
+  /// Reports [gaps] to Home after this frame, only when they changed.
+  void _reportGaps(List<ProfileGap> gaps) {
+    final report = widget.onGapsChanged;
+    final key = gaps.map((g) => g.name).join(',');
+    if (report == null || key == _reportedGaps) return;
+    _reportedGaps = key;
+    WidgetsBinding.instance.addPostFrameCallback((_) => report(gaps));
+  }
 
   @override
   void initState() {
@@ -344,6 +361,31 @@ class _ProfilePageState extends State<ProfilePage> {
 
     final canEdit = widget.saveContact != null;
     final pencil = Icon(Icons.edit_outlined, size: 18, color: muted);
+    final gaps = _resolvingContact
+        ? const <ProfileGap>[]
+        : profileGapsOf(
+            imageUrl: profile.profileImageUrl,
+            email: email,
+            phone: phone,
+          );
+    if (!_resolvingContact) _reportGaps(gaps);
+    Widget? editTrailing(ProfileGap gap) => !canEdit
+        ? null
+        : gaps.contains(gap)
+        ? const AttentionBadge(size: 18)
+        : pencil;
+    void fix(ProfileGap gap) {
+      if (gap == ProfileGap.photo) {
+        _avatarKey.currentState?.showOptions();
+      } else if (canEdit) {
+        _editContact(
+          email: email,
+          phone: phone,
+          editPhone: gap == ProfileGap.phone,
+        );
+      }
+    }
+
     final chevron = Icon(Icons.chevron_right_rounded, size: 22, color: muted);
 
     return Column(
@@ -357,7 +399,12 @@ class _ProfilePageState extends State<ProfilePage> {
           removeProfilePicture: widget.removeProfilePicture,
           onAvatarChanged: (url) => _applyAvatar(profile, url),
           onError: _toast,
+          avatarKey: _avatarKey,
         ),
+        if (gaps.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          ProfileNudge(gaps: gaps, onFix: fix),
+        ],
         _Group(
           label: l.profileAccount,
           children: [
@@ -365,7 +412,7 @@ class _ProfilePageState extends State<ProfilePage> {
               icon: Icons.mail_outline_rounded,
               title: l.profileEmail,
               subtitle: shown(email),
-              trailing: canEdit ? pencil : null,
+              trailing: editTrailing(ProfileGap.email),
               onTap: canEdit
                   ? () => _editContact(
                       email: email,
@@ -378,7 +425,7 @@ class _ProfilePageState extends State<ProfilePage> {
               icon: Icons.phone_outlined,
               title: l.profilePhone,
               subtitle: shown(phone),
-              trailing: canEdit ? pencil : null,
+              trailing: editTrailing(ProfileGap.phone),
               onTap: canEdit
                   ? () => _editContact(
                       email: email,
@@ -644,8 +691,10 @@ class _ProfileCard extends StatelessWidget {
     required this.removeProfilePicture,
     required this.onAvatarChanged,
     required this.onError,
+    this.avatarKey,
   });
 
+  final GlobalKey<EditableAvatarState>? avatarKey;
   final AppUserProfile profile;
   final bool isDarkMode;
   final BranchController? branchController;
@@ -678,6 +727,7 @@ class _ProfileCard extends StatelessWidget {
           Row(
             children: [
               EditableAvatar(
+                key: avatarKey,
                 fullName: profile.fullName,
                 imageUrl: profile.profileImageUrl,
                 ownerId: profile.id,

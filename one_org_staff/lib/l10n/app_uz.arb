@@ -889,5 +889,12 @@
   "paceAhead": "{count} ta oldinda",
   "paceOnTrack": "Reja bo'yicha",
   "whatsNewAgendaTitle": "Dars rejasi",
-  "whatsNewAgendaBody": "Darsda dars rejangizdan maqsadlarni tanlang va o'tilgach belgilang. Dars sinf orqadami yoki oldindami, ko'rsatadi."
+  "whatsNewAgendaBody": "Darsda dars rejangizdan maqsadlarni tanlang va o'tilgach belgilang. Dars sinf orqadami yoki oldindami, ko'rsatadi.",
+  "profileNudgeTitle": "Profilingizni toʻldiring:",
+  "profileNudgePhoto": "Rasm qoʻshing",
+  "profileNudgePhone": "Telefon raqamingizni qoʻshing",
+  "profileNudgeEmail": "Emailingizni qoʻshing",
+  "profileIncomplete": "Profil toʻliq emas",
+  "updProfileTitle": "Profilingizni toʻldiring",
+  "updProfileWhen": "Bir daqiqa oladi"
 }

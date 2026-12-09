@@ -67,6 +67,7 @@ import 'package:one_org_staff/features/substitutions/substitutions_page.dart';
 import 'package:one_org_staff/shared/staff_context.dart';
 import 'package:one_org_staff/shared/sub_page.dart';
 import 'package:one_org_staff/features/tour/product_tour.dart';
+import 'package:one_org_staff/features/Profile/profile_gaps.dart';
 
 class LandingPage extends StatefulWidget {
   const LandingPage({
@@ -143,6 +144,10 @@ class _LandingPageState extends State<LandingPage> {
 
   /// Null until `/users/me` answers, and if it can't.
   AppUserProfile? _profile;
+
+  /// Missing photo / phone / email: a red "!" on the Profile tab and a
+  /// "Complete your profile" slide in Updates. Empty until known.
+  List<ProfileGap> _profileGaps = const [];
 
   AppAccess get _access => AppAccess(_profile);
 
@@ -358,6 +363,7 @@ class _LandingPageState extends State<LandingPage> {
       final profile = await widget.controller.loadCurrentUserProfile();
       if (!mounted) return;
       setState(() => _profile = profile);
+      unawaited(_loadProfileGaps(profile));
       unawaited(_maybeStartTour(profile.id));
       unawaited(_loadGreeting());
       unawaited(_remindToday());
@@ -368,6 +374,28 @@ class _LandingPageState extends State<LandingPage> {
       // Home falls back to what a regular teacher sees.
     }
     if (mounted) unawaited(_loadBranchData());
+  }
+
+  /// `/users/me` may leave email / phone out, so read them from
+  /// `/settings/profile`; fall back to what the profile has.
+  Future<void> _loadProfileGaps(AppUserProfile profile) async {
+    var email = profile.email;
+    var phone = profile.phone;
+    try {
+      final contact = await widget.controller.loadContact();
+      email = contact.email;
+      phone = contact.phone;
+    } catch (_) {
+      // Keep the profile's own values.
+    }
+    if (!mounted) return;
+    setState(() {
+      _profileGaps = profileGapsOf(
+        imageUrl: profile.profileImageUrl,
+        email: email,
+        phone: phone,
+      );
+    });
   }
 
   /// The homeroom and recent grades belong to the branch being viewed.
@@ -734,6 +762,9 @@ class _LandingPageState extends State<LandingPage> {
                     remove: widget.controller.removePasskey,
                   ),
             onStartTour: _startTour,
+            onGapsChanged: (gaps) {
+              if (mounted) setState(() => _profileGaps = gaps);
+            },
             branchController: widget.branchController,
             // Never sign out straight from the tap — confirm first.
             onLogout: _showSignOutDialog,
@@ -970,6 +1001,8 @@ class _LandingPageState extends State<LandingPage> {
         userId: userId,
         onOpen: _openItem,
         canOpen: _access.allows,
+        profileGaps: _profileGaps,
+        onOpenProfile: () => _openTab(_profileTab),
       ),
     );
   }
@@ -1248,6 +1281,7 @@ class _LandingPageState extends State<LandingPage> {
           label: l.profile,
           icon: Icons.person_rounded,
           targetKey: _tourProfile,
+          alert: _profileGaps.isNotEmpty,
         ),
       ],
       selectedIndex: tabs.indexOf(_selectedIndex),

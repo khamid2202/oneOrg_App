@@ -889,5 +889,12 @@
   "paceAhead": "Опережение: {count}",
   "paceOnTrack": "По плану",
   "whatsNewAgendaTitle": "План урока",
-  "whatsNewAgendaBody": "Выберите цели из учебного плана на уроке и отметьте пройденные. Урок показывает, отстаёт класс или опережает."
+  "whatsNewAgendaBody": "Выберите цели из учебного плана на уроке и отметьте пройденные. Урок показывает, отстаёт класс или опережает.",
+  "profileNudgeTitle": "Заполните профиль:",
+  "profileNudgePhoto": "Добавьте фото",
+  "profileNudgePhone": "Добавьте номер телефона",
+  "profileNudgeEmail": "Добавьте email",
+  "profileIncomplete": "Профиль не заполнен",
+  "updProfileTitle": "Заполните профиль",
+  "updProfileWhen": "Займёт минуту"
 }

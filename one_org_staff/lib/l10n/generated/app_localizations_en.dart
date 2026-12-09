@@ -2982,4 +2982,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatsNewAgendaBody =>
       'Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead.';
+
+  @override
+  String get profileNudgeTitle => 'Complete your profile:';
+
+  @override
+  String get profileNudgePhoto => 'Add a photo';
+
+  @override
+  String get profileNudgePhone => 'Add your phone number';
+
+  @override
+  String get profileNudgeEmail => 'Add your email';
+
+  @override
+  String get profileIncomplete => 'Profile incomplete';
+
+  @override
+  String get updProfileTitle => 'Complete your profile';
+
+  @override
+  String get updProfileWhen => 'Takes a minute';
 }
