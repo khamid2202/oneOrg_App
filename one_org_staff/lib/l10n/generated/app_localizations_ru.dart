@@ -2997,4 +2997,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updProfileWhen => 'Займёт минуту';
+
+  @override
+  String get tasksDueToday => 'Срок сегодня';
+
+  @override
+  String get tasksDueThisDay => 'Срок в этот день';
+
+  @override
+  String get tasksUpcoming => 'Предстоящие задачи';
+
+  @override
+  String get taskHigh => 'Важно';
+
+  @override
+  String get taskUpdateFailed => 'Не удалось обновить задачу';
+
+  @override
+  String get taskCancelled => 'Отменено';
+
+  @override
+  String get taskWaiting => 'Ожидает';
+
+  @override
+  String get taskSentForConfirmation =>
+      'Отправлено руководителю на подтверждение';
+
+  @override
+  String get taskTakenBack => 'Возвращено';
+
+  @override
+  String get taskAlreadyConfirmed => 'Уже подтверждено';
+
+  @override
+  String taskSentBack(String note) {
+    return 'Возвращено: $note';
+  }
 }

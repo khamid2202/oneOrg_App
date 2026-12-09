@@ -1712,5 +1712,23 @@
   "profileNudgeEmail": "Add your email",
   "profileIncomplete": "Profile incomplete",
   "updProfileTitle": "Complete your profile",
-  "updProfileWhen": "Takes a minute"
+  "updProfileWhen": "Takes a minute",
+  "tasksDueToday": "Due today",
+  "tasksDueThisDay": "Due this day",
+  "tasksUpcoming": "Upcoming tasks",
+  "taskHigh": "High",
+  "taskUpdateFailed": "Couldn't update the task",
+  "taskCancelled": "Cancelled",
+  "taskWaiting": "Waiting",
+  "taskSentForConfirmation": "Sent to your HOD to confirm",
+  "taskTakenBack": "Taken back",
+  "taskAlreadyConfirmed": "Already confirmed",
+  "taskSentBack": "Sent back: {note}",
+  "@taskSentBack": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  }
 }

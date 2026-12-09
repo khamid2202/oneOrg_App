@@ -2955,4 +2955,39 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get updProfileWhen => 'Bir daqiqa oladi';
+
+  @override
+  String get tasksDueToday => 'Bugun muddati';
+
+  @override
+  String get tasksDueThisDay => 'Shu kuni muddati';
+
+  @override
+  String get tasksUpcoming => 'Kelgusi vazifalar';
+
+  @override
+  String get taskHigh => 'Muhim';
+
+  @override
+  String get taskUpdateFailed => 'Vazifani yangilab bo\'lmadi';
+
+  @override
+  String get taskCancelled => 'Bekor qilindi';
+
+  @override
+  String get taskWaiting => 'Kutilmoqda';
+
+  @override
+  String get taskSentForConfirmation => 'Tasdiqlash uchun rahbarga yuborildi';
+
+  @override
+  String get taskTakenBack => 'Qaytarib olindi';
+
+  @override
+  String get taskAlreadyConfirmed => 'Allaqachon tasdiqlangan';
+
+  @override
+  String taskSentBack(String note) {
+    return 'Qaytarildi: $note';
+  }
 }

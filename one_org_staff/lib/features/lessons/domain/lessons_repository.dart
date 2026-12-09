@@ -417,11 +417,104 @@ class TeacherMeeting {
   );
 }
 
+/// A department task given to you (docs/staff/department-tasks.md), as the
+/// day schedule and `/department-tasks/my` list it.
+class ScheduleTask {
+  const ScheduleTask({
+    required this.id,
+    required this.title,
+    this.description,
+    this.dueDate,
+    this.dueTime,
+    this.priority = 'normal',
+    this.cancelled = false,
+    this.myStatus = 'todo',
+    this.department,
+    this.createdByName,
+    this.returnNote,
+    this.points,
+  });
+
+  final int id;
+  final String title;
+  final String? description;
+
+  /// YYYY-MM-DD.
+  final String? dueDate;
+
+  /// HH:MM, or null when it's due any time that day.
+  final String? dueTime;
+  final String priority;
+  final bool cancelled;
+
+  /// Your own copy: `todo`, `pending` (you finished it; waiting for whoever
+  /// gave it to confirm) or `done` (confirmed).
+  final String myStatus;
+  final String? department;
+  final String? createdByName;
+
+  /// Why it was sent back, while it's `todo` again.
+  final String? returnNote;
+
+  /// Points given on confirming.
+  final int? points;
+
+  bool get high => priority == 'high';
+  bool get done => myStatus == 'done';
+  bool get waiting => myStatus == 'pending';
+
+  ScheduleTask withStatus(String value) => ScheduleTask(
+    id: id,
+    title: title,
+    description: description,
+    dueDate: dueDate,
+    dueTime: dueTime,
+    priority: priority,
+    cancelled: cancelled,
+    myStatus: value,
+    department: department,
+    createdByName: createdByName,
+    returnNote: value == 'todo' ? returnNote : null,
+    points: points,
+  );
+
+  static ScheduleTask? fromJson(Map<String, dynamic> json) {
+    final id = _asInt(json['id']);
+    if (id == null) return null;
+    final time = _asString(json['due_time']);
+    return ScheduleTask(
+      id: id,
+      title: _asString(json['title']) ?? '',
+      description: _asString(json['description']),
+      dueDate: _asString(json['due_date'])?.substring(0, 10),
+      dueTime: time != null && time.length >= 5 ? time.substring(0, 5) : time,
+      priority: _asString(json['priority']) ?? 'normal',
+      cancelled: json['status'] == 'cancelled',
+      myStatus: switch (json['my_status']) {
+        'done' => 'done',
+        'pending' => 'pending',
+        _ => 'todo',
+      },
+      department: _asString(json['department']),
+      createdByName: _asString(json['created_by_name']),
+      returnNote: _asString(json['return_note']),
+      points: _asInt(json['points']),
+    );
+  }
+}
+
 class LessonDay {
-  const LessonDay({required this.lessons, this.meetings = const []});
+  const LessonDay({
+    required this.lessons,
+    this.meetings = const [],
+    this.tasks = const [],
+  });
 
   final List<TeacherLesson> lessons;
   final List<TeacherMeeting> meetings;
+
+  /// Department tasks due this day.
+  final List<ScheduleTask> tasks;
 }
 
 class OfflinePackInfo {
@@ -936,6 +1029,13 @@ abstract class LessonsRepository {
 
   /// The lesson's whole plan to pick its agenda from; null without a plan.
   Future<LessonPlanObjectives?> getPlanObjectives(int lessonId);
+
+  /// Your department tasks due from [from] on that you haven't done yet.
+  Future<List<ScheduleTask>> getUpcomingTasks(DateTime from);
+
+  /// [done]: sends your copy to whoever gave the task to confirm (it goes
+  /// `pending`); otherwise takes a waiting copy back to to-do. Online only.
+  Future<void> setTaskDone(int taskId, bool done);
 
   /// Forgets what's kept for offline use. Sign-out calls this.
   Future<void> clearOffline();

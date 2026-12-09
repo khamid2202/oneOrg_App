@@ -5403,6 +5403,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Takes a minute'**
   String get updProfileWhen;
+
+  /// No description provided for @tasksDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get tasksDueToday;
+
+  /// No description provided for @tasksDueThisDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Due this day'**
+  String get tasksDueThisDay;
+
+  /// No description provided for @tasksUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming tasks'**
+  String get tasksUpcoming;
+
+  /// No description provided for @taskHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get taskHigh;
+
+  /// No description provided for @taskUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the task'**
+  String get taskUpdateFailed;
+
+  /// No description provided for @taskCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get taskCancelled;
+
+  /// No description provided for @taskWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get taskWaiting;
+
+  /// No description provided for @taskSentForConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your HOD to confirm'**
+  String get taskSentForConfirmation;
+
+  /// No description provided for @taskTakenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get taskTakenBack;
+
+  /// No description provided for @taskAlreadyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already confirmed'**
+  String get taskAlreadyConfirmed;
+
+  /// No description provided for @taskSentBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back: {note}'**
+  String taskSentBack(String note);
 }
 
 class _AppLocalizationsDelegate

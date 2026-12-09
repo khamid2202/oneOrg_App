@@ -896,5 +896,16 @@
   "profileNudgeEmail": "Добавьте email",
   "profileIncomplete": "Профиль не заполнен",
   "updProfileTitle": "Заполните профиль",
-  "updProfileWhen": "Займёт минуту"
+  "updProfileWhen": "Займёт минуту",
+  "tasksDueToday": "Срок сегодня",
+  "tasksDueThisDay": "Срок в этот день",
+  "tasksUpcoming": "Предстоящие задачи",
+  "taskHigh": "Важно",
+  "taskUpdateFailed": "Не удалось обновить задачу",
+  "taskCancelled": "Отменено",
+  "taskWaiting": "Ожидает",
+  "taskSentForConfirmation": "Отправлено руководителю на подтверждение",
+  "taskTakenBack": "Возвращено",
+  "taskAlreadyConfirmed": "Уже подтверждено",
+  "taskSentBack": "Возвращено: {note}"
 }

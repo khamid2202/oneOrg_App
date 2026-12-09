@@ -896,5 +896,16 @@
   "profileNudgeEmail": "Emailingizni qoʻshing",
   "profileIncomplete": "Profil toʻliq emas",
   "updProfileTitle": "Profilingizni toʻldiring",
-  "updProfileWhen": "Bir daqiqa oladi"
+  "updProfileWhen": "Bir daqiqa oladi",
+  "tasksDueToday": "Bugun muddati",
+  "tasksDueThisDay": "Shu kuni muddati",
+  "tasksUpcoming": "Kelgusi vazifalar",
+  "taskHigh": "Muhim",
+  "taskUpdateFailed": "Vazifani yangilab bo'lmadi",
+  "taskCancelled": "Bekor qilindi",
+  "taskWaiting": "Kutilmoqda",
+  "taskSentForConfirmation": "Tasdiqlash uchun rahbarga yuborildi",
+  "taskTakenBack": "Qaytarib olindi",
+  "taskAlreadyConfirmed": "Allaqachon tasdiqlangan",
+  "taskSentBack": "Qaytarildi: {note}"
 }

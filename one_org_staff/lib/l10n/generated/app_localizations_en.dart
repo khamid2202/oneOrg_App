@@ -3003,4 +3003,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updProfileWhen => 'Takes a minute';
+
+  @override
+  String get tasksDueToday => 'Due today';
+
+  @override
+  String get tasksDueThisDay => 'Due this day';
+
+  @override
+  String get tasksUpcoming => 'Upcoming tasks';
+
+  @override
+  String get taskHigh => 'High';
+
+  @override
+  String get taskUpdateFailed => 'Couldn\'t update the task';
+
+  @override
+  String get taskCancelled => 'Cancelled';
+
+  @override
+  String get taskWaiting => 'Waiting';
+
+  @override
+  String get taskSentForConfirmation => 'Sent to your HOD to confirm';
+
+  @override
+  String get taskTakenBack => 'Taken back';
+
+  @override
+  String get taskAlreadyConfirmed => 'Already confirmed';
+
+  @override
+  String taskSentBack(String note) {
+    return 'Sent back: $note';
+  }
 }
