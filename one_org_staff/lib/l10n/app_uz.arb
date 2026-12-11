@@ -907,5 +907,16 @@
   "taskSentForConfirmation": "Tasdiqlash uchun rahbarga yuborildi",
   "taskTakenBack": "Qaytarib olindi",
   "taskAlreadyConfirmed": "Allaqachon tasdiqlangan",
-  "taskSentBack": "Qaytarildi: {note}"
+  "taskSentBack": "Qaytarildi: {note}",
+  "barTitle": "Pastki panel",
+  "barHint": "Bosh sahifa va Profil orasidagi bo‘limlar. Tartibini o‘zgartirish uchun suring.",
+  "barCount": "{count} / {max} bo‘lim",
+  "barReset": "Qaytarish",
+  "barRemove": "Paneldan olib tashlash",
+  "barAdd": "Panelga qo‘shish",
+  "barAddOne": "Qo‘shish",
+  "barFull": "Panel to‘lgan. Boshqasini qo‘shish uchun bittasini olib tashlang.",
+  "barRowHint": "Bo‘limlarni tanlang",
+  "whatsNewBarTitle": "O‘zingizning pastki panelingiz",
+  "whatsNewBarBody": "Bosh sahifa va Profil orasida qaysi bo‘limlar turishini tanlang: Profil → Pastki panel."
 }

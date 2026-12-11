@@ -55,6 +55,12 @@ class WhatsNewEntry {
 
 final whatsNew = <WhatsNewEntry>[
   WhatsNewEntry(
+    id: 'custom-bottom-bar',
+    date: '2026-12-11',
+    title: (l) => l.whatsNewBarTitle,
+    body: (l) => l.whatsNewBarBody,
+  ),
+  WhatsNewEntry(
     id: 'lesson-agenda',
     date: '2026-12-07',
     title: (l) => l.whatsNewAgendaTitle,

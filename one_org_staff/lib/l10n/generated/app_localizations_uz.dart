@@ -2990,4 +2990,42 @@ class AppLocalizationsUz extends AppLocalizations {
   String taskSentBack(String note) {
     return 'Qaytarildi: $note';
   }
+
+  @override
+  String get barTitle => 'Pastki panel';
+
+  @override
+  String get barHint =>
+      'Bosh sahifa va Profil orasidagi bo‘limlar. Tartibini o‘zgartirish uchun suring.';
+
+  @override
+  String barCount(int count, int max) {
+    return '$count / $max bo‘lim';
+  }
+
+  @override
+  String get barReset => 'Qaytarish';
+
+  @override
+  String get barRemove => 'Paneldan olib tashlash';
+
+  @override
+  String get barAdd => 'Panelga qo‘shish';
+
+  @override
+  String get barAddOne => 'Qo‘shish';
+
+  @override
+  String get barFull =>
+      'Panel to‘lgan. Boshqasini qo‘shish uchun bittasini olib tashlang.';
+
+  @override
+  String get barRowHint => 'Bo‘limlarni tanlang';
+
+  @override
+  String get whatsNewBarTitle => 'O‘zingizning pastki panelingiz';
+
+  @override
+  String get whatsNewBarBody =>
+      'Bosh sahifa va Profil orasida qaysi bo‘limlar turishini tanlang: Profil → Pastki panel.';
 }

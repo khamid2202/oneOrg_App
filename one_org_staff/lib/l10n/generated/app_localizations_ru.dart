@@ -3033,4 +3033,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String taskSentBack(String note) {
     return 'Возвращено: $note';
   }
+
+  @override
+  String get barTitle => 'Нижняя панель';
+
+  @override
+  String get barHint =>
+      'Вкладки между «Главной» и «Профилем». Перетащите, чтобы изменить порядок.';
+
+  @override
+  String barCount(int count, int max) {
+    return '$count из $max вкладок';
+  }
+
+  @override
+  String get barReset => 'Сбросить';
+
+  @override
+  String get barRemove => 'Убрать с панели';
+
+  @override
+  String get barAdd => 'Добавить на панель';
+
+  @override
+  String get barAddOne => 'Добавить';
+
+  @override
+  String get barFull =>
+      'Панель заполнена. Уберите вкладку, чтобы добавить другую.';
+
+  @override
+  String get barRowHint => 'Выберите вкладки';
+
+  @override
+  String get whatsNewBarTitle => 'Своя нижняя панель';
+
+  @override
+  String get whatsNewBarBody =>
+      'Выберите, какие разделы будут между «Главной» и «Профилем»: Профиль → Нижняя панель.';
 }

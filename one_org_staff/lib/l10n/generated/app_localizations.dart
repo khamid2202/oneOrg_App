@@ -5469,6 +5469,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent back: {note}'**
   String taskSentBack(String note);
+
+  /// No description provided for @barTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom bar'**
+  String get barTitle;
+
+  /// No description provided for @barHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The tabs between Home and Profile. Drag to reorder.'**
+  String get barHint;
+
+  /// No description provided for @barCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} tabs'**
+  String barCount(int count, int max);
+
+  /// No description provided for @barReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get barReset;
+
+  /// No description provided for @barRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the bar'**
+  String get barRemove;
+
+  /// No description provided for @barAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the bar'**
+  String get barAdd;
+
+  /// No description provided for @barAddOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get barAddOne;
+
+  /// No description provided for @barFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The bar is full. Remove a tab to add another.'**
+  String get barFull;
+
+  /// No description provided for @barRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your tabs'**
+  String get barRowHint;
+
+  /// No description provided for @whatsNewBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own bottom bar'**
+  String get whatsNewBarTitle;
+
+  /// No description provided for @whatsNewBarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which apps sit between Home and Profile in Profile → Bottom bar.'**
+  String get whatsNewBarBody;
 }
 
 class _AppLocalizationsDelegate

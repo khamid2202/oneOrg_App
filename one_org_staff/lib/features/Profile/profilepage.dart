@@ -42,6 +42,7 @@ class ProfilePage extends StatefulWidget {
     this.branchController,
     this.onLogout,
     this.onStartTour,
+    this.onEditBottomBar,
     this.onGapsChanged,
   });
 
@@ -84,6 +85,9 @@ class ProfilePage extends StatefulWidget {
 
   /// Shows the product tour again, from the start.
   final VoidCallback? onStartTour;
+
+  /// Opens the phone-bar editor (Profile → Bottom bar).
+  final VoidCallback? onEditBottomBar;
 
   /// Tells Home what's still missing (photo / phone / email) whenever that
   /// changes here, so the red "!" and the Updates slide follow edits.
@@ -462,6 +466,15 @@ class _ProfilePageState extends State<ProfilePage> {
                 title: l.profileSuggestions,
                 trailing: chevron,
                 onTap: () => _open(ProfileView.suggestions),
+              ),
+            if (widget.onEditBottomBar != null)
+              _Item(
+                key: const ValueKey('profile-bottom-bar'),
+                icon: Icons.space_dashboard_outlined,
+                title: l.barTitle,
+                subtitle: l.barRowHint,
+                trailing: chevron,
+                onTap: widget.onEditBottomBar,
               ),
             if (widget.onStartTour != null)
               _Item(

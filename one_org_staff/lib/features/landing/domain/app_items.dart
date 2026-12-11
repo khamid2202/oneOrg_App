@@ -129,6 +129,14 @@ class AppAccess {
     AppItem.resetGrades,
   ].where(allows).toList();
 
+  /// Everything that can sit in the phone bar: the big Home cards, then the
+  /// small tiles, in Home order.
+  List<AppItem> get barCandidates => [
+    for (final item in const [AppItem.lessons, AppItem.myClass, AppItem.grades])
+      if (allows(item)) item,
+    ...smallTiles,
+  ];
+
   bool get _regularTeacher => _teacher && !_admin;
 
   /// Phone bar items between Home and Profile. Regular teachers have Report in

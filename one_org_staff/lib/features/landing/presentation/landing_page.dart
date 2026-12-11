@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:one_org_staff/features/BottomBar/bar_tabs.dart';
+import 'package:one_org_staff/features/BottomBar/bottom_bar_editor.dart';
 import 'package:one_org_staff/features/BottomBar/bottom_menu.dart';
 import 'package:one_org_staff/app/swipe_back_detector.dart';
 import 'package:one_org_staff/app/tab_back.dart';
@@ -151,6 +153,28 @@ class _LandingPageState extends State<LandingPage> {
 
   AppAccess get _access => AppAccess(_profile);
 
+  /// The user's own phone-bar tabs (Profile → Bottom bar).
+  final _barTabs = BarTabs();
+
+  List<AppItem> get _barItems => resolveBarTabs(
+    saved: _barTabs.saved,
+    defaults: _access.phoneBar,
+    candidates: _access.barCandidates,
+  );
+
+  void _barTabsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _editBottomBar() => SubPage.push(
+    context,
+    BottomBarEditorPage(
+      tabs: _barTabs,
+      defaults: _access.phoneBar,
+      candidates: _access.barCandidates,
+    ),
+  );
+
   /// A new key per branch, so a branch switch reloads the Updates stack.
   GlobalKey _updatesKey = GlobalKey();
 
@@ -186,6 +210,7 @@ class _LandingPageState extends State<LandingPage> {
     widget.branchController?.addListener(_branchChanged);
     // Back to the front on a new day: a new greeting, maybe a reminder.
     _lifecycle = AppLifecycleListener(onResume: _onResume);
+    _barTabs.addListener(_barTabsChanged);
     unawaited(_loadProfile());
 
     final notifications = widget.notificationsController;
@@ -213,6 +238,9 @@ class _LandingPageState extends State<LandingPage> {
   @override
   void dispose() {
     widget.branchController?.removeListener(_branchChanged);
+    _barTabs
+      ..removeListener(_barTabsChanged)
+      ..dispose();
     _lifecycle.dispose();
     _today?.dispose();
     _countdownTimer?.cancel();
@@ -363,6 +391,7 @@ class _LandingPageState extends State<LandingPage> {
       final profile = await widget.controller.loadCurrentUserProfile();
       if (!mounted) return;
       setState(() => _profile = profile);
+      unawaited(_barTabs.load(profile.id));
       unawaited(_loadProfileGaps(profile));
       unawaited(_maybeStartTour(profile.id));
       unawaited(_loadGreeting());
@@ -762,6 +791,7 @@ class _LandingPageState extends State<LandingPage> {
                     remove: widget.controller.removePasskey,
                   ),
             onStartTour: _startTour,
+            onEditBottomBar: _editBottomBar,
             onGapsChanged: (gaps) {
               if (mounted) setState(() => _profileGaps = gaps);
             },
@@ -1255,8 +1285,13 @@ class _LandingPageState extends State<LandingPage> {
 
   Widget _buildBottomMenu(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final bar = _access.phoneBar;
-    final tabs = [_homeTab, for (final item in bar) _tabOf(item), _profileTab];
+    final bar = _barItems;
+    // A pushed page has no tab of its own (-1): its button opens it on top.
+    final tabs = [
+      _homeTab,
+      for (final item in bar) pushedItems.contains(item) ? -1 : _tabOf(item),
+      _profileTab,
+    ];
     final unread = widget.notificationsController?.unreadCount ?? 0;
     return BottomMenu(
       items: [
@@ -1285,7 +1320,8 @@ class _LandingPageState extends State<LandingPage> {
         ),
       ],
       selectedIndex: tabs.indexOf(_selectedIndex),
-      onSelected: (index) => _openTab(tabs[index]),
+      onSelected: (index) =>
+          tabs[index] < 0 ? _openItem(bar[index - 1]) : _openTab(tabs[index]),
     );
   }
 
