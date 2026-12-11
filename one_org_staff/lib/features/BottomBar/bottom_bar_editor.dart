@@ -264,8 +264,34 @@ class _BottomBarEditorPageState extends State<BottomBarEditorPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final colors = appColorsOf(context);
+    const small = ButtonStyle(
+      visualDensity: VisualDensity.compact,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: WidgetStatePropertyAll(Size(0, 32)),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
+      textStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+    );
     return SubPage(
       title: l.barTitle,
+      actions: [
+        if (!listEquals(_draft, _defaults))
+          TextButton(
+            key: const ValueKey('bar-reset'),
+            style: small,
+            onPressed: () => _change(_defaults),
+            child: Text(l.reset),
+          ),
+        const SizedBox(width: 4),
+        FilledButton(
+          key: const ValueKey('bar-done'),
+          style: small,
+          onPressed: listEquals(_draft, _start) ? null : _done,
+          child: Text(l.done),
+        ),
+        const SizedBox(width: 12),
+      ],
       body: Column(
         children: [
           Expanded(
@@ -277,29 +303,12 @@ class _BottomBarEditorPageState extends State<BottomBarEditorPage> {
             flex: 2,
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _picked == null ? l.barHint : l.barPickSlot,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: colors.mutedText),
-                    ),
-                  ),
-                  if (!listEquals(_draft, _defaults))
-                    TextButton(
-                      key: const ValueKey('bar-reset'),
-                      onPressed: () => _change(_defaults),
-                      child: Text(l.reset),
-                    ),
-                  const SizedBox(width: 4),
-                  FilledButton(
-                    key: const ValueKey('bar-done'),
-                    onPressed: listEquals(_draft, _start) ? null : _done,
-                    child: Text(l.done),
-                  ),
-                ],
+              child: Text(
+                _picked == null ? l.barHint : l.barPickSlot,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.mutedText),
               ),
             ),
           ),
