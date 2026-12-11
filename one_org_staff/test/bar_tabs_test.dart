@@ -89,32 +89,111 @@ void main() {
     expect(again.saved, isNull);
   });
 
-  testWidgets('editor adds and removes tabs', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final tabs = BarTabs();
-    await tabs.load(1);
-    await tester.pumpWidget(
-      _app(
-        BottomBarEditorPage(
-          tabs: tabs,
-          defaults: _defaults,
-          candidates: _candidates,
+  group('editor', () {
+    late BarTabs tabs;
+
+    Future<void> open(WidgetTester tester, {List<AppItem>? saved}) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      tabs = BarTabs();
+      await tabs.load(1);
+      if (saved != null) await tabs.save(saved);
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => BottomBarEditorPage(
+                    tabs: tabs,
+                    defaults: _defaults,
+                    candidates: _candidates,
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
         ),
-      ),
-    );
-    expect(find.text('2 of 4 tabs'), findsOneWidget);
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(find.byTooltip('Add').first);
-    await tester.pump();
-    expect(tabs.saved, ['lessons', 'myClass', 'grades']);
-    expect(find.text('Reset'), findsOneWidget);
+    Finder app(AppItem item) => find.byKey(ValueKey('bar-app-${item.name}'));
+    Finder slot(int i) => find.byKey(ValueKey('bar-slot-$i'));
+    final done = find.byKey(const ValueKey('bar-done'));
 
-    await tester.tap(find.byTooltip('Remove from the bar').first);
-    await tester.pump();
-    expect(tabs.saved, ['myClass', 'grades']);
+    Future<void> drag(WidgetTester tester, Finder from, Offset to) async {
+      final finger = await tester.startGesture(tester.getCenter(from));
+      await tester.pump(const Duration(milliseconds: 300));
+      await finger.moveTo(to - const Offset(0, 30));
+      await tester.pump();
+      await finger.moveTo(to);
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(find.text('Reset'));
-    await tester.pump();
-    expect(tabs.saved, isNull);
+    testWidgets('nothing is saved before Done', (tester) async {
+      await open(tester);
+      await tester.tap(app(AppItem.grades));
+      await tester.pump();
+      expect(app(AppItem.grades), findsNothing);
+      expect(tabs.saved, isNull);
+
+      await tester.tap(done);
+      await tester.pumpAndSettle();
+      expect(tabs.saved, ['lessons', 'myClass', 'grades']);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('an app dragged onto a tab replaces it', (tester) async {
+      await open(tester);
+      await drag(tester, app(AppItem.calendar), tester.getCenter(slot(0)));
+      await tester.tap(done);
+      await tester.pumpAndSettle();
+      expect(tabs.saved, ['calendar', 'myClass']);
+    });
+
+    testWidgets('tabs reorder, and leave when dragged out', (tester) async {
+      await open(tester);
+      await drag(tester, slot(1), tester.getCenter(slot(0)));
+      await drag(tester, slot(1), const Offset(200, 200));
+      await tester.tap(done);
+      await tester.pumpAndSettle();
+      expect(tabs.saved, ['myClass']);
+    });
+
+    testWidgets('a full bar asks which tab to replace', (tester) async {
+      await open(tester);
+      await tester.tap(app(AppItem.grades));
+      await tester.pump();
+      await tester.tap(app(AppItem.calendar));
+      await tester.pump();
+      await tester.tap(app(AppItem.colleagues));
+      await tester.pump();
+      expect(
+        find.text('The bar is full: tap the tab to replace.'),
+        findsOneWidget,
+      );
+      await tester.tap(slot(1));
+      await tester.pump();
+      await tester.tap(done);
+      await tester.pumpAndSettle();
+      expect(tabs.saved, ['lessons', 'colleagues', 'grades', 'calendar']);
+    });
+
+    testWidgets('Reset then Done goes back to the defaults', (tester) async {
+      await open(tester, saved: [AppItem.grades]);
+      await tester.tap(find.byKey(const ValueKey('bar-reset')));
+      await tester.pump();
+      expect(tabs.saved, ['grades']);
+      await tester.tap(done);
+      await tester.pumpAndSettle();
+      expect(tabs.saved, isNull);
+    });
   });
 }

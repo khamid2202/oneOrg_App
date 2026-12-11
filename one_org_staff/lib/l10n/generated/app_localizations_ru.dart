@@ -3039,28 +3039,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get barHint =>
-      'Вкладки между «Главной» и «Профилем». Перетащите, чтобы изменить порядок.';
-
-  @override
-  String barCount(int count, int max) {
-    return '$count из $max вкладок';
-  }
-
-  @override
-  String get barReset => 'Сбросить';
-
-  @override
-  String get barRemove => 'Убрать с панели';
-
-  @override
-  String get barAdd => 'Добавить на панель';
-
-  @override
-  String get barAddOne => 'Добавить';
-
-  @override
-  String get barFull =>
-      'Панель заполнена. Уберите вкладку, чтобы добавить другую.';
+      'Удерживайте раздел и перетащите на панель или нажмите на него. Нажмите на вкладку, чтобы убрать её.';
 
   @override
   String get barRowHint => 'Выберите вкладки';
@@ -3071,4 +3050,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get whatsNewBarBody =>
       'Выберите, какие разделы будут между «Главной» и «Профилем»: Профиль → Нижняя панель.';
+
+  @override
+  String get barPickSlot =>
+      'Панель заполнена: нажмите на вкладку, которую нужно заменить.';
 }

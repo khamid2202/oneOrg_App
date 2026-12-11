@@ -2996,28 +2996,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get barHint =>
-      'Bosh sahifa va Profil orasidagi bo‘limlar. Tartibini o‘zgartirish uchun suring.';
-
-  @override
-  String barCount(int count, int max) {
-    return '$count / $max bo‘lim';
-  }
-
-  @override
-  String get barReset => 'Qaytarish';
-
-  @override
-  String get barRemove => 'Paneldan olib tashlash';
-
-  @override
-  String get barAdd => 'Panelga qo‘shish';
-
-  @override
-  String get barAddOne => 'Qo‘shish';
-
-  @override
-  String get barFull =>
-      'Panel to‘lgan. Boshqasini qo‘shish uchun bittasini olib tashlang.';
+      'Bo‘limni bosib turib panelga suring yoki ustiga bosing. Olib tashlash uchun paneldagi bo‘limni bosing.';
 
   @override
   String get barRowHint => 'Bo‘limlarni tanlang';
@@ -3028,4 +3007,7 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get whatsNewBarBody =>
       'Bosh sahifa va Profil orasida qaysi bo‘limlar turishini tanlang: Profil → Pastki panel.';
+
+  @override
+  String get barPickSlot => 'Panel to‘lgan: almashtiriladigan bo‘limni bosing.';
 }

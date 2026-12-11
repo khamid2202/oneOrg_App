@@ -5479,44 +5479,8 @@ abstract class AppLocalizations {
   /// No description provided for @barHint.
   ///
   /// In en, this message translates to:
-  /// **'The tabs between Home and Profile. Drag to reorder.'**
+  /// **'Hold an app and drag it into the bar, or tap it. Tap a tab to remove it.'**
   String get barHint;
-
-  /// No description provided for @barCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of {max} tabs'**
-  String barCount(int count, int max);
-
-  /// No description provided for @barReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get barReset;
-
-  /// No description provided for @barRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from the bar'**
-  String get barRemove;
-
-  /// No description provided for @barAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to the bar'**
-  String get barAdd;
-
-  /// No description provided for @barAddOne.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get barAddOne;
-
-  /// No description provided for @barFull.
-  ///
-  /// In en, this message translates to:
-  /// **'The bar is full. Remove a tab to add another.'**
-  String get barFull;
 
   /// No description provided for @barRowHint.
   ///
@@ -5535,6 +5499,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose which apps sit between Home and Profile in Profile → Bottom bar.'**
   String get whatsNewBarBody;
+
+  /// No description provided for @barPickSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'The bar is full: tap the tab to replace.'**
+  String get barPickSlot;
 }
 
 class _AppLocalizationsDelegate

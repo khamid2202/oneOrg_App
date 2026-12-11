@@ -1732,24 +1732,9 @@
     }
   },
   "barTitle": "Bottom bar",
-  "barHint": "The tabs between Home and Profile. Drag to reorder.",
-  "barCount": "{count} of {max} tabs",
-  "@barCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "barReset": "Reset",
-  "barRemove": "Remove from the bar",
-  "barAdd": "Add to the bar",
-  "barAddOne": "Add",
-  "barFull": "The bar is full. Remove a tab to add another.",
+  "barHint": "Hold an app and drag it into the bar, or tap it. Tap a tab to remove it.",
   "barRowHint": "Choose your tabs",
   "whatsNewBarTitle": "Your own bottom bar",
-  "whatsNewBarBody": "Choose which apps sit between Home and Profile in Profile → Bottom bar."
+  "whatsNewBarBody": "Choose which apps sit between Home and Profile in Profile → Bottom bar.",
+  "barPickSlot": "The bar is full: tap the tab to replace."
 }

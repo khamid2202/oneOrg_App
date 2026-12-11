@@ -70,7 +70,7 @@ class BottomMenu extends StatelessWidget {
                   for (var index = 0; index < items.length; index++)
                     Expanded(
                       key: items[index].targetKey,
-                      child: _BottomMenuButton(
+                      child: BottomMenuButton(
                         item: items[index],
                         isSelected: index == selectedIndex,
                         onTap: () => onSelected(index),
@@ -95,8 +95,10 @@ class BottomMenu extends StatelessWidget {
   }
 }
 
-class _BottomMenuButton extends StatelessWidget {
-  const _BottomMenuButton({
+/// One button of the bar; the Bottom bar editor draws its demo with it too.
+class BottomMenuButton extends StatelessWidget {
+  const BottomMenuButton({
+    super.key,
     required this.item,
     required this.isSelected,
     required this.onTap,

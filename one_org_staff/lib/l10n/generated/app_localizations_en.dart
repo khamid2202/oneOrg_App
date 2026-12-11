@@ -3043,27 +3043,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get barTitle => 'Bottom bar';
 
   @override
-  String get barHint => 'The tabs between Home and Profile. Drag to reorder.';
-
-  @override
-  String barCount(int count, int max) {
-    return '$count of $max tabs';
-  }
-
-  @override
-  String get barReset => 'Reset';
-
-  @override
-  String get barRemove => 'Remove from the bar';
-
-  @override
-  String get barAdd => 'Add to the bar';
-
-  @override
-  String get barAddOne => 'Add';
-
-  @override
-  String get barFull => 'The bar is full. Remove a tab to add another.';
+  String get barHint =>
+      'Hold an app and drag it into the bar, or tap it. Tap a tab to remove it.';
 
   @override
   String get barRowHint => 'Choose your tabs';
@@ -3074,4 +3055,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatsNewBarBody =>
       'Choose which apps sit between Home and Profile in Profile → Bottom bar.';
+
+  @override
+  String get barPickSlot => 'The bar is full: tap the tab to replace.';
 }
