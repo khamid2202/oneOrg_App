@@ -186,14 +186,25 @@ void main() {
       expect(tabs.saved, ['lessons', 'colleagues', 'grades', 'calendar']);
     });
 
-    testWidgets('Reset then Done goes back to the defaults', (tester) async {
+    testWidgets('Reset applies at once, then both buttons go', (tester) async {
+      final reset = find.byKey(const ValueKey('bar-reset'));
       await open(tester, saved: [AppItem.grades]);
-      await tester.tap(find.byKey(const ValueKey('bar-reset')));
+      expect(reset, findsNothing);
+      expect(done, findsNothing);
+
+      await tester.tap(app(AppItem.calendar));
       await tester.pump();
-      expect(tabs.saved, ['grades']);
-      await tester.tap(done);
-      await tester.pumpAndSettle();
+      expect(done, findsOneWidget);
+      await tester.tap(reset);
+      await tester.pump();
       expect(tabs.saved, isNull);
+      expect(reset, findsNothing);
+      expect(done, findsNothing);
+
+      await tester.tap(app(AppItem.calendar));
+      await tester.pump();
+      expect(reset, findsOneWidget);
+      expect(done, findsOneWidget);
     });
   });
 }

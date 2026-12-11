@@ -35,7 +35,8 @@ class BottomBarEditorPage extends StatefulWidget {
 }
 
 class _BottomBarEditorPageState extends State<BottomBarEditorPage> {
-  late final List<AppItem> _start = resolveBarTabs(
+  /// The bar as saved; Reset and Done show only while the draft differs.
+  late List<AppItem> _start = resolveBarTabs(
     saved: widget.tabs.saved,
     defaults: widget.defaults,
     candidates: widget.candidates,
@@ -73,6 +74,13 @@ class _BottomBarEditorPageState extends State<BottomBarEditorPage> {
   void _tapTab(AppItem item, int slot) {
     final picked = _picked;
     picked == null ? _remove(item) : _place(picked, slot);
+  }
+
+  /// Back to the default tabs, at once.
+  void _reset() {
+    unawaited(widget.tabs.save(null));
+    _start = _defaults;
+    _change(_defaults);
   }
 
   void _done() {
@@ -276,20 +284,21 @@ class _BottomBarEditorPageState extends State<BottomBarEditorPage> {
     return SubPage(
       title: l.barTitle,
       actions: [
-        if (!listEquals(_draft, _defaults))
+        if (!listEquals(_draft, _start)) ...[
           TextButton(
             key: const ValueKey('bar-reset'),
             style: small,
-            onPressed: () => _change(_defaults),
+            onPressed: _reset,
             child: Text(l.reset),
           ),
-        const SizedBox(width: 4),
-        FilledButton(
-          key: const ValueKey('bar-done'),
-          style: small,
-          onPressed: listEquals(_draft, _start) ? null : _done,
-          child: Text(l.done),
-        ),
+          const SizedBox(width: 4),
+          FilledButton(
+            key: const ValueKey('bar-done'),
+            style: small,
+            onPressed: _done,
+            child: Text(l.done),
+          ),
+        ],
         const SizedBox(width: 12),
       ],
       body: Column(
