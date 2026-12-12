@@ -12,6 +12,19 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-12 — Chats with parents and absence reports
+
+- **Version 1.0.14 (build 19)** in `pubspec.yaml`, for this release.
+- **Chats with parents** (`features/parents/`): class teachers and parents write to each other about a student, with emojis and photos. A chat can be muted. Needs the server's `/chat` routes.
+- **Absences from parents**: what families reported (dates, reason, note), "Mark as seen", and a way to write to the parents from a report.
+- New dependency: `image_picker`. iOS asks for the camera and photos only when a photo is sent.
+- **Lesson agenda**: plan objectives from any week on a lesson, then mark them done.
+- **Bottom bar**: pick and order the tabs between Home and Profile (Profile → Bottom bar).
+- **Lessons**: department tasks sit in their own band between lessons.
+- **Profile completeness**: a red ! on the Profile tab and a nudge while the photo, phone or email is missing.
+
+---
+
 ## 2026-12-07 — Make and edit annual plans in the app
 
 - **Version 1.0.13 (build 18)** in `pubspec.yaml`, for this release.
