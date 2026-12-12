@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -85,6 +86,36 @@ class ApiClient {
         )
         .timeout(_timeout);
     return _decode(response);
+  }
+
+  /// One file with [fields], as `multipart/form-data`.
+  Future<dynamic> upload(
+    String path,
+    Map<String, String> fields,
+    List<int> file, {
+    required String filename,
+  }) async {
+    final request = http.MultipartRequest('POST', _uri(path, null))
+      ..headers.addAll((await _headers())..remove('Content-Type'))
+      ..fields.addAll(fields)
+      ..files.add(
+        http.MultipartFile.fromBytes('file', file, filename: filename),
+      );
+    // A photo takes longer than JSON on a slow connection.
+    final response = await _client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 90));
+    return _decode(response);
+  }
+
+  /// A file that needs the login, like a photo in a chat.
+  Future<Uint8List> bytes(String path) async {
+    final response = await _client
+        .get(_uri(path, null), headers: await _headers())
+        .timeout(const Duration(seconds: 60));
+    if (response.statusCode != 200) _decode(response);
+    return response.bodyBytes;
   }
 
   Future<dynamic> put(String path, [Object? body]) async {

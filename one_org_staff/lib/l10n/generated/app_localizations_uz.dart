@@ -3010,4 +3010,130 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get barPickSlot => 'Panel to‘lgan: almashtiriladigan bo‘limni bosing.';
+
+  @override
+  String get parentsChats => 'Ota-onalar bilan yozishma';
+
+  @override
+  String get chatNone => 'Yozishmalar yoʻq.';
+
+  @override
+  String get chatStart => 'Hali xabar yoʻq';
+
+  @override
+  String get chatTeacher => 'sinf rahbari';
+
+  @override
+  String get chatMother => 'onasi';
+
+  @override
+  String get chatFather => 'otasi';
+
+  @override
+  String get chatParent => 'ota-ona';
+
+  @override
+  String get chatHint => 'Xabar';
+
+  @override
+  String get chatSend => 'Yuborish';
+
+  @override
+  String get chatNotSent => 'Yuborilmadi.';
+
+  @override
+  String get chatTapRetry => 'Qayta yuborish uchun bosing.';
+
+  @override
+  String get chatMute => 'Bildirishnomani oʻchirish';
+
+  @override
+  String get chatUnmute => 'Bildirishnomani yoqish';
+
+  @override
+  String get chatMuted => 'Bu yozishmadan bildirishnoma kelmaydi.';
+
+  @override
+  String get chatUnmuted => 'Bu yozishmadan bildirishnoma keladi.';
+
+  @override
+  String get chatAbout =>
+      'Bu yozishmani oʻquvchining ota-onasi va sinf rahbarlari koʻradi. Keyingi sinf rahbari ham shu xabarlarni koʻradi.';
+
+  @override
+  String get absenceReports => 'Kelmaydigan oʻquvchilar';
+
+  @override
+  String get absenceNone => 'Ota-onalar hech narsa xabar qilmagan.';
+
+  @override
+  String get absenceSick => 'Kasallik';
+
+  @override
+  String get absenceFamily => 'Oilaviy sabab';
+
+  @override
+  String get absenceTravel => 'Safar';
+
+  @override
+  String get absenceOther => 'Boshqa';
+
+  @override
+  String get absenceConfirm => 'Koʻrdim';
+
+  @override
+  String absenceSeenBy(String name) {
+    return 'Koʻrdi: $name';
+  }
+
+  @override
+  String absenceDays(int count) {
+    return '$count kun';
+  }
+
+  @override
+  String get absenceReportedBy => 'Xabar bergan';
+
+  @override
+  String get absenceReportedAt => 'Xabar vaqti';
+
+  @override
+  String get absenceDates => 'Sana';
+
+  @override
+  String get absenceReason => 'Sabab';
+
+  @override
+  String get absenceNote => 'Ota-ona izohi';
+
+  @override
+  String get absenceStatus => 'Sinf rahbari';
+
+  @override
+  String get absenceNotSeen => 'Hali koʻrmagan';
+
+  @override
+  String get absencePhones => 'Telefon raqamlari';
+
+  @override
+  String get absenceChat => 'Ota-onaga yozish';
+
+  @override
+  String get chatEmojis => 'Emojilar';
+
+  @override
+  String get chatKeyboard => 'Klaviatura';
+
+  @override
+  String get chatPhoto => 'Rasm';
+
+  @override
+  String get chatCamera => 'Suratga olish';
+
+  @override
+  String get chatGallery => 'Galereyadan tanlash';
+
+  @override
+  String get chatNoPhotoAccess =>
+      'Kamera yoki rasmlar ochilmadi. Telefon sozlamalarida ruxsat bering.';
 }

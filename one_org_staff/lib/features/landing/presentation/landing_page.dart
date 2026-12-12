@@ -64,6 +64,8 @@ import 'package:one_org_staff/features/departments/my_department_page.dart';
 import 'package:one_org_staff/features/fundings/fundings_page.dart';
 import 'package:one_org_staff/features/lesson_analysis/lesson_analysis.dart';
 import 'package:one_org_staff/features/lesson_plans/annual_plans.dart';
+import 'package:one_org_staff/features/parents/absence_reports.dart';
+import 'package:one_org_staff/features/parents/parent_chats.dart';
 import 'package:one_org_staff/features/staff_points/staff_points_page.dart';
 import 'package:one_org_staff/features/substitutions/substitutions_page.dart';
 import 'package:one_org_staff/shared/staff_context.dart';
@@ -254,8 +256,29 @@ class _LandingPageState extends State<LandingPage> {
     if (widget.notificationsController == null || widget.pushService == null) {
       return;
     }
-    if (!mounted || _selectedIndex == _notificationsTab) return;
+    if (!mounted) return;
+    if (_openParentsPage(widget.pushService?.takeOpenedData())) return;
+    if (_selectedIndex == _notificationsTab) return;
     setState(() => _select(_notificationsTab));
+  }
+
+  /// A parent's message or reported absence opens its own page. False when
+  /// [data] is about something else.
+  bool _openParentsPage(Map<String, dynamic>? data, [String? type]) {
+    final api = widget.controller.api;
+    if (api == null || data == null) return false;
+    final personId = asInt(data['person_id']);
+    switch (type ?? data['type']) {
+      case 'chat' when personId != null:
+        // Tapped for the chat that is already on screen.
+        if (openParentChat == personId) return true;
+        SubPage.push(context, ParentChatPage(api: api, personId: personId));
+      case 'absence_report':
+        SubPage.push(context, AbsenceReportsPage(api: api));
+      default:
+        return false;
+    }
+    return true;
   }
 
   /// Switches to [tab], remembering where we came from. Going back to a tab
@@ -839,6 +862,7 @@ class _LandingPageState extends State<LandingPage> {
             pushService: push,
             bottomInset: _bottomMenuOverlaySpace,
             onOpenLesson: _openLesson,
+            onOpenOther: (n) => _openParentsPage(n.data, n.type),
           )
         : _selectedIndex == _myClassTab
         ? MyClassPage(
@@ -856,6 +880,7 @@ class _LandingPageState extends State<LandingPage> {
             shareDombit: widget.controller.api == null
                 ? null
                 : (groupId) => shareDombitPdf(widget.controller.api!, groupId),
+            parentsApi: widget.controller.api,
           )
         : PointReportPage(
             loadAcademicYears: widget.controller.loadAcademicYears,

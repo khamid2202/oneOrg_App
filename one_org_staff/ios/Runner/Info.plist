@@ -78,8 +78,8 @@
 		<string>tel</string>
 	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a photo to use as your profile picture.</string>
+	<string>Choose a photo for your profile picture or to send to a student's parents.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo to use as your profile picture.</string>
+	<string>Take a photo for your profile picture or to send to a student's parents.</string>
 </dict>
 </plist>

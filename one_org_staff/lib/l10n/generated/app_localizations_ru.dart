@@ -3054,4 +3054,137 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get barPickSlot =>
       'Панель заполнена: нажмите на вкладку, которую нужно заменить.';
+
+  @override
+  String get parentsChats => 'Переписка с родителями';
+
+  @override
+  String get chatNone => 'Переписок нет.';
+
+  @override
+  String get chatStart => 'Сообщений пока нет';
+
+  @override
+  String get chatTeacher => 'классный руководитель';
+
+  @override
+  String get chatMother => 'мама';
+
+  @override
+  String get chatFather => 'папа';
+
+  @override
+  String get chatParent => 'родитель';
+
+  @override
+  String get chatHint => 'Сообщение';
+
+  @override
+  String get chatSend => 'Отправить';
+
+  @override
+  String get chatNotSent => 'Не отправлено.';
+
+  @override
+  String get chatTapRetry => 'Нажмите, чтобы отправить ещё раз.';
+
+  @override
+  String get chatMute => 'Выключить уведомления';
+
+  @override
+  String get chatUnmute => 'Включить уведомления';
+
+  @override
+  String get chatMuted => 'Уведомления из этой переписки выключены.';
+
+  @override
+  String get chatUnmuted => 'Уведомления из этой переписки включены.';
+
+  @override
+  String get chatAbout =>
+      'Эту переписку видят родители ученика и классные руководители. Следующий классный руководитель тоже увидит эти сообщения.';
+
+  @override
+  String get absenceReports => 'Отсутствия от родителей';
+
+  @override
+  String get absenceNone => 'Родители ни о чём не сообщали.';
+
+  @override
+  String get absenceSick => 'Болезнь';
+
+  @override
+  String get absenceFamily => 'Семейные обстоятельства';
+
+  @override
+  String get absenceTravel => 'Поездка';
+
+  @override
+  String get absenceOther => 'Другое';
+
+  @override
+  String get absenceConfirm => 'Увидел(а)';
+
+  @override
+  String absenceSeenBy(String name) {
+    return 'Видел(а): $name';
+  }
+
+  @override
+  String absenceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get absenceReportedBy => 'Сообщил(а)';
+
+  @override
+  String get absenceReportedAt => 'Время сообщения';
+
+  @override
+  String get absenceDates => 'Даты';
+
+  @override
+  String get absenceReason => 'Причина';
+
+  @override
+  String get absenceNote => 'Комментарий родителя';
+
+  @override
+  String get absenceStatus => 'Классный руководитель';
+
+  @override
+  String get absenceNotSeen => 'Ещё не видел(а)';
+
+  @override
+  String get absencePhones => 'Телефоны';
+
+  @override
+  String get absenceChat => 'Написать родителям';
+
+  @override
+  String get chatEmojis => 'Эмодзи';
+
+  @override
+  String get chatKeyboard => 'Клавиатура';
+
+  @override
+  String get chatPhoto => 'Фото';
+
+  @override
+  String get chatCamera => 'Сделать фото';
+
+  @override
+  String get chatGallery => 'Выбрать из галереи';
+
+  @override
+  String get chatNoPhotoAccess =>
+      'Не удалось открыть камеру или фото. Разрешите доступ в настройках телефона.';
 }

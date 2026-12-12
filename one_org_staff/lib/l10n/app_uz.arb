@@ -913,5 +913,59 @@
   "barRowHint": "Bo‘limlarni tanlang",
   "whatsNewBarTitle": "O‘zingizning pastki panelingiz",
   "whatsNewBarBody": "Bosh sahifa va Profil orasida qaysi bo‘limlar turishini tanlang: Profil → Pastki panel.",
-  "barPickSlot": "Panel to‘lgan: almashtiriladigan bo‘limni bosing."
+  "barPickSlot": "Panel to‘lgan: almashtiriladigan bo‘limni bosing.",
+  "parentsChats": "Ota-onalar bilan yozishma",
+  "chatNone": "Yozishmalar yoʻq.",
+  "chatStart": "Hali xabar yoʻq",
+  "chatTeacher": "sinf rahbari",
+  "chatMother": "onasi",
+  "chatFather": "otasi",
+  "chatParent": "ota-ona",
+  "chatHint": "Xabar",
+  "chatSend": "Yuborish",
+  "chatNotSent": "Yuborilmadi.",
+  "chatTapRetry": "Qayta yuborish uchun bosing.",
+  "chatMute": "Bildirishnomani oʻchirish",
+  "chatUnmute": "Bildirishnomani yoqish",
+  "chatMuted": "Bu yozishmadan bildirishnoma kelmaydi.",
+  "chatUnmuted": "Bu yozishmadan bildirishnoma keladi.",
+  "chatAbout": "Bu yozishmani oʻquvchining ota-onasi va sinf rahbarlari koʻradi. Keyingi sinf rahbari ham shu xabarlarni koʻradi.",
+  "absenceReports": "Kelmaydigan oʻquvchilar",
+  "absenceNone": "Ota-onalar hech narsa xabar qilmagan.",
+  "absenceSick": "Kasallik",
+  "absenceFamily": "Oilaviy sabab",
+  "absenceTravel": "Safar",
+  "absenceOther": "Boshqa",
+  "absenceConfirm": "Koʻrdim",
+  "absenceSeenBy": "Koʻrdi: {name}",
+  "@absenceSeenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "absenceDays": "{count} kun",
+  "@absenceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceReportedBy": "Xabar bergan",
+  "absenceReportedAt": "Xabar vaqti",
+  "absenceDates": "Sana",
+  "absenceReason": "Sabab",
+  "absenceNote": "Ota-ona izohi",
+  "absenceStatus": "Sinf rahbari",
+  "absenceNotSeen": "Hali koʻrmagan",
+  "absencePhones": "Telefon raqamlari",
+  "absenceChat": "Ota-onaga yozish",
+  "chatEmojis": "Emojilar",
+  "chatKeyboard": "Klaviatura",
+  "chatPhoto": "Rasm",
+  "chatCamera": "Suratga olish",
+  "chatGallery": "Galereyadan tanlash",
+  "chatNoPhotoAccess": "Kamera yoki rasmlar ochilmadi. Telefon sozlamalarida ruxsat bering."
 }

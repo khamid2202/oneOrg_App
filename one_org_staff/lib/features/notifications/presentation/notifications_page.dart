@@ -18,6 +18,7 @@ class NotificationsPage extends StatefulWidget {
     required this.pushService,
     this.bottomInset = 0,
     this.onOpenLesson,
+    this.onOpenOther,
   });
 
   final NotificationsController controller;
@@ -26,6 +27,9 @@ class NotificationsPage extends StatefulWidget {
 
   /// Opens a lesson's sheet, for notifications about one.
   final void Function(int lessonId)? onOpenLesson;
+
+  /// Opens what any other notification is about, when it has a page.
+  final void Function(AppNotification notification)? onOpenOther;
 
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();
@@ -277,7 +281,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
               onTap: () {
                 controller.markAsRead(item.id);
                 final lesson = item.lessonId;
-                if (lesson != null) widget.onOpenLesson?.call(lesson);
+                if (lesson != null) {
+                  widget.onOpenLesson?.call(lesson);
+                } else {
+                  widget.onOpenOther?.call(item);
+                }
               },
             );
           },
@@ -419,6 +427,8 @@ class _NotificationTile extends StatelessWidget {
       case 'attendance':
       case 'attendance_reminder':
         return Icons.how_to_reg_rounded;
+      case 'absence_report':
+        return Icons.event_busy_rounded;
       case 'timetable':
       case 'lesson':
         return Icons.event_available_rounded;

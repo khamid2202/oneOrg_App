@@ -913,5 +913,59 @@
   "barRowHint": "Выберите вкладки",
   "whatsNewBarTitle": "Своя нижняя панель",
   "whatsNewBarBody": "Выберите, какие разделы будут между «Главной» и «Профилем»: Профиль → Нижняя панель.",
-  "barPickSlot": "Панель заполнена: нажмите на вкладку, которую нужно заменить."
+  "barPickSlot": "Панель заполнена: нажмите на вкладку, которую нужно заменить.",
+  "parentsChats": "Переписка с родителями",
+  "chatNone": "Переписок нет.",
+  "chatStart": "Сообщений пока нет",
+  "chatTeacher": "классный руководитель",
+  "chatMother": "мама",
+  "chatFather": "папа",
+  "chatParent": "родитель",
+  "chatHint": "Сообщение",
+  "chatSend": "Отправить",
+  "chatNotSent": "Не отправлено.",
+  "chatTapRetry": "Нажмите, чтобы отправить ещё раз.",
+  "chatMute": "Выключить уведомления",
+  "chatUnmute": "Включить уведомления",
+  "chatMuted": "Уведомления из этой переписки выключены.",
+  "chatUnmuted": "Уведомления из этой переписки включены.",
+  "chatAbout": "Эту переписку видят родители ученика и классные руководители. Следующий классный руководитель тоже увидит эти сообщения.",
+  "absenceReports": "Отсутствия от родителей",
+  "absenceNone": "Родители ни о чём не сообщали.",
+  "absenceSick": "Болезнь",
+  "absenceFamily": "Семейные обстоятельства",
+  "absenceTravel": "Поездка",
+  "absenceOther": "Другое",
+  "absenceConfirm": "Увидел(а)",
+  "absenceSeenBy": "Видел(а): {name}",
+  "@absenceSeenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "absenceDays": "{count, plural, one{{count} день} few{{count} дня} other{{count} дней}}",
+  "@absenceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceReportedBy": "Сообщил(а)",
+  "absenceReportedAt": "Время сообщения",
+  "absenceDates": "Даты",
+  "absenceReason": "Причина",
+  "absenceNote": "Комментарий родителя",
+  "absenceStatus": "Классный руководитель",
+  "absenceNotSeen": "Ещё не видел(а)",
+  "absencePhones": "Телефоны",
+  "absenceChat": "Написать родителям",
+  "chatEmojis": "Эмодзи",
+  "chatKeyboard": "Клавиатура",
+  "chatPhoto": "Фото",
+  "chatCamera": "Сделать фото",
+  "chatGallery": "Выбрать из галереи",
+  "chatNoPhotoAccess": "Не удалось открыть камеру или фото. Разрешите доступ в настройках телефона."
 }

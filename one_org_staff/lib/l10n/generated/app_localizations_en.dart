@@ -3058,4 +3058,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barPickSlot => 'The bar is full: tap the tab to replace.';
+
+  @override
+  String get parentsChats => 'Chats with parents';
+
+  @override
+  String get chatNone => 'No chats.';
+
+  @override
+  String get chatStart => 'No messages yet';
+
+  @override
+  String get chatTeacher => 'class teacher';
+
+  @override
+  String get chatMother => 'mother';
+
+  @override
+  String get chatFather => 'father';
+
+  @override
+  String get chatParent => 'parent';
+
+  @override
+  String get chatHint => 'Message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatNotSent => 'Not sent.';
+
+  @override
+  String get chatTapRetry => 'Tap to send again.';
+
+  @override
+  String get chatMute => 'Mute';
+
+  @override
+  String get chatUnmute => 'Unmute';
+
+  @override
+  String get chatMuted => 'This chat won’t notify you.';
+
+  @override
+  String get chatUnmuted => 'This chat will notify you.';
+
+  @override
+  String get chatAbout =>
+      'The student’s parents and class teachers see this chat. A later class teacher will see these messages too.';
+
+  @override
+  String get absenceReports => 'Absences from parents';
+
+  @override
+  String get absenceNone => 'Parents haven’t reported any absence.';
+
+  @override
+  String get absenceSick => 'Illness';
+
+  @override
+  String get absenceFamily => 'Family reasons';
+
+  @override
+  String get absenceTravel => 'Travel';
+
+  @override
+  String get absenceOther => 'Other';
+
+  @override
+  String get absenceConfirm => 'Mark as seen';
+
+  @override
+  String absenceSeenBy(String name) {
+    return 'Seen by $name';
+  }
+
+  @override
+  String absenceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get absenceReportedBy => 'Reported by';
+
+  @override
+  String get absenceReportedAt => 'Reported on';
+
+  @override
+  String get absenceDates => 'Dates';
+
+  @override
+  String get absenceReason => 'Reason';
+
+  @override
+  String get absenceNote => 'Parent’s note';
+
+  @override
+  String get absenceStatus => 'Class teacher';
+
+  @override
+  String get absenceNotSeen => 'Not seen yet';
+
+  @override
+  String get absencePhones => 'Phone numbers';
+
+  @override
+  String get absenceChat => 'Write to parents';
+
+  @override
+  String get chatEmojis => 'Emojis';
+
+  @override
+  String get chatKeyboard => 'Keyboard';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatCamera => 'Take a photo';
+
+  @override
+  String get chatGallery => 'Choose from gallery';
+
+  @override
+  String get chatNoPhotoAccess =>
+      'Couldn’t open the camera or photos. Allow it in the phone’s settings.';
 }

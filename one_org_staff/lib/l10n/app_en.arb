@@ -1736,5 +1736,59 @@
   "barRowHint": "Choose your tabs",
   "whatsNewBarTitle": "Your own bottom bar",
   "whatsNewBarBody": "Choose which apps sit between Home and Profile in Profile → Bottom bar.",
-  "barPickSlot": "The bar is full: tap the tab to replace."
+  "barPickSlot": "The bar is full: tap the tab to replace.",
+  "parentsChats": "Chats with parents",
+  "chatNone": "No chats.",
+  "chatStart": "No messages yet",
+  "chatTeacher": "class teacher",
+  "chatMother": "mother",
+  "chatFather": "father",
+  "chatParent": "parent",
+  "chatHint": "Message",
+  "chatSend": "Send",
+  "chatNotSent": "Not sent.",
+  "chatTapRetry": "Tap to send again.",
+  "chatMute": "Mute",
+  "chatUnmute": "Unmute",
+  "chatMuted": "This chat won’t notify you.",
+  "chatUnmuted": "This chat will notify you.",
+  "chatAbout": "The student’s parents and class teachers see this chat. A later class teacher will see these messages too.",
+  "absenceReports": "Absences from parents",
+  "absenceNone": "Parents haven’t reported any absence.",
+  "absenceSick": "Illness",
+  "absenceFamily": "Family reasons",
+  "absenceTravel": "Travel",
+  "absenceOther": "Other",
+  "absenceConfirm": "Mark as seen",
+  "absenceSeenBy": "Seen by {name}",
+  "@absenceSeenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "absenceDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@absenceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceReportedBy": "Reported by",
+  "absenceReportedAt": "Reported on",
+  "absenceDates": "Dates",
+  "absenceReason": "Reason",
+  "absenceNote": "Parent’s note",
+  "absenceStatus": "Class teacher",
+  "absenceNotSeen": "Not seen yet",
+  "absencePhones": "Phone numbers",
+  "absenceChat": "Write to parents",
+  "chatEmojis": "Emojis",
+  "chatKeyboard": "Keyboard",
+  "chatPhoto": "Photo",
+  "chatCamera": "Take a photo",
+  "chatGallery": "Choose from gallery",
+  "chatNoPhotoAccess": "Couldn’t open the camera or photos. Allow it in the phone’s settings."
 }

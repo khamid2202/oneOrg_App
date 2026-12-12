@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:firebase_core/firebase_core.dart';
@@ -6,6 +7,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../parents/parent_chats.dart' show openParentChat;
 
 /// Handles a push that arrives while the app is not running.
 ///
@@ -177,7 +180,26 @@ class PushService extends ChangeNotifier {
     return requested;
   }
 
-  void _requestOpenInbox() {
+  /// What the tapped push is about (`type`, `person_id`…).
+  Map<String, dynamic>? _openedData;
+
+  Map<String, dynamic>? takeOpenedData() {
+    final data = _openedData;
+    _openedData = null;
+    return data;
+  }
+
+  static Map<String, dynamic>? _payloadData(String? payload) {
+    try {
+      final data = jsonDecode(payload ?? '');
+      return data is Map ? Map<String, dynamic>.from(data) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _requestOpenInbox([Map<String, dynamic>? data]) {
+    _openedData = data;
     _openInboxRequested = true;
     onNotificationOpened?.call();
   }
@@ -222,7 +244,7 @@ class PushService extends ChangeNotifier {
 
       _foregroundSub = FirebaseMessaging.onMessage.listen(_handleForeground);
       _openedSub = FirebaseMessaging.onMessageOpenedApp.listen(
-        (_) => _requestOpenInbox(),
+        (message) => _requestOpenInbox(message.data),
       );
 
       // A push that cold-started the app is not delivered through the stream
@@ -230,7 +252,7 @@ class PushService extends ChangeNotifier {
       final launchMessage = await FirebaseMessaging.instance
           .getInitialMessage();
       if (launchMessage != null) {
-        _requestOpenInbox();
+        _requestOpenInbox(launchMessage.data);
       }
     } catch (error) {
       // Usually no google-services.json / GoogleService-Info.plist in this
@@ -258,7 +280,8 @@ class PushService extends ChangeNotifier {
           requestSoundPermission: false,
         ),
       ),
-      onDidReceiveNotificationResponse: (_) => _requestOpenInbox(),
+      onDidReceiveNotificationResponse: (response) =>
+          _requestOpenInbox(_payloadData(response.payload)),
     );
 
     if (!kIsWeb && Platform.isAndroid) {
@@ -400,12 +423,19 @@ class PushService extends ChangeNotifier {
 
     final notification = message.notification;
     if (notification == null) return;
+    // The message is already in front of the teacher.
+    if (message.data['type'] == 'chat' &&
+        openParentChat != null &&
+        '${message.data['person_id']}' == '$openParentChat') {
+      return;
+    }
 
     await _local.show(
       id: notification.hashCode,
       title: notification.title,
       body: notification.body,
       notificationDetails: _androidDetails,
+      payload: jsonEncode(message.data),
     );
   }
 
