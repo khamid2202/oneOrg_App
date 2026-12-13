@@ -1,0 +1,112 @@
+# Every push to main: test, build and upload the Android app to Google Play's
+# closed testing. Only the testers get it, until someone promotes the release in
+# Play Console. Setup and secrets: one_org_staff/README.md,
+# "Automatic release".
+#
+# This repository is public, so this must never run for pull requests, and the
+# built app and signing files must never be saved as workflow artifacts.
+name: Android release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '**/.DS_Store'
+      - 'one_org_staff/docs/**'
+      - 'one_org_staff/ios/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, and never stop one halfway through its upload.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.41.7'
+
+defaults:
+  run:
+    working-directory: one_org_staff
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+
+  release:
+    needs: test
+    # A manual run from another branch must not be released.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter pub get --enforce-lockfile
+
+      # Without these files Gradle would quietly sign with debug keys, and leave
+      # push notifications out of the app.
+      - name: Add the signing files
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+          GOOGLE_SERVICES: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+          PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          for name in KEYSTORE_BASE64 KEY_PROPERTIES GOOGLE_SERVICES PLAY_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret behind $name is missing. See README, Automatic release."
+              exit 1
+            fi
+          done
+          # GitHub hides the whole secret in logs; hide each password too.
+          while IFS='=' read -r key value; do
+            case "$key" in *Password) echo "::add-mask::$value" ;; esac
+          done <<< "$KEY_PROPERTIES"
+          umask 077
+          # storeFile in the secret is a path on the Mac it came from.
+          printf '%s\n' "$KEY_PROPERTIES" | grep -v '^storeFile=' > android/key.properties
+          echo "storeFile=$RUNNER_TEMP/upload-keystore.jks" >> android/key.properties
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          printf '%s' "$GOOGLE_SERVICES" > android/app/google-services.json
+
+      # Play takes each build number once. Builds made by hand stay below 100.
+      - name: Build the app bundle
+        run: flutter build appbundle --release --build-number=$((100 + GITHUB_RUN_NUMBER))
+
+      - name: Remove the signing files
+        if: always()
+        run: rm -f android/key.properties android/app/google-services.json "$RUNNER_TEMP/upload-keystore.jks"
+
+      - name: Upload to closed testing
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.oneorg.staff
+          releaseFiles: one_org_staff/build/app/outputs/bundle/release/app-release.aab
+          # Play's name for the standard closed testing track. A closed track
+          # you created yourself goes by the name you gave it.
+          track: alpha
+          status: completed
