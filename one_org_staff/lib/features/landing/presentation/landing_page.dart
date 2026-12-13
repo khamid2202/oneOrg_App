@@ -67,6 +67,8 @@ import 'package:one_org_staff/features/staff_points/staff_points_page.dart';
 import 'package:one_org_staff/features/substitutions/substitutions_page.dart';
 import 'package:one_org_staff/features/student_traits/student_traits_page.dart';
 import 'package:one_org_staff/features/Profile/sessions_section.dart';
+import 'package:one_org_staff/features/drill/drill_alarm.dart';
+import 'package:one_org_staff/features/drill/drill_page.dart';
 import 'package:one_org_staff/features/landing/application/phone_bar_store.dart';
 import 'package:one_org_staff/features/landing/presentation/phone_bar_editor.dart';
 import 'package:one_org_staff/shared/staff_context.dart';
@@ -200,6 +202,7 @@ class _LandingPageState extends State<LandingPage> {
     }
     if (push != null) {
       push.onNotificationOpened = _openNotificationsTab;
+      push.onDrill = _checkDrill;
     }
 
     // Deferred a frame: the ask needs a mounted `Scaffold` for the snackbar it
@@ -211,6 +214,8 @@ class _LandingPageState extends State<LandingPage> {
         // Cold-started by tapping a push — the inbox is what they asked for.
         _openNotificationsTab();
       }
+      push?.consumeDrillRequest();
+      unawaited(_checkDrill());
       _askForNotificationPermission();
     });
   }
@@ -225,6 +230,7 @@ class _LandingPageState extends State<LandingPage> {
     _today?.dispose();
     _countdownTimer?.cancel();
     widget.pushService?.onNotificationOpened = null;
+    widget.pushService?.onDrill = null;
     widget.notificationsController?.stop();
     super.dispose();
   }
@@ -443,7 +449,47 @@ class _LandingPageState extends State<LandingPage> {
 
   String? _greetingDay;
 
+  /// Whether the drill alarm screen is up.
+  bool _drillShown = false;
+
+  /// Shows the alarm screen while a drill runs that this person hasn't
+  /// answered; silences the phone once there's none. On start, resume, a
+  /// drill push and a tap on the alarm, so a missed push still shows it.
+  Future<void> _checkDrill() async {
+    widget.pushService?.consumeDrillRequest();
+    final api = widget.controller.api;
+    if (api == null || _drillShown) return;
+    final drills = DrillApi(api);
+    final ({Drill? drill, bool acked}) now;
+    try {
+      now = await drills.active();
+    } catch (_) {
+      return;
+    }
+    final local = widget.pushService?.localNotifications;
+    Future<void> silence() async {
+      if (local != null) await DrillAlarm.stop(local);
+    }
+
+    final drill = now.drill;
+    if (drill == null || now.acked) {
+      await silence();
+      return;
+    }
+    if (!mounted || _drillShown) return;
+    _drillShown = true;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) =>
+            DrillAlarmScreen(api: drills, drill: drill, silence: silence),
+      ),
+    );
+    _drillShown = false;
+  }
+
   void _onResume() {
+    unawaited(_checkDrill());
     if (_profile == null) return;
     if (_greetingDay != isoDay(DateTime.now())) unawaited(_loadGreeting());
     unawaited(_remindToday());
@@ -1058,7 +1104,8 @@ class _LandingPageState extends State<LandingPage> {
     AppItem.staffPoints ||
     AppItem.fundings ||
     AppItem.resetGrades ||
-    AppItem.characteristics => _homeTab,
+    AppItem.characteristics ||
+    AppItem.drill => _homeTab,
   };
 
   /// Shared by the pages that came over from the web without a tab.
@@ -1116,6 +1163,7 @@ class _LandingPageState extends State<LandingPage> {
       AppItem.fundings => FundingsPage(ctx: ctx, me: me),
       AppItem.resetGrades => ResetGradesPage(ctx: ctx),
       AppItem.characteristics => StudentTraitsPage(ctx: ctx),
+      AppItem.drill => DrillAdminPage(api: DrillApi(ctx.api)),
       _ => null,
     };
     if (page != null) SubPage.push(context, page);

@@ -266,6 +266,16 @@ const searchCatalog = [
     'оценки сбросить',
     'сброс оценок',
   ]),
+  SearchEntry.item(AppItem.drill, [
+    'drill',
+    'alarm',
+    'emergency',
+    'mashq',
+    'signal',
+    'trevoga',
+    'тревога',
+    'учения',
+  ]),
   SearchEntry.item(AppItem.characteristics, [
     'characteristics',
     'traits',

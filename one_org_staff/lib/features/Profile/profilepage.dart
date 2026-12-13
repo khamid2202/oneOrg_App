@@ -8,6 +8,7 @@ import 'package:one_org_staff/app/theme_controller.dart';
 import 'package:one_org_staff/features/auth/domain/auth_repository.dart';
 import 'package:one_org_staff/features/Profile/google_link_section.dart';
 import 'package:one_org_staff/features/Profile/passkeys_section.dart';
+import 'package:one_org_staff/features/drill/drill_dnd_tile.dart';
 import 'package:one_org_staff/features/Profile/sessions_section.dart';
 import 'package:one_org_staff/features/Profile/theme_packs_section.dart';
 import 'package:one_org_staff/features/branches/application/branch_controller.dart';
@@ -651,6 +652,7 @@ class _ProfilePageState extends State<ProfilePage> {
           mutedColor: colors.mutedText,
           child: ThemePacksSection(controller: theme),
         ),
+        const DrillDndTile(),
         if (widget.bottomBarEditor != null) ...[
           const SizedBox(height: 24),
           _SettingsSection(

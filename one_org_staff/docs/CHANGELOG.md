@@ -12,6 +12,17 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-13 — School-wide drill alarm
+
+- **Drill alarm** (Home, superadmins only): pick a sound (siren, bell, horn, beep), add a message, and **Start drill** after a confirm. Every staff phone rings until its owner taps **I'm safe** or the drill ends. The page shows who is safe (`n of N safe`), who has no phone that can ring, and **End drill** (`drill/drill_page.dart`, docs/staff/drills.md).
+- **Ringing** (Android): the server's data-only push `{type: "drill", sound, message}` rings an insistent alarm-category notification with the chosen sound from `res/raw/drill_*.wav`, app open or closed; `drill_end` silences it (`drill/drill_alarm.dart`, `push_service.dart`).
+- **Alarm screen**: full red screen with the message and **I'm safe**. Shown on a drill push, a tap on the alarm, app start and resume (`GET /drills/active`), so a missed push still shows it. It closes itself when the drill ends.
+- **Profile → Preferences → Drill alarms through Do Not Disturb** (Android): opens Android's own switch. Uses `ACCESS_NOTIFICATION_POLICY`, which is a normal permission, not special access, on Play.
+- Needs the backend `feat/school-drill` branch, and `STAFF_FCM_*` set when the staff app uses its own Firebase project. iOS doesn't ring yet; the alarm screen still shows there when the app opens.
+- All labels in English, Uzbek and Russian. Tests in `test/drill_test.dart`.
+
+---
+
 ## 2026-12-12 — Web staff changes ported to the app
 
 - **Grading window** closes 3 days after the lesson, but no later than Saturday 18:00 (was 08:00); a Saturday lesson counts toward the next week (`lesson_grading.dart`).

@@ -1841,5 +1841,45 @@
   "profileNudgePhoto": "Add a photo",
   "profileNudgePhone": "Add your phone number",
   "profileNudgeEmail": "Add your email",
-  "profileNudgePhotoHint": "Tap your photo above to add one."
+  "profileNudgePhotoHint": "Tap your photo above to add one.",
+  "drillAdminTitle": "Drill alarm",
+  "drillAdminHint": "Rings every staff phone like an alarm until each person taps I'm safe or you end the drill.",
+  "drillSound": "Sound",
+  "drillSoundSiren": "Siren",
+  "drillSoundBell": "Bell",
+  "drillSoundHorn": "Horn",
+  "drillSoundBeep": "Beep",
+  "drillMessage": "Message (optional)",
+  "drillDefaultMessage": "School drill. Follow the evacuation plan.",
+  "drillStart": "Start drill",
+  "drillStartConfirmTitle": "Start a school-wide drill?",
+  "drillStartConfirmBody": "Every staff phone will ring now.",
+  "drillStartFailed": "Couldn't start the drill.",
+  "drillEnd": "End drill",
+  "drillEndFailed": "Couldn't end the drill.",
+  "drillRunning": "Drill running · {sound}",
+  "drillSafeCount": "{safe} of {total} safe",
+  "drillNoDevice": "No phone that can ring",
+  "drillTitle": "DRILL",
+  "drillSafe": "I'm safe",
+  "drillAckFailed": "Couldn't send. Try again.",
+  "drillDndTitle": "Drill alarms through Do Not Disturb",
+  "drillDndHint": "Let school drill alarms ring even when the phone is on Do Not Disturb.",
+  "@drillRunning": {
+    "placeholders": {
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
+  "@drillSafeCount": {
+    "placeholders": {
+      "safe": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

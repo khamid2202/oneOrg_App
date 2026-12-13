@@ -28,6 +28,7 @@ enum AppItem {
   fundings,
   resetGrades,
   characteristics,
+  drill,
 }
 
 /// Pages opened over the shell (with a back arrow) instead of as a tab.
@@ -45,6 +46,7 @@ const pushedItems = {
   AppItem.fundings,
   AppItem.resetGrades,
   AppItem.characteristics,
+  AppItem.drill,
 };
 
 List<String> _keys(String resource) => [
@@ -109,6 +111,8 @@ class AppAccess {
       'student_traits.create',
       'student_traits.read_all',
     ]),
+    // Superadmins only, like the API (not grantable).
+    AppItem.drill => _admin,
   };
 
   /// Small Home tiles, in the order teachers reach for them.
@@ -135,6 +139,7 @@ class AppAccess {
     AppItem.fundings,
     AppItem.resetGrades,
     AppItem.characteristics,
+    AppItem.drill,
   ].where(allows).toList();
 
   bool get _regularTeacher => _teacher && !_admin;

@@ -5859,6 +5859,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap your photo above to add one.'**
   String get profileNudgePhotoHint;
+
+  /// No description provided for @drillAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill alarm'**
+  String get drillAdminTitle;
+
+  /// No description provided for @drillAdminHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings every staff phone like an alarm until each person taps I\'m safe or you end the drill.'**
+  String get drillAdminHint;
+
+  /// No description provided for @drillSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get drillSound;
+
+  /// No description provided for @drillSoundSiren.
+  ///
+  /// In en, this message translates to:
+  /// **'Siren'**
+  String get drillSoundSiren;
+
+  /// No description provided for @drillSoundBell.
+  ///
+  /// In en, this message translates to:
+  /// **'Bell'**
+  String get drillSoundBell;
+
+  /// No description provided for @drillSoundHorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Horn'**
+  String get drillSoundHorn;
+
+  /// No description provided for @drillSoundBeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Beep'**
+  String get drillSoundBeep;
+
+  /// No description provided for @drillMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (optional)'**
+  String get drillMessage;
+
+  /// No description provided for @drillDefaultMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'School drill. Follow the evacuation plan.'**
+  String get drillDefaultMessage;
+
+  /// No description provided for @drillStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start drill'**
+  String get drillStart;
+
+  /// No description provided for @drillStartConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a school-wide drill?'**
+  String get drillStartConfirmTitle;
+
+  /// No description provided for @drillStartConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every staff phone will ring now.'**
+  String get drillStartConfirmBody;
+
+  /// No description provided for @drillStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the drill.'**
+  String get drillStartFailed;
+
+  /// No description provided for @drillEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End drill'**
+  String get drillEnd;
+
+  /// No description provided for @drillEndFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t end the drill.'**
+  String get drillEndFailed;
+
+  /// No description provided for @drillRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill running · {sound}'**
+  String drillRunning(String sound);
+
+  /// No description provided for @drillSafeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{safe} of {total} safe'**
+  String drillSafeCount(int safe, int total);
+
+  /// No description provided for @drillNoDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone that can ring'**
+  String get drillNoDevice;
+
+  /// No description provided for @drillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DRILL'**
+  String get drillTitle;
+
+  /// No description provided for @drillSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m safe'**
+  String get drillSafe;
+
+  /// No description provided for @drillAckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Try again.'**
+  String get drillAckFailed;
+
+  /// No description provided for @drillDndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill alarms through Do Not Disturb'**
+  String get drillDndTitle;
+
+  /// No description provided for @drillDndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Let school drill alarms ring even when the phone is on Do Not Disturb.'**
+  String get drillDndHint;
 }
 
 class _AppLocalizationsDelegate

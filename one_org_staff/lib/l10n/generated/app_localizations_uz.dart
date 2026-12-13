@@ -3207,4 +3207,82 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get profileNudgePhotoHint =>
       'Rasm qo‘shish uchun yuqoridagi rasmingizga bosing.';
+
+  @override
+  String get drillAdminTitle => 'Mashq signali';
+
+  @override
+  String get drillAdminHint =>
+      'Har bir xodim «Men xavfsizman» ni bosmaguncha yoki siz mashqni tugatmaguningizcha barcha telefonlar signal chaladi.';
+
+  @override
+  String get drillSound => 'Ovoz';
+
+  @override
+  String get drillSoundSiren => 'Sirena';
+
+  @override
+  String get drillSoundBell => 'Qo‘ng‘iroq';
+
+  @override
+  String get drillSoundHorn => 'Gudok';
+
+  @override
+  String get drillSoundBeep => 'Signal';
+
+  @override
+  String get drillMessage => 'Xabar (ixtiyoriy)';
+
+  @override
+  String get drillDefaultMessage =>
+      'Maktab mashqi. Evakuatsiya rejasiga amal qiling.';
+
+  @override
+  String get drillStart => 'Mashqni boshlash';
+
+  @override
+  String get drillStartConfirmTitle =>
+      'Butun maktab bo‘ylab mashq boshlansinmi?';
+
+  @override
+  String get drillStartConfirmBody =>
+      'Barcha xodimlarning telefonlari hozir jiringlaydi.';
+
+  @override
+  String get drillStartFailed => 'Mashqni boshlab bo‘lmadi.';
+
+  @override
+  String get drillEnd => 'Mashqni tugatish';
+
+  @override
+  String get drillEndFailed => 'Mashqni tugatib bo‘lmadi.';
+
+  @override
+  String drillRunning(String sound) {
+    return 'Mashq davom etmoqda · $sound';
+  }
+
+  @override
+  String drillSafeCount(int safe, int total) {
+    return '$total dan $safe xavfsiz';
+  }
+
+  @override
+  String get drillNoDevice => 'Jiringlaydigan telefoni yo‘q';
+
+  @override
+  String get drillTitle => 'MASHQ';
+
+  @override
+  String get drillSafe => 'Men xavfsizman';
+
+  @override
+  String get drillAckFailed => 'Yuborib bo‘lmadi. Qayta urining.';
+
+  @override
+  String get drillDndTitle => '«Bezovta qilmang» rejimida ham mashq signali';
+
+  @override
+  String get drillDndHint =>
+      'Telefon «Bezovta qilmang» rejimida bo‘lsa ham maktab mashqi signali jiringlasin.';
 }

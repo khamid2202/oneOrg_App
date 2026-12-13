@@ -3269,4 +3269,81 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get profileNudgePhotoHint =>
       'Нажмите на фото выше, чтобы добавить его.';
+
+  @override
+  String get drillAdminTitle => 'Учебная тревога';
+
+  @override
+  String get drillAdminHint =>
+      'Все телефоны сотрудников звонят как будильник, пока каждый не нажмёт «Я в безопасности» или вы не завершите тревогу.';
+
+  @override
+  String get drillSound => 'Звук';
+
+  @override
+  String get drillSoundSiren => 'Сирена';
+
+  @override
+  String get drillSoundBell => 'Звонок';
+
+  @override
+  String get drillSoundHorn => 'Гудок';
+
+  @override
+  String get drillSoundBeep => 'Сигнал';
+
+  @override
+  String get drillMessage => 'Сообщение (необязательно)';
+
+  @override
+  String get drillDefaultMessage =>
+      'Учебная тревога. Действуйте по плану эвакуации.';
+
+  @override
+  String get drillStart => 'Начать тревогу';
+
+  @override
+  String get drillStartConfirmTitle => 'Начать тревогу по всей школе?';
+
+  @override
+  String get drillStartConfirmBody =>
+      'Сейчас зазвонят телефоны всех сотрудников.';
+
+  @override
+  String get drillStartFailed => 'Не удалось начать тревогу.';
+
+  @override
+  String get drillEnd => 'Завершить тревогу';
+
+  @override
+  String get drillEndFailed => 'Не удалось завершить тревогу.';
+
+  @override
+  String drillRunning(String sound) {
+    return 'Идёт тревога · $sound';
+  }
+
+  @override
+  String drillSafeCount(int safe, int total) {
+    return 'В безопасности: $safe из $total';
+  }
+
+  @override
+  String get drillNoDevice => 'Нет телефона для сигнала';
+
+  @override
+  String get drillTitle => 'ТРЕВОГА';
+
+  @override
+  String get drillSafe => 'Я в безопасности';
+
+  @override
+  String get drillAckFailed => 'Не удалось отправить. Попробуйте ещё раз.';
+
+  @override
+  String get drillDndTitle => 'Тревога в режиме «Не беспокоить»';
+
+  @override
+  String get drillDndHint =>
+      'Сигнал учебной тревоги будет звучать даже в режиме «Не беспокоить».';
 }

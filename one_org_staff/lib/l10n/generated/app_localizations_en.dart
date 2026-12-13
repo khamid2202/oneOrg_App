@@ -3270,4 +3270,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNudgePhotoHint => 'Tap your photo above to add one.';
+
+  @override
+  String get drillAdminTitle => 'Drill alarm';
+
+  @override
+  String get drillAdminHint =>
+      'Rings every staff phone like an alarm until each person taps I\'m safe or you end the drill.';
+
+  @override
+  String get drillSound => 'Sound';
+
+  @override
+  String get drillSoundSiren => 'Siren';
+
+  @override
+  String get drillSoundBell => 'Bell';
+
+  @override
+  String get drillSoundHorn => 'Horn';
+
+  @override
+  String get drillSoundBeep => 'Beep';
+
+  @override
+  String get drillMessage => 'Message (optional)';
+
+  @override
+  String get drillDefaultMessage => 'School drill. Follow the evacuation plan.';
+
+  @override
+  String get drillStart => 'Start drill';
+
+  @override
+  String get drillStartConfirmTitle => 'Start a school-wide drill?';
+
+  @override
+  String get drillStartConfirmBody => 'Every staff phone will ring now.';
+
+  @override
+  String get drillStartFailed => 'Couldn\'t start the drill.';
+
+  @override
+  String get drillEnd => 'End drill';
+
+  @override
+  String get drillEndFailed => 'Couldn\'t end the drill.';
+
+  @override
+  String drillRunning(String sound) {
+    return 'Drill running · $sound';
+  }
+
+  @override
+  String drillSafeCount(int safe, int total) {
+    return '$safe of $total safe';
+  }
+
+  @override
+  String get drillNoDevice => 'No phone that can ring';
+
+  @override
+  String get drillTitle => 'DRILL';
+
+  @override
+  String get drillSafe => 'I\'m safe';
+
+  @override
+  String get drillAckFailed => 'Couldn\'t send. Try again.';
+
+  @override
+  String get drillDndTitle => 'Drill alarms through Do Not Disturb';
+
+  @override
+  String get drillDndHint =>
+      'Let school drill alarms ring even when the phone is on Do Not Disturb.';
 }

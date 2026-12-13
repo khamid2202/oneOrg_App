@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The drill alarm sounds are named only in Dart (RawResourceAndroidNotificationSound),
+     so resource shrinking would otherwise drop them from release builds. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/drill_siren,@raw/drill_bell,@raw/drill_horn,@raw/drill_beep" />
