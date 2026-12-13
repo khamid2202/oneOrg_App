@@ -42,6 +42,7 @@ IconData appIcon(AppItem item) => switch (item) {
   AppItem.staffPoints => Icons.auto_awesome_rounded,
   AppItem.fundings => Icons.savings_rounded,
   AppItem.resetGrades => Icons.restart_alt_rounded,
+  AppItem.characteristics => Icons.volunteer_activism_outlined,
 };
 
 String appLabel(AppLocalizations l, AppItem item, {bool short = false}) =>
@@ -72,6 +73,7 @@ String appLabel(AppLocalizations l, AppItem item, {bool short = false}) =>
       AppItem.staffPoints => l.staffPoints,
       AppItem.fundings => l.fundings,
       AppItem.resetGrades => l.resetGradesTitle,
+      AppItem.characteristics => l.studentTraitsTitle,
     };
 
 /// One colour per app wherever its icon shows, so teachers learn "the green
@@ -110,6 +112,7 @@ AppHue appHue(BuildContext context, AppItem item) {
     AppItem.staffPoints => (0xFFD97706, 0xFFFBBF24, 0xFFFFFBEB),
     AppItem.fundings => (0xFF059669, 0xFF34D399, 0xFFECFDF5),
     AppItem.resetGrades => (0xFFDC2626, 0xFFF87171, 0xFFFEF2F2),
+    AppItem.characteristics => (0xFFDB2777, 0xFFF472B6, 0xFFFDF2F8),
   };
   if (Theme.of(context).brightness == Brightness.dark) {
     return AppHue(Color(dark).withValues(alpha: 0.16), Color(dark));

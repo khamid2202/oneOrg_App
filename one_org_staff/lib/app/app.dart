@@ -2,6 +2,7 @@ import 'package:one_org_staff/features/me/data/http_my_repository.dart';
 import 'package:one_org_staff/features/search/data/http_search_repository.dart';
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
@@ -12,6 +13,7 @@ import '../features/timetable/http_time_table_repository.dart';
 import '../features/MyLessons/http_lesson_points_repository.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/data/http_auth_repository.dart';
+import '../features/auth/data/google_auth_service.dart';
 import '../features/auth/data/passkey_service.dart';
 import '../features/auth/data/token_storage.dart';
 import '../features/auth/presentation/auth_gate.dart';
@@ -89,6 +91,7 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
         cache: offlineCache,
       );
       _outbox = LessonsOutbox(upload: lessons.upload);
+      final googleConfig = GoogleSignInConfig.fromEnvironment();
       _controller = AuthController(
         authRepository: HttpAuthRepository(
           client: _client!,
@@ -97,6 +100,13 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
         ),
         tokenStorage: tokenStorage,
         passkeys: PasskeyService(client: _client!, baseUrl: ApiConfig.baseUrl),
+        google: googleConfig.isConfiguredFor(defaultTargetPlatform)
+            ? GoogleAuthService(
+                client: _client!,
+                baseUrl: ApiConfig.baseUrl,
+                config: googleConfig,
+              )
+            : null,
         timetableRepository: HttpTimetableRepository(
           client: _client!,
           baseUrl: ApiConfig.baseUrl,

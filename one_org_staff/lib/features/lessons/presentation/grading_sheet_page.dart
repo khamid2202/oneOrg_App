@@ -56,10 +56,14 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
   )..load();
 
   _Step _step = _Step.attendance;
+  final _requestReason = TextEditingController();
+  bool _requesting = false;
+  bool _subjectSaving = false;
   bool _expandAll = false;
 
   @override
   void dispose() {
+    _requestReason.dispose();
     _sheet.dispose();
     super.dispose();
   }
@@ -92,6 +96,127 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
     _sheet.save();
     _toast(_sheet.isDraft ? l.draftSaved : l.scoresSaved, ToastKind.success);
     setState(() => _step = _Step.homework);
+  }
+
+  /// After the grading window: the changed scores go for approval.
+  Future<void> _request() async {
+    final l = AppLocalizations.of(context);
+    if (_sheet.problems.isNotEmpty) {
+      _toast(l.fixHighlightedRows, ToastKind.warning);
+      return;
+    }
+    setState(() => _requesting = true);
+    try {
+      final count = await _sheet.requestChanges(reason: _requestReason.text);
+      if (!mounted) return;
+      _requestReason.clear();
+      _toast(l.gradeChangeSent(count), ToastKind.success);
+    } catch (error) {
+      if (mounted) {
+        _toast(
+          error is UploadRefused ? error.message : l.gradeChangeFailed,
+          ToastKind.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _requesting = false);
+    }
+  }
+
+  Future<void> _withdraw(int requestId) async {
+    final l = AppLocalizations.of(context);
+    try {
+      await _sheet.withdrawChange(requestId);
+    } catch (error) {
+      if (mounted) {
+        _toast(
+          error is UploadRefused ? error.message : l.gradeChangeWithdrawFailed,
+          ToastKind.error,
+        );
+      }
+    }
+  }
+
+  /// The closed-window banner in request mode, with a reason box once
+  /// something changed, and the lesson's pending requests.
+  List<Widget> _requestBanners(AppLocalizations l) {
+    final colors = appColorsOf(context);
+    const amber = Color(0xFFB45309);
+    final pending = _sheet.pendingChanges;
+    String value(Object? v) => v == null ? '–' : '$v';
+    String fieldName(String field) => switch (field) {
+      'test_points' => l.testLabel,
+      'comment' => l.commentHint,
+      _ => categoryLabel(l, field),
+    };
+    return [
+      _Banner(text: l.gradeChangeBanner),
+      if (_sheet.dirtyCount > 0)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: TextField(
+            key: const ValueKey('grade-change-reason'),
+            controller: _requestReason,
+            maxLength: 500,
+            decoration: InputDecoration(
+              isDense: true,
+              counterText: '',
+              hintText: l.gradeChangeReasonHint,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ),
+      if (pending.isNotEmpty)
+        Container(
+          margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+          decoration: BoxDecoration(
+            color: const Color(0x1AF59E0B),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0x66F59E0B)),
+          ),
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              key: const ValueKey('grade-change-pending'),
+              dense: true,
+              tilePadding: const EdgeInsets.symmetric(horizontal: 10),
+              leading: const Icon(
+                Icons.hourglass_top_rounded,
+                size: 18,
+                color: amber,
+              ),
+              title: Text(
+                l.gradeChangePending(pending.length),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: amber,
+                ),
+              ),
+              children: [
+                for (final r in pending)
+                  ListTile(
+                    dense: true,
+                    title: Text(r.studentName),
+                    subtitle: Text(
+                      [
+                        for (final e in r.changes.entries)
+                          e.key == 'comment'
+                              ? '${fieldName(e.key)}: ${value(e.value.to)}'
+                              : '${fieldName(e.key)} ${value(e.value.from)} → ${value(e.value.to)}',
+                      ].join(' · '),
+                      style: TextStyle(color: colors.mutedText),
+                    ),
+                    trailing: IconButton(
+                      tooltip: l.gradeChangeWithdraw,
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      onPressed: () => _withdraw(r.id),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+    ];
   }
 
   /// Done on step 3: an untouched step takes the plan's suggestion.
@@ -226,6 +351,56 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
     );
   }
 
+  /// Economics ↔ Business: which subject this lesson is.
+  Widget _subjectPicker(BuildContext context) {
+    final lesson = _sheet.lesson!;
+    final l = AppLocalizations.of(context);
+    return PopupMenuButton<int>(
+      key: const ValueKey('lesson-subject'),
+      tooltip: l.lessonSubject,
+      enabled: !_subjectSaving,
+      initialValue: lesson.subjectId,
+      onSelected: (id) async {
+        setState(() => _subjectSaving = true);
+        try {
+          await _sheet.pickSubject(id);
+        } catch (error) {
+          if (mounted) {
+            _toast(
+              error is UploadRefused ? error.message : l.lessonSubjectFailed,
+              ToastKind.error,
+            );
+          }
+        } finally {
+          if (mounted) setState(() => _subjectSaving = false);
+        }
+      },
+      itemBuilder: (_) => [
+        for (final o in lesson.subjectOptions)
+          PopupMenuItem(value: o.id, child: Text(o.name)),
+      ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            lesson.subject ?? '',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          _subjectSaving
+              ? const Padding(
+                  padding: EdgeInsets.only(left: 4),
+                  child: SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : const Icon(Icons.arrow_drop_down_rounded),
+        ],
+      ),
+    );
+  }
+
   bool get _hasRoster =>
       !_sheet.loading && _sheet.loadError == null && _sheet.students.isNotEmpty;
 
@@ -250,12 +425,34 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
             onPressed: _leave,
           ),
           Expanded(
-            child: Text(
-              subject == null || subject.isEmpty ? title : '$title · $subject',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
+            child: _sheet.canPickSubject
+                ? Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '$title · ',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      _subjectPicker(context),
+                    ],
+                  )
+                : Text(
+                    subject == null || subject.isEmpty
+                        ? title
+                        : '$title · $subject',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
           ),
           if (_sheet.isDraft)
             Tooltip(
@@ -471,6 +668,9 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
         ),
       ];
     }
+    if (_sheet.requestMode && _step == _Step.scores) {
+      return _requestBanners(l);
+    }
     if (_sheet.windowClosed) return [_Banner(text: l.windowClosedBanner)];
     return const [];
   }
@@ -625,12 +825,36 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
                     (_sheet.readOnly
                         ? const SizedBox.shrink()
                         : _status(l.saved))
-              : !_sheet.scoresTouched && !_sheet.readOnly
+              : !_sheet.scoresTouched && !_sheet.scoresReadOnly
               ? const SizedBox.shrink()
               : problemCount > 0
               ? _status(l.needFixing(problemCount), color: red)
+              : _sheet.requestMode
+              ? _status('⏳ $dirty', color: const Color(0xFFB45309))
               : _status(l.toSave(dirty)),
         ),
+        if (_sheet.requestMode)
+          FilledButton.icon(
+            key: const ValueKey('grade-change-request'),
+            onPressed: dirty == 0 || _requesting ? null : _request,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFF59E0B),
+              foregroundColor: Colors.white,
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+            ),
+            icon: _requesting
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.send_rounded, size: 18),
+            label: Text(l.gradeChangeRequest),
+          ),
         if (!_sheet.readOnly) ...[
           if (!_sheet.scoresTouched)
             Padding(

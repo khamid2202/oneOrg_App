@@ -13,6 +13,7 @@ import 'package:one_org_staff/features/MyClass/my_class.dart';
 import 'package:one_org_staff/features/MyClass/student_info_view.dart';
 import 'package:one_org_staff/features/MyClass/student_people_sync.dart';
 import 'package:one_org_staff/features/Profile/profilepage.dart';
+import 'package:one_org_staff/features/Profile/google_link_section.dart';
 import 'package:one_org_staff/features/Profile/passkeys_section.dart';
 import 'package:one_org_staff/features/timetable/presentation/timetable_page.dart';
 import 'package:one_org_staff/features/auth/application/auth_controller.dart';
@@ -64,6 +65,10 @@ import 'package:one_org_staff/features/lesson_analysis/lesson_analysis.dart';
 import 'package:one_org_staff/features/lesson_plans/annual_plans.dart';
 import 'package:one_org_staff/features/staff_points/staff_points_page.dart';
 import 'package:one_org_staff/features/substitutions/substitutions_page.dart';
+import 'package:one_org_staff/features/student_traits/student_traits_page.dart';
+import 'package:one_org_staff/features/Profile/sessions_section.dart';
+import 'package:one_org_staff/features/landing/application/phone_bar_store.dart';
+import 'package:one_org_staff/features/landing/presentation/phone_bar_editor.dart';
 import 'package:one_org_staff/shared/staff_context.dart';
 import 'package:one_org_staff/shared/sub_page.dart';
 import 'package:one_org_staff/features/tour/product_tour.dart';
@@ -123,6 +128,9 @@ class _LandingPageState extends State<LandingPage> {
 
   int _selectedIndex = 0;
 
+  /// The phone bar's tabs as each person ordered them.
+  final _phoneBar = PhoneBarStore();
+
   /// Tabs opened before the current one, oldest first, so Android's back
   /// button walks back through them instead of closing the app.
   final List<int> _history = [];
@@ -178,6 +186,8 @@ class _LandingPageState extends State<LandingPage> {
       if (next != _countdown && mounted) setState(() => _countdown = next);
     });
     _branchId = widget.branchController?.activeBranchId;
+    _phoneBar.addListener(_phoneBarChanged);
+    unawaited(_phoneBar.load());
     widget.branchController?.addListener(_branchChanged);
     // Back to the front on a new day: a new greeting, maybe a reminder.
     _lifecycle = AppLifecycleListener(onResume: _onResume);
@@ -207,6 +217,9 @@ class _LandingPageState extends State<LandingPage> {
 
   @override
   void dispose() {
+    _phoneBar
+      ..removeListener(_phoneBarChanged)
+      ..dispose();
     widget.branchController?.removeListener(_branchChanged);
     _lifecycle.dispose();
     _today?.dispose();
@@ -215,6 +228,17 @@ class _LandingPageState extends State<LandingPage> {
     widget.notificationsController?.stop();
     super.dispose();
   }
+
+  void _phoneBarChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// The middle of the phone bar: the person's own choice, or the defaults.
+  List<AppItem> get _bar => resolvePhoneBar(
+    saved: _phoneBar.savedFor(_profile?.id),
+    defaults: _access.phoneBar,
+    candidates: _access.phoneBarCandidates,
+  );
 
   void _openNotificationsTab() {
     widget.pushService?.consumeOpenInboxRequest();
@@ -281,6 +305,11 @@ class _LandingPageState extends State<LandingPage> {
   Future<void> _maybeStartTour(int userId) async {
     final store = widget.tourStore;
     if (store == null || await store.hasSeen(userId)) return;
+    // Seen on another phone: the account remembers.
+    if (await _tourSeenOnAccount()) {
+      await store.markSeen(userId);
+      return;
+    }
     for (var i = 0; i < 30; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 1200));
       if (!mounted || _touring) return;
@@ -292,17 +321,41 @@ class _LandingPageState extends State<LandingPage> {
     }
   }
 
+  /// `/settings/tours` on the account; false when it can't be read.
+  Future<bool> _tourSeenOnAccount() async {
+    final api = widget.controller.api;
+    if (api == null) return false;
+    try {
+      final body = await api.get('/settings/tours');
+      final seen = body is Map ? body['tours_seen'] : null;
+      final version = seen is Map ? seen[ProductTourStore.tourId] : null;
+      return version is num && version >= ProductTourStore.version;
+    } catch (_) {
+      return false;
+    }
+  }
+
   void _startTour() {
     setState(() {
       _select(_homeTab);
       _touring = true;
     });
+    // Seen as soon as it starts, like the web: closing the app mid-tour
+    // doesn't bring it back, here or on another device.
+    final userId = _profile?.id;
+    if (userId == null) return;
+    unawaited(widget.tourStore?.markSeen(userId));
+    unawaited(
+      widget.controller.api
+          ?.patch('/settings/tours', {
+            'tours': {ProductTourStore.tourId: ProductTourStore.version},
+          })
+          .then((_) {}, onError: (_) {}),
+    );
   }
 
   void _endTour() {
     setState(() => _touring = false);
-    final userId = _profile?.id;
-    if (userId != null) unawaited(widget.tourStore?.markSeen(userId));
   }
 
   List<TourStep> _tourSteps(AppLocalizations l) {
@@ -733,7 +786,44 @@ class _LandingPageState extends State<LandingPage> {
                     rename: widget.controller.renamePasskey,
                     remove: widget.controller.removePasskey,
                   ),
+            google: widget.controller.google == null
+                ? null
+                : ProfileGoogle(
+                    linked: widget.controller.linkedGoogle,
+                    link: widget.controller.linkGoogle,
+                    unlink: widget.controller.unlinkGoogle,
+                  ),
             onStartTour: _startTour,
+            sessions: widget.controller.api == null
+                ? null
+                : ProfileSessions(
+                    list: () async => [
+                      for (final row in ApiClient.rows(
+                        await widget.controller.api!.get(
+                          '/auth/account/sessions',
+                        ),
+                      ))
+                        SignInSession.fromJson(row),
+                    ],
+                    revoke: (id) => widget.controller.api!.delete(
+                      '/auth/account/sessions/$id',
+                    ),
+                    revokeOthers: () async {
+                      final body = await widget.controller.api!.post(
+                        '/auth/account/sessions/revoke-others',
+                      );
+                      final revoked = ApiClient.one(body)['revoked'];
+                      return revoked is num ? revoked.toInt() : 0;
+                    },
+                  ),
+            bottomBarEditor: _profile == null
+                ? null
+                : PhoneBarEditor(
+                    tabs: _bar,
+                    defaults: _access.phoneBar,
+                    candidates: _access.phoneBarCandidates,
+                    onSave: (items) => _phoneBar.save(_profile?.id, items),
+                  ),
             branchController: widget.branchController,
             // Never sign out straight from the tap — confirm first.
             onLogout: _showSignOutDialog,
@@ -760,6 +850,20 @@ class _LandingPageState extends State<LandingPage> {
                   ? null
                   : (id) async => ApiClient.one(
                       await widget.controller.api!.get('/group-divisions/$id'),
+                    ),
+              loadGradeStats: widget.controller.api == null
+                  ? null
+                  : ({
+                      required examPeriodId,
+                      required subjectId,
+                      required grade,
+                    }) async => ApiClient.rows(
+                      await widget.controller.api!
+                          .get('/exam-results/statistics/by-group', {
+                            'exam_period_id': examPeriodId,
+                            'subject_id': subjectId,
+                            'grade': grade,
+                          }),
                     ),
             ),
           )
@@ -953,7 +1057,8 @@ class _LandingPageState extends State<LandingPage> {
     AppItem.cashier ||
     AppItem.staffPoints ||
     AppItem.fundings ||
-    AppItem.resetGrades => _homeTab,
+    AppItem.resetGrades ||
+    AppItem.characteristics => _homeTab,
   };
 
   /// Shared by the pages that came over from the web without a tab.
@@ -1010,6 +1115,7 @@ class _LandingPageState extends State<LandingPage> {
       AppItem.staffPoints => StaffPointsPage(ctx: ctx, me: me),
       AppItem.fundings => FundingsPage(ctx: ctx, me: me),
       AppItem.resetGrades => ResetGradesPage(ctx: ctx),
+      AppItem.characteristics => StudentTraitsPage(ctx: ctx),
       _ => null,
     };
     if (page != null) SubPage.push(context, page);
@@ -1228,7 +1334,7 @@ class _LandingPageState extends State<LandingPage> {
 
   Widget _buildBottomMenu(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final bar = _access.phoneBar;
+    final bar = _bar;
     final tabs = [_homeTab, for (final item in bar) _tabOf(item), _profileTab];
     final unread = widget.notificationsController?.unreadCount ?? 0;
     return BottomMenu(

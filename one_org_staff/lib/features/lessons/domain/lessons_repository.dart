@@ -456,6 +456,8 @@ class LessonDetail {
   const LessonDetail({
     required this.id,
     this.subject,
+    this.subjectId,
+    this.subjectOptions = const [],
     this.classLabel,
     this.date,
     this.startTime,
@@ -476,6 +478,11 @@ class LessonDetail {
 
   final int id;
   final String? subject;
+  final int? subjectId;
+
+  /// Subjects this lesson can be taught as (Economics ↔ Business). With more
+  /// than one, the teacher picks which one this lesson is.
+  final List<({int id, String name})> subjectOptions;
   final String? classLabel;
   final DateTime? date;
   final String? startTime;
@@ -503,6 +510,13 @@ class LessonDetail {
     return LessonDetail(
       id: _asInt(json['id'])!,
       subject: _asString(json['subject']),
+      subjectId: _asInt(json['subject_id']),
+      subjectOptions: [
+        if (json['subject_options'] is List)
+          for (final o in json['subject_options'] as List)
+            if (o is Map && _asInt(o['id']) != null)
+              (id: _asInt(o['id'])!, name: _asString(o['name']) ?? ''),
+      ],
       classLabel: _asString(json['class_pair']),
       date: _asDate(json['date']),
       startTime: _asString(json['start_time']),
@@ -808,6 +822,61 @@ abstract class LessonsRepository {
   /// Needs a connection. Throws [TestDayConflict] when scores of the other
   /// kind exist and `discard_scores` wasn't sent.
   Future<void> setTestDay(int lessonId, Map<String, dynamic> body);
+
+  /// Which subject this lesson is, of its `subject_options`. Needs a
+  /// connection; throws [UploadRefused] with the server's reason.
+  Future<void> setLessonSubject(int lessonId, int subjectId);
+
+  /// This lesson's grade change requests waiting for approval.
+  Future<List<GradeChangeRequest>> getPendingChanges(int lessonId);
+
+  /// After the grading window: sends changed scores for approval instead of
+  /// saving them. Needs a connection; returns the lesson's pending requests.
+  /// Throws [UploadRefused] with the server's reason.
+  Future<List<GradeChangeRequest>> requestGradeChanges(
+    int lessonId,
+    List<Map<String, dynamic>> grades, {
+    String? reason,
+  });
+
+  /// Withdraws one pending request.
+  Future<void> withdrawGradeChange(int requestId);
+}
+
+/// One student's score changes on a closed lesson, waiting for a superadmin
+/// (or the subject's HOD) to approve them.
+class GradeChangeRequest {
+  const GradeChangeRequest({
+    required this.id,
+    required this.studentId,
+    required this.studentName,
+    required this.changes,
+  });
+
+  factory GradeChangeRequest.fromJson(Map<String, dynamic> json) {
+    final raw = json['changes'];
+    return GradeChangeRequest(
+      id: (json['id'] as num).toInt(),
+      studentId: (json['student_id'] as num).toInt(),
+      studentName: json['student_name'] as String? ?? '',
+      changes: {
+        if (raw is Map)
+          for (final entry in raw.entries)
+            if (entry.value is Map)
+              '${entry.key}': (
+                from: (entry.value as Map)['from'],
+                to: (entry.value as Map)['to'],
+              ),
+      },
+    );
+  }
+
+  final int id;
+  final int studentId;
+  final String studentName;
+
+  /// Field (a score category, `test_points` or `comment`) → old and new value.
+  final Map<String, ({Object? from, Object? to})> changes;
 }
 
 /// The lesson running at [now] among [lessons], if any; cancelled ones and

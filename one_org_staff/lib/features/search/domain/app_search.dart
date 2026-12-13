@@ -266,6 +266,15 @@ const searchCatalog = [
     'оценки сбросить',
     'сброс оценок',
   ]),
+  SearchEntry.item(AppItem.characteristics, [
+    'characteristics',
+    'traits',
+    'well-being',
+    'xususiyatlar',
+    'xarakteristika',
+    'характеристики',
+    'черты',
+  ]),
   SearchEntry.place(SearchPlace.home, [
     'dashboard',
     'today',

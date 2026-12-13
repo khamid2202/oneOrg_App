@@ -151,6 +151,35 @@ class GradingSheetController extends ChangeNotifier {
   bool get readOnly =>
       (_lesson?.isCancelled ?? false) || notStarted || windowClosed;
 
+  /// After the window a teacher's score changes go for approval instead of
+  /// being saved. Attendance stays locked.
+  bool get requestMode =>
+      windowClosed &&
+      !(_lesson?.isCancelled ?? false) &&
+      !notStarted &&
+      isGraded &&
+      !isTest;
+
+  bool get scoresReadOnly => readOnly && !requestMode;
+
+  /// The lesson can be taught as another subject and is still editable.
+  bool get canPickSubject =>
+      (_lesson?.subjectOptions.length ?? 0) > 1 && !readOnly;
+
+  /// Makes this lesson [subjectId]; its scores count for that subject.
+  Future<void> pickSubject(int subjectId) async {
+    if (subjectId == _lesson?.subjectId) return;
+    await _repository.setLessonSubject(lessonId, subjectId);
+    await load();
+  }
+
+  List<GradeChangeRequest> _pending = const [];
+
+  /// This lesson's grade change requests waiting for approval.
+  List<GradeChangeRequest> get pendingChanges => _pending;
+  GradeChangeRequest? pendingFor(int studentId) =>
+      _pending.where((r) => r.studentId == studentId).firstOrNull;
+
   /// Homework has no grading window: only a cancelled lesson locks it.
   bool get homeworkReadOnly => _lesson?.isCancelled ?? false;
 
@@ -193,7 +222,7 @@ class GradingSheetController extends ChangeNotifier {
     }
     _loading = false;
     _notify();
-    await _loadBehavior();
+    await Future.wait([_loadBehavior(), _loadPending()]);
   }
 
   List<SheetStudent> _overlaid(List<SheetStudent> rows) =>
@@ -535,41 +564,53 @@ class GradingSheetController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Step 2: changed marks first, then changed scores and comments.
-  void save() {
-    _queueMarks();
-
-    final savedAt = _clock().toUtc().toIso8601String();
+  /// The changed score fields and comment of each changed row, as the API
+  /// takes them. Absent and excused rows stay at 0; only their comment can
+  /// change.
+  List<Map<String, dynamic>> _gradeEntries() {
     final grades = <Map<String, dynamic>>[];
     for (final row in _students) {
       final draft = _drafts[row.studentId]!;
       final original = _originalOf(row);
       final entry = <String, dynamic>{};
-      // Absent and excused rows stay at 0; only their comment can change.
       if (isGradable(draft.status)) {
         for (final field in teacherScoreFields) {
           if (draft.scores[field] != original.scores[field]) {
             entry[field] = draft.scores[field];
-            row.scores[field] = draft.scores[field];
           }
         }
-      }
-      if (isGradable(draft.status) && draft.testPoints != original.testPoints) {
-        entry['test_points'] = draft.testPoints;
-        row.testPoints = draft.testPoints;
+        if (draft.testPoints != original.testPoints) {
+          entry['test_points'] = draft.testPoints;
+        }
       }
       final comment = draft.comment.trim();
       if (comment != original.comment.trim()) {
         entry['comment'] = comment.isEmpty ? null : comment;
-        row.comment = comment;
       }
-      if (entry.isNotEmpty) {
-        grades.add({
-          'student_id': row.studentId,
-          ...entry,
-          'client_saved_at': savedAt,
-        });
+      if (entry.isNotEmpty) grades.add({'student_id': row.studentId, ...entry});
+    }
+    return grades;
+  }
+
+  /// Step 2: changed marks first, then changed scores and comments.
+  void save() {
+    _queueMarks();
+
+    final savedAt = _clock().toUtc().toIso8601String();
+    final grades = _gradeEntries();
+    final byId = {for (final row in _students) row.studentId: row};
+    for (final entry in grades) {
+      final row = byId[entry['student_id']]!;
+      for (final field in teacherScoreFields) {
+        if (entry.containsKey(field)) row.scores[field] = entry[field] as int?;
       }
+      if (entry.containsKey('test_points')) {
+        row.testPoints = entry['test_points'] as double?;
+      }
+      if (entry.containsKey('comment')) {
+        row.comment = entry['comment'] as String? ?? '';
+      }
+      entry['client_saved_at'] = savedAt;
     }
 
     if (grades.isNotEmpty) {
@@ -582,6 +623,42 @@ class GradingSheetController extends ChangeNotifier {
     }
     _edited = false;
     notifyListeners();
+  }
+
+  /// After the grading window: the changed scores go for approval instead of
+  /// being saved. Needs a connection. The sheet goes back to the stored
+  /// scores, with the requests shown as pending. Returns how many students.
+  Future<int> requestChanges({String? reason}) async {
+    final grades = _gradeEntries();
+    if (grades.isEmpty) return 0;
+    _pending = await _repository.requestGradeChanges(
+      lessonId,
+      grades,
+      reason: reason,
+    );
+    _show(_students);
+    _edited = false;
+    _notify();
+    return grades.length;
+  }
+
+  /// Withdraws one of this lesson's pending requests.
+  Future<void> withdrawChange(int requestId) async {
+    await _repository.withdrawGradeChange(requestId);
+    _pending = [
+      for (final r in _pending)
+        if (r.id != requestId) r,
+    ];
+    _notify();
+  }
+
+  Future<void> _loadPending() async {
+    try {
+      _pending = await _repository.getPendingChanges(lessonId);
+    } catch (_) {
+      // Best effort: the sheet works without them.
+    }
+    _notify();
   }
 
   /// Behavior marks are events of their own: they leave at once, outside the

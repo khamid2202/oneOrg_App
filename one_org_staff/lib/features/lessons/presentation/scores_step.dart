@@ -39,7 +39,7 @@ const _thumbGreen = Color(0xFF059669);
 const _thumbRed = Color(0xFFDC2626);
 const _lowAmber = Color(0xFFB45309);
 
-String _categoryLabel(AppLocalizations l, String field) => switch (field) {
+String categoryLabel(AppLocalizations l, String field) => switch (field) {
   materialsScore => l.materials,
   homeworkDoneScore => l.homeworkDone,
   homeworkScore => l.homework,
@@ -87,11 +87,11 @@ class _ScoresLegendState extends State<ScoresLegend> {
                   // the category's numbers: a pick gives everyone that score.
                   child: Tooltip(
                     message: appliesTo(field, version)
-                        ? '${_categoryLabel(l, field)} /${maxFor(field, version)}'
-                        : '${_categoryLabel(l, field)}: ${l.oldGradingLesson}',
+                        ? '${categoryLabel(l, field)} /${maxFor(field, version)}'
+                        : '${categoryLabel(l, field)}: ${l.oldGradingLesson}',
                     child: GestureDetector(
                       onLongPress:
-                          sheet.readOnly ||
+                          sheet.scoresReadOnly ||
                               !appliesTo(field, version) ||
                               sheet.gradableCount(field) == 0
                           ? null
@@ -109,7 +109,7 @@ class _ScoresLegendState extends State<ScoresLegend> {
                               AllCheckbox(
                                 count: sheet.givenCount(field),
                                 total: sheet.gradableCount(field),
-                                enabled: !sheet.readOnly,
+                                enabled: !sheet.scoresReadOnly,
                                 onAll: () => sheet.fillAll(field),
                                 onNone: () => sheet.unfillAll(field),
                               ),
@@ -329,7 +329,8 @@ class _ScoreRow extends StatelessWidget {
     final away = !isGradable(draft.status);
     final total = draft.total;
     final comment = draft.comment.trim();
-    final readOnly = sheet.readOnly;
+    final readOnly = sheet.scoresReadOnly;
+    final pending = sheet.pendingFor(id);
     // Nobody marked or graded this student: there is no score to colour.
     // Nothing given yet: no total to show (an absence is a real 0).
     final hasResult =
@@ -408,6 +409,15 @@ class _ScoreRow extends StatelessWidget {
           style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
+            color: Color(0xFFB45309),
+          ),
+        ),
+      if (pending != null)
+        TextSpan(
+          text: '⏳${pending.changes.length} ',
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
             color: Color(0xFFB45309),
           ),
         ),

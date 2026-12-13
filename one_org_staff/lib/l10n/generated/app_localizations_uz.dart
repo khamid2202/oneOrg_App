@@ -178,7 +178,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get windowClosedBanner =>
-      'Baholarni darsdan keyin 3 kun ichida, shanba 08:00 gacha o‘zgartirish mumkin. Tuzatish uchun administratorga murojaat qiling.';
+      'Baholarni darsdan keyin 3 kun ichida, shanba 18:00 gacha o‘zgartirish mumkin. Tuzatish uchun administratorga murojaat qiling.';
 
   @override
   String get noStudents => 'Bu sanada sinfda o‘quvchi yo‘q.';
@@ -2971,4 +2971,240 @@ class AppLocalizationsUz extends AppLocalizations {
   String planCopyOf(String title) {
     return '$title (nusxa)';
   }
+
+  @override
+  String get googleSignIn => 'Google orqali kirish';
+
+  @override
+  String get loginGoogleNotLinked =>
+      'Bu Google hisobi OneOrg\'ga bog\'lanmagan. Parol bilan kiring, so\'ng Profil → Xavfsizlik bo\'limida Google\'ni bog\'lang.';
+
+  @override
+  String get googleSection => 'Google';
+
+  @override
+  String get googleLink => 'Bog\'lash';
+
+  @override
+  String get googleLinked => 'Google bog\'landi';
+
+  @override
+  String get googleLinkFailed =>
+      'Google orqali kirishni o\'zgartirib bo\'lmadi. Qayta urinib ko\'ring.';
+
+  @override
+  String get googleLoadFailed =>
+      'Google orqali kirish ma\'lumotini yuklab bo\'lmadi.';
+
+  @override
+  String get googleNotLinkedHint =>
+      'Parol o\'rniga Google hisobingiz bilan kiring.';
+
+  @override
+  String get googleLinkedHint => 'Bog\'langan';
+
+  @override
+  String get googleRemoveTitle => 'Google orqali kirish olib tashlansinmi?';
+
+  @override
+  String get googleRemoveBody => 'Endi bu Google hisobi bilan kira olmaysiz.';
+
+  @override
+  String get googleRemoved => 'Google orqali kirish olib tashlandi';
+
+  @override
+  String get gradeChangeBanner =>
+      'Baholash yopildi: baholarni o‘zgartirish endi tasdiqlashni talab qiladi.';
+
+  @override
+  String get gradeChangeReasonHint => 'Sabab (ixtiyoriy)';
+
+  @override
+  String get gradeChangeRequest => 'So‘rov';
+
+  @override
+  String gradeChangeSent(int count) {
+    return 'Tasdiqlashga yuborildi ($count)';
+  }
+
+  @override
+  String get gradeChangeFailed => 'So‘rovni yuborib bo‘lmadi';
+
+  @override
+  String gradeChangePending(int count) {
+    return 'Kutilmoqda ($count)';
+  }
+
+  @override
+  String get gradeChangeWithdraw => 'Qaytarib olish';
+
+  @override
+  String get gradeChangeWithdrawFailed => 'Qaytarib olib bo‘lmadi';
+
+  @override
+  String get lessonSubject => 'Fan';
+
+  @override
+  String get lessonSubjectFailed => 'Fanni o‘zgartirib bo‘lmadi';
+
+  @override
+  String get examStatsAvg => 'O‘rtacha';
+
+  @override
+  String get examStatsMax => 'Eng yuqori';
+
+  @override
+  String get examStatsMin => 'Eng past';
+
+  @override
+  String get examStatsGraded => 'Baholangan';
+
+  @override
+  String get examStatsClasses => 'Shu sinf darajasidagi sinflar';
+
+  @override
+  String examStatsGradeAvg(String pct) {
+    return 'Shu sinf darajasidagi sinflar · o‘rtacha $pct';
+  }
+
+  @override
+  String get classAttendanceTab => 'Davomat';
+
+  @override
+  String get classExamsTab => 'Imtihonlar';
+
+  @override
+  String get classAttendanceToday => 'Bugun';
+
+  @override
+  String get classAttendanceFailed => 'Davomatni yuklab bo‘lmadi.';
+
+  @override
+  String get classExamsFailed => 'Imtihonlarni yuklab bo‘lmadi.';
+
+  @override
+  String get classNoExams => 'Hali imtihonlar yo‘q';
+
+  @override
+  String daysShort(int count) {
+    return '$count kun';
+  }
+
+  @override
+  String get studentTraitsTitle => 'Xususiyatlar';
+
+  @override
+  String get studentTraitsSearch => 'O‘quvchini qidirish';
+
+  @override
+  String get studentTraitsAll => 'Hammasi';
+
+  @override
+  String get studentTraitsEmpty => 'O‘quvchilar yo‘q';
+
+  @override
+  String get studentTraitsAdd => 'Qo‘shish';
+
+  @override
+  String get studentTraitsOwn => 'O‘z xususiyatingiz';
+
+  @override
+  String get studentTraitsNotes => 'Izohlar';
+
+  @override
+  String get studentTraitsNotSaved => 'Saqlanmadi';
+
+  @override
+  String get studentTraitsNotDeleted => 'O‘chirilmadi';
+
+  @override
+  String studentTraitsDeleteTitle(String name) {
+    return '“$name” o‘chirilsinmi?';
+  }
+
+  @override
+  String get phoneBarTitle => 'Pastki panel';
+
+  @override
+  String get phoneBarHint =>
+      'Bosh sahifa va Profil orasidagi bo‘limlarni tanlang va tartiblang.';
+
+  @override
+  String get phoneBarRemove => 'Olib tashlash';
+
+  @override
+  String get phoneBarAddHint => 'Qo‘shish uchun bosing:';
+
+  @override
+  String phoneBarFull(int count) {
+    return 'Panelda $count ta bo‘lim bo‘ladi. Boshqasini qo‘shish uchun birini olib tashlang.';
+  }
+
+  @override
+  String get phoneBarReset => 'Asliga qaytarish';
+
+  @override
+  String get sessionsTitle => 'Seanslar';
+
+  @override
+  String get sessionsDescription =>
+      'Hisobingizga kirgan qurilmalar va brauzerlar. Tanimaganlaringizni bekor qiling.';
+
+  @override
+  String sessionsCount(int count) {
+    return '$count ta seans';
+  }
+
+  @override
+  String sessionsName(int id) {
+    return 'Seans #$id';
+  }
+
+  @override
+  String get sessionsThisDevice => 'Shu qurilma';
+
+  @override
+  String get sessionsActive => 'Faol';
+
+  @override
+  String get sessionsRevoke => 'Bekor qilish';
+
+  @override
+  String get sessionsSignOutOthers => 'Boshqalaridan chiqish';
+
+  @override
+  String get sessionsRefresh => 'Yangilash';
+
+  @override
+  String get sessionsEmpty => 'Faol seanslar yo‘q.';
+
+  @override
+  String get sessionsLoadFailed => 'Seanslarni yuklab bo‘lmadi.';
+
+  @override
+  String get sessionsRevoked => 'Seansdan chiqildi.';
+
+  @override
+  String get sessionsRevokeFailed => 'Seansdan chiqib bo‘lmadi.';
+
+  @override
+  String sessionsOthersSignedOut(int count) {
+    return '$count ta boshqa seansdan chiqildi.';
+  }
+
+  @override
+  String get profileNudgeTitle => 'Profilingizni to‘ldiring:';
+
+  @override
+  String get profileNudgePhoto => 'Rasm qo‘shing';
+
+  @override
+  String get profileNudgePhone => 'Telefon raqamingizni qo‘shing';
+
+  @override
+  String get profileNudgeEmail => 'Emailingizni qo‘shing';
+
+  @override
+  String get profileNudgePhotoHint =>
+      'Rasm qo‘shish uchun yuqoridagi rasmingizga bosing.';
 }

@@ -177,7 +177,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get windowClosedBanner =>
-      'Scores can be changed for 3 days after the lesson, and no later than Saturday 08:00. Ask an admin to correct this lesson.';
+      'Scores can be changed for 3 days after the lesson, and no later than Saturday 18:00. Ask an admin to correct this lesson.';
 
   @override
   String get noStudents =>
@@ -3024,4 +3024,250 @@ class AppLocalizationsEn extends AppLocalizations {
   String planCopyOf(String title) {
     return '$title (copy)';
   }
+
+  @override
+  String get googleSignIn => 'Sign in with Google';
+
+  @override
+  String get loginGoogleNotLinked =>
+      'This Google account isn\'t linked to OneOrg. Sign in with your password, then link Google in Profile → Security.';
+
+  @override
+  String get googleSection => 'Google';
+
+  @override
+  String get googleLink => 'Link';
+
+  @override
+  String get googleLinked => 'Google linked';
+
+  @override
+  String get googleLinkFailed => 'Couldn\'t change Google sign-in. Try again.';
+
+  @override
+  String get googleLoadFailed => 'Couldn\'t load Google sign-in.';
+
+  @override
+  String get googleNotLinkedHint =>
+      'Sign in with your Google account instead of a password.';
+
+  @override
+  String get googleLinkedHint => 'Linked';
+
+  @override
+  String get googleRemoveTitle => 'Remove Google sign-in?';
+
+  @override
+  String get googleRemoveBody =>
+      'You won\'t be able to sign in with this Google account any more.';
+
+  @override
+  String get googleRemoved => 'Google sign-in removed';
+
+  @override
+  String get gradeChangeBanner =>
+      'Grading has closed: score changes now need approval.';
+
+  @override
+  String get gradeChangeReasonHint => 'Reason (optional)';
+
+  @override
+  String get gradeChangeRequest => 'Request';
+
+  @override
+  String gradeChangeSent(int count) {
+    return 'Sent for approval ($count)';
+  }
+
+  @override
+  String get gradeChangeFailed => 'Could not send the request';
+
+  @override
+  String gradeChangePending(int count) {
+    return 'Pending ($count)';
+  }
+
+  @override
+  String get gradeChangeWithdraw => 'Withdraw';
+
+  @override
+  String get gradeChangeWithdrawFailed => 'Could not withdraw it';
+
+  @override
+  String get lessonSubject => 'Subject';
+
+  @override
+  String get lessonSubjectFailed => 'Could not change the subject';
+
+  @override
+  String get examStatsAvg => 'Avg';
+
+  @override
+  String get examStatsMax => 'Max';
+
+  @override
+  String get examStatsMin => 'Min';
+
+  @override
+  String get examStatsGraded => 'Graded';
+
+  @override
+  String get examStatsClasses => 'Classes of this grade';
+
+  @override
+  String examStatsGradeAvg(String pct) {
+    return 'Classes of this grade · average $pct';
+  }
+
+  @override
+  String get classAttendanceTab => 'Attendance';
+
+  @override
+  String get classExamsTab => 'Exams';
+
+  @override
+  String get classAttendanceToday => 'Today';
+
+  @override
+  String get classAttendanceFailed => 'Couldn\'t load attendance.';
+
+  @override
+  String get classExamsFailed => 'Couldn\'t load exams.';
+
+  @override
+  String get classNoExams => 'No exams yet';
+
+  @override
+  String daysShort(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String get studentTraitsTitle => 'Characteristics';
+
+  @override
+  String get studentTraitsSearch => 'Search students';
+
+  @override
+  String get studentTraitsAll => 'All';
+
+  @override
+  String get studentTraitsEmpty => 'No students';
+
+  @override
+  String get studentTraitsAdd => 'Add';
+
+  @override
+  String get studentTraitsOwn => 'Own characteristic';
+
+  @override
+  String get studentTraitsNotes => 'Notes';
+
+  @override
+  String get studentTraitsNotSaved => 'Not saved';
+
+  @override
+  String get studentTraitsNotDeleted => 'Not deleted';
+
+  @override
+  String studentTraitsDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get phoneBarTitle => 'Bottom bar';
+
+  @override
+  String get phoneBarHint =>
+      'Pick and order the tabs between Home and Profile.';
+
+  @override
+  String get phoneBarRemove => 'Remove';
+
+  @override
+  String get phoneBarAddHint => 'Tap to add:';
+
+  @override
+  String phoneBarFull(int count) {
+    return 'The bar holds $count tabs. Remove one to add another.';
+  }
+
+  @override
+  String get phoneBarReset => 'Reset';
+
+  @override
+  String get sessionsTitle => 'Sessions';
+
+  @override
+  String get sessionsDescription =>
+      'Devices and browsers signed in to your account. Revoke any you don\'t recognise.';
+
+  @override
+  String sessionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionsName(int id) {
+    return 'Session #$id';
+  }
+
+  @override
+  String get sessionsThisDevice => 'This device';
+
+  @override
+  String get sessionsActive => 'Active';
+
+  @override
+  String get sessionsRevoke => 'Revoke';
+
+  @override
+  String get sessionsSignOutOthers => 'Sign out others';
+
+  @override
+  String get sessionsRefresh => 'Refresh';
+
+  @override
+  String get sessionsEmpty => 'No active sessions.';
+
+  @override
+  String get sessionsLoadFailed => 'Couldn\'t load sessions.';
+
+  @override
+  String get sessionsRevoked => 'Session signed out.';
+
+  @override
+  String get sessionsRevokeFailed => 'Couldn\'t sign out the session.';
+
+  @override
+  String sessionsOthersSignedOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Signed out $count other sessions.',
+      one: 'Signed out 1 other session.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileNudgeTitle => 'Complete your profile:';
+
+  @override
+  String get profileNudgePhoto => 'Add a photo';
+
+  @override
+  String get profileNudgePhone => 'Add your phone number';
+
+  @override
+  String get profileNudgeEmail => 'Add your email';
+
+  @override
+  String get profileNudgePhotoHint => 'Tap your photo above to add one.';
 }

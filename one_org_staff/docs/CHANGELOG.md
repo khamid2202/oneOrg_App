@@ -12,6 +12,32 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-12 — Web staff changes ported to the app
+
+- **Grading window** closes 3 days after the lesson, but no later than Saturday 18:00 (was 08:00); a Saturday lesson counts toward the next week (`lesson_grading.dart`).
+- **Grade change requests**: after the window closes, a graded lesson's scores can still be changed as a request, with an optional reason (`POST /grade-change-requests`). Pending requests show ⏳ on the student's row and in a list under the banner, where each can be withdrawn.
+- **Lesson subject picker**: a lesson with more than one subject option shows a picker in the header (`PUT /lesson-instances/:id/subject`).
+- **Exam scores**: a % next to each score, coloured by band, and a stats panel under the sheet (average, max, min, graded, band counts, and each class against the grade, from `/exam-results/statistics/by-group`) (`exams/presentation/exam_stats_panel.dart`).
+- **My Class → Attendance and Exams tabs** (`MyClass/homeroom_views.dart`, `/my-class/:groupId/attendance` and `/exams`).
+- **Characteristics** (`student_traits/student_traits_page.dart`): note what students are like, with ready-made or your own characteristics and notes. Search, class chips, chips coloured by tone; you edit and delete only your own. On Home for `student_traits.create` or `.read_all` (who also sees the authors).
+- **Bottom bar editor** in Profile → Preferences: pick and order up to 4 tabs between Home and Profile, with a demo bar and Reset. Kept per person on this phone, across sign-out (`landing/application/phone_bar_store.dart`, `landing/presentation/phone_bar_editor.dart`).
+- **Profile → Security → Sessions**: every device signed in to the account, with Revoke and Sign out others (`Profile/sessions_section.dart`, `/auth/account/sessions`).
+- **Profile completeness**: "Complete your profile" with a link per missing photo, phone or email, and a red "!" on the empty rows.
+- **Product tour** is marked seen as soon as it starts, and on the account too (`/settings/tours`, id `staff_app`), so it doesn't come back on another phone.
+- All labels in English, Uzbek and Russian. Tests in `test/web_port_1212_test.dart`, `test/lessons_test.dart` and `test/my_class_test.dart`.
+
+---
+
+## 2026-12-08 — Sign in with Google
+
+- **Sign in with Google** on the login screen, under "or" above the passkey button, like the web's Google button (`google_sign_in` 7, `auth/data/google_auth_service.dart`). The ID token goes to `POST /auth/google` with `uses_bearer_token`. A Google account that isn't linked (and whose verified email doesn't match exactly one staff account) gets "This Google account isn't linked…", which says how to link it.
+- **Profile → Security → Google** (`Profile/google_link_section.dart`): see the linked Google email, **Link** a Google account, or **Remove** it after asking (`/auth/account/sign-in-methods`, `POST`/`DELETE /auth/account/google`).
+- **On for Android.** The Android OAuth clients come from the dombit-international-school Firebase project (the Play app signing, upload and debug SHA-1s are on the `com.oneorg.staff` app), and the token is made out to that project's web client (`GoogleSignInConfig._serverDefault`). The backend accepts it only once that ID is added to `GOOGLE_CLIENT_ID` (a comma list, next to the web's own).
+- **iOS is off** until an iOS OAuth client exists: set `_iosDefault` (or `--dart-define=GOOGLE_IOS_CLIENT_ID=…`) and add its reversed form as a URL scheme in `ios/Runner/Info.plist` (`CFBundleURLTypes`) in the same change. Without the scheme Google's SDK stops the app on tap.
+- All labels in English, Uzbek and Russian. Tests in `test/google_sign_in_test.dart`.
+
+---
+
 ## 2026-12-07 — Make and edit annual plans in the app
 
 - **Version 1.0.13 (build 18)** in `pubspec.yaml`, for this release.

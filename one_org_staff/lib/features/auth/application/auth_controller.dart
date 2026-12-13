@@ -18,6 +18,7 @@ import '../../exams/domain/exams_repository.dart';
 import '../../notifications/domain/notifications_repository.dart';
 import '../../point_report/domain/point_report_repository.dart';
 import '../../../shared/api_client.dart';
+import '../data/google_auth_service.dart';
 import '../data/passkey_service.dart';
 import '../data/token_storage.dart';
 import '../domain/auth_repository.dart';
@@ -42,6 +43,7 @@ class AuthController extends ChangeNotifier {
     this.classInsights,
     this.api,
     this.passkeys,
+    this.google,
   }) : _authRepository = authRepository,
        _tokenStorage = tokenStorage,
        _timetableRepository = timetableRepository,
@@ -90,6 +92,17 @@ class AuthController extends ChangeNotifier {
 
   /// Passkey sign-in and the after-sign-in offer. Null in a test harness.
   final PasskeyService? passkeys;
+
+  /// Google sign-in and linking. Null when this build has no Google client
+  /// IDs for the platform (see [GoogleSignInConfig]); the buttons hide.
+  final GoogleAuthService? google;
+
+  bool get showGoogleSignIn => google != null;
+
+  /// The last Google sign-in picked an account no OneOrg account is linked
+  /// to, so the login screen says how to link it (in the user's language).
+  bool _googleNotLinked = false;
+  bool get googleNotLinked => _googleNotLinked;
 
   /// Usernames that already answered the passkey offer on this device.
   static const _passkeyOfferDoneKey = 'passkey_offer_done';
@@ -244,6 +257,7 @@ class AuthController extends ChangeNotifier {
     _isSubmitting = true;
     _errorMessage = null;
     _offline = false;
+    _googleNotLinked = false;
     notifyListeners();
 
     try {
@@ -296,6 +310,7 @@ class AuthController extends ChangeNotifier {
     _isSubmitting = true;
     _errorMessage = null;
     _offline = false;
+    _googleNotLinked = false;
     notifyListeners();
     try {
       final token = await service.signIn();
@@ -331,6 +346,50 @@ class AuthController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// Signs in with a Google account. Returns false when the user closed the
+  /// account picker or it failed ([errorMessage] / [googleNotLinked] say why).
+  Future<bool> signInWithGoogle() async {
+    final service = google;
+    if (service == null || _isSubmitting) return false;
+    _isSubmitting = true;
+    _errorMessage = null;
+    _offline = false;
+    _googleNotLinked = false;
+    notifyListeners();
+    try {
+      final token = await service.signIn();
+      await _tokenStorage
+          .writeToken(token)
+          .timeout(const Duration(seconds: 12));
+      _status = AuthStatus.authenticated;
+      return true;
+    } on GoogleCancelled {
+      return false;
+    } on GoogleNotLinked {
+      _googleNotLinked = true;
+      return false;
+    } on AuthFailure catch (error) {
+      _errorMessage = error.message;
+      return false;
+    } catch (error) {
+      if (kDebugMode) debugPrint('Google sign-in failed: $error');
+      _offline = _isNoConnection(error);
+      _errorMessage = 'Unable to sign in with Google right now.';
+      return false;
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<LinkedGoogle?> linkedGoogle() async =>
+      google?.linked(await _requireToken());
+
+  /// Opens Google's account picker; throws [GoogleCancelled] if it is closed.
+  Future<void> linkGoogle() async => google?.link(await _requireToken());
+
+  Future<void> unlinkGoogle() async => google?.unlink(await _requireToken());
 
   /// Creates a passkey for the signed-in account. Throws [PasskeyCancelled]
   /// if the user closes the system sheet.

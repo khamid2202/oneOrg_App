@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +8,7 @@ import 'package:one_org_staff/features/MyLessons/lesson_points_repository.dart';
 import 'package:one_org_staff/features/exams/domain/exams_repository.dart';
 
 import 'exam_common.dart';
+import 'exam_stats_panel.dart';
 import 'exams_page.dart';
 import 'package:one_org_staff/shared/app_toast.dart';
 
@@ -75,6 +78,39 @@ class ExamGradingViewState extends State<ExamGradingView> {
   /// The edited values. A `null` entry is a score the teacher cleared.
   Map<int, double?> _drafts = {};
 
+  /// Classes of the same grade in this exam period and subject.
+  List<ExamClassStat> _gradeClasses = const [];
+
+  Future<void> _loadGradeStats() async {
+    final load = widget.api.loadGradeStats;
+    final grade = int.tryParse(
+      RegExp(r'\d+').firstMatch(widget.className)?.group(0) ?? '',
+    );
+    if (load == null || grade == null) return;
+    try {
+      final rows = await load(
+        examPeriodId: widget.exam.examPeriodId,
+        subjectId: widget.exam.subjectId,
+        grade: grade,
+      );
+      int? asInt(Object? v) => v is num ? v.toInt() : int.tryParse('$v');
+      final classes = [
+        for (final r in rows)
+          if (asInt(r['grade']) == grade &&
+              (asInt(r['total_results']) ?? 0) > 0)
+            ExamClassStat(
+              groupId: asInt(r['group_id']) ?? 0,
+              name: '${r['group_name'] ?? '${r['grade']}${r['class'] ?? ''}'}',
+              avgPct: double.tryParse('${r['avg_percentage']}') ?? 0,
+              results: asInt(r['total_results']) ?? 0,
+            ),
+      ];
+      if (mounted) setState(() => _gradeClasses = classes);
+    } catch (_) {
+      // Best effort: the sheet works without the comparison.
+    }
+  }
+
   List<StudentEntry> _students = const [];
   Map<int, int> _personExamIds = const {};
   bool _saving = false;
@@ -84,6 +120,7 @@ class ExamGradingViewState extends State<ExamGradingView> {
   void initState() {
     super.initState();
     _loadFuture = _load();
+    _loadGradeStats();
   }
 
   @override
@@ -289,6 +326,7 @@ class ExamGradingViewState extends State<ExamGradingView> {
       }
       setState(() => _applyResults(_students, refreshed));
       _showMessage('All grades saved successfully', ToastKind.success);
+      unawaited(_loadGradeStats());
     } catch (error) {
       _showMessage(
         examErrorMessage(error, 'Failed to save grades'),
@@ -362,8 +400,22 @@ class ExamGradingViewState extends State<ExamGradingView> {
                 title: 'No active students',
                 detail: 'No active students found for this class.',
               )
-            else
+            else ...[
               _buildSheet(),
+              if (_scoreableStudents.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                ExamStatsPanel(
+                  maxScore: widget.exam.maxScore,
+                  scores: [
+                    for (final s in _scoreableStudents) _drafts[s.personId],
+                  ],
+                  classes: _gradeClasses,
+                  myGroupIds: {
+                    for (final t in widget.scoringTargets) t.groupId,
+                  },
+                ),
+              ],
+            ],
           ],
         );
       },
@@ -635,7 +687,7 @@ class _ScoreRowState extends State<_ScoreRow> {
           ),
           const SizedBox(width: 12),
           SizedBox(
-            width: 84,
+            width: 72,
             child: TextField(
               controller: _controller,
               focusNode: _focusNode,
@@ -676,6 +728,27 @@ class _ScoreRowState extends State<_ScoreRow> {
                   ),
                 ),
               ),
+            ),
+          ),
+          SizedBox(
+            width: 42,
+            child: Builder(
+              builder: (context) {
+                final value = widget.value;
+                if (value == null || widget.maxScore <= 0) {
+                  return const SizedBox.shrink();
+                }
+                final pct = (value / widget.maxScore * 100).round();
+                return Text(
+                  '$pct%',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: examPctColor(pct.toDouble()),
+                  ),
+                );
+              },
             ),
           ),
         ],

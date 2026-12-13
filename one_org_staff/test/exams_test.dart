@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:one_org_staff/l10n/generated/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:one_org_staff/features/MyLessons/lesson_points_repository.dart';
@@ -217,6 +218,9 @@ ExamsApi _api(
 /// The shape the landing shell gives the page: a scroll view, not a list.
 Widget _wrap(ExamsApi api, {ExamsSection? section}) {
   return MaterialApp(
+    // The score sheet's stats panel is translated.
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SingleChildScrollView(
         child: ExamsPage(api: api, initialSection: section),

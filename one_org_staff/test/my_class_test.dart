@@ -102,6 +102,20 @@ class _FakeInsights implements ClassInsightsRepository {
   GradeTrend? trendResult;
   final askedTrends = <String>[];
 
+  Map<String, dynamic> attendanceResult = const {};
+  Map<String, dynamic> examsResult = const {};
+
+  @override
+  Future<Map<String, dynamic>> attendance(
+    int groupId, {
+    required String start,
+    required String end,
+  }) async => attendanceResult;
+
+  @override
+  Future<Map<String, dynamic>> exams(int groupId, {int? examPeriodId}) async =>
+      examsResult;
+
   @override
   Future<GradeTrend> trend({
     required int groupId,
@@ -923,6 +937,80 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('1 report'), findsOneWidget);
       expect(find.text('Late · Came after the bell'), findsNothing);
+    });
+
+    testWidgets('Attendance and Exams tabs on a phone', (tester) async {
+      tester.view.physicalSize = const Size(360, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final insights = _FakeInsights()
+        ..attendanceResult = {
+          'summary': {
+            'total': 20,
+            'attendance_rate': 90,
+            'absent': 2,
+            'late': 1,
+            'excused': 0,
+          },
+          'today': {
+            'date': '2026-12-12',
+            'marked': 1,
+            'students': [
+              {
+                'student_id': 1,
+                'full_name': 'Yusupova Samira',
+                'status': 'late',
+              },
+            ],
+          },
+          'trend': [
+            {'date': '2026-12-11', 'attendance_rate': 80},
+          ],
+          'students': [
+            {
+              'person_id': 100,
+              'total': 10,
+              'attendance_rate': 70,
+              'absent': 2,
+              'late': 1,
+            },
+          ],
+        }
+        ..examsResult = {
+          'result': {
+            'periods': [
+              {'id': 3, 'name': 'Midterm'},
+            ],
+            'exams': [
+              {'id': 9, 'subject': 'Math', 'max_score': 50, 'average': 80},
+            ],
+            'students': [
+              {
+                'student_id': 1,
+                'full_name': 'Yusupova Samira',
+                'average': 80,
+                'scores': {'9': 40},
+              },
+            ],
+          },
+          'meta': {'exam_period_id': 3},
+        };
+      await tester.pumpWidget(_wrapPage(insights: insights));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Attendance'));
+      await tester.pumpAndSettle();
+      expect(find.text('90.0%'), findsOneWidget);
+      expect(find.text('70%'), findsOneWidget);
+      expect(find.text('Yusupova S.'), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Exams'));
+      await tester.pumpAndSettle();
+      expect(find.text('Midterm'), findsOneWidget);
+      expect(find.text('Math 80.0'), findsOneWidget);
+      expect(find.text('40'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('Info: tapping a student opens their personal details', (

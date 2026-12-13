@@ -27,6 +27,7 @@ enum AppItem {
   staffPoints,
   fundings,
   resetGrades,
+  characteristics,
 }
 
 /// Pages opened over the shell (with a back arrow) instead of as a tab.
@@ -43,6 +44,7 @@ const pushedItems = {
   AppItem.staffPoints,
   AppItem.fundings,
   AppItem.resetGrades,
+  AppItem.characteristics,
 };
 
 List<String> _keys(String resource) => [
@@ -102,6 +104,11 @@ class AppAccess {
     AppItem.resetGrades =>
       _any(const ['lesson_grades.delete']) &&
           _any(const ['lesson_instances.read']),
+    // Well-being teachers write them; `read_all` (admins) reads them all.
+    AppItem.characteristics => _any(const [
+      'student_traits.create',
+      'student_traits.read_all',
+    ]),
   };
 
   /// Small Home tiles, in the order teachers reach for them.
@@ -127,9 +134,16 @@ class AppAccess {
     AppItem.staffPoints,
     AppItem.fundings,
     AppItem.resetGrades,
+    AppItem.characteristics,
   ].where(allows).toList();
 
   bool get _regularTeacher => _teacher && !_admin;
+
+  /// Tabs the phone bar can hold: every tab of the shell this person opens.
+  List<AppItem> get phoneBarCandidates => [
+    for (final item in AppItem.values)
+      if (!pushedItems.contains(item) && allows(item)) item,
+  ];
 
   /// Phone bar items between Home and Profile. Regular teachers have Report in
   /// the middle; others get the full Timetable instead.

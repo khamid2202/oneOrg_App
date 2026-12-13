@@ -4,10 +4,11 @@ import '../../../app/theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 import '../application/auth_controller.dart';
+import 'google_mark.dart';
 
 /// Sign-in, laid out like the web's `Login.jsx`: the logo, a title, labelled
-/// fields, Sign in, and — once a passkey is set up on this phone — "or" and
-/// passkey sign-in.
+/// fields, Sign in, then under "or": Google (when this build has its client
+/// IDs) and — once a passkey is set up on this phone — passkey sign-in.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.controller});
 
@@ -53,9 +54,12 @@ class _LoginPageState extends State<LoginPage> {
     final colors = appColorsOf(context);
     final errorMessage = widget.controller.offline
         ? l.loginOffline
+        : widget.controller.googleNotLinked
+        ? l.loginGoogleNotLinked
         : widget.controller.errorMessage;
     final isSubmitting = widget.controller.isSubmitting;
     final showPasskey = widget.controller.showPasskeySignIn;
+    final showGoogle = widget.controller.showGoogleSignIn;
 
     final labelStyle = theme.textTheme.bodyMedium?.copyWith(
       fontWeight: FontWeight.w600,
@@ -207,7 +211,7 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               ),
                       ),
-                      if (showPasskey) ...[
+                      if (showPasskey || showGoogle) ...[
                         const SizedBox(height: 16),
                         Row(
                           children: [
@@ -226,7 +230,26 @@ class _LoginPageState extends State<LoginPage> {
                             Expanded(child: Divider(color: colors.line)),
                           ],
                         ),
+                      ],
+                      if (showGoogle) ...[
                         const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          key: const ValueKey('login-google'),
+                          onPressed: isSubmitting
+                              ? null
+                              : widget.controller.signInWithGoogle,
+                          icon: const GoogleMark(),
+                          label: Text(l.googleSignIn),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: buttonShape,
+                            foregroundColor: theme.colorScheme.onSurface,
+                            side: BorderSide(color: colors.line),
+                          ),
+                        ),
+                      ],
+                      if (showPasskey) ...[
+                        SizedBox(height: showGoogle ? 12 : 16),
                         OutlinedButton.icon(
                           key: const ValueKey('login-passkey'),
                           onPressed: isSubmitting

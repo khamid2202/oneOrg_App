@@ -32,6 +32,7 @@ class ExamsApi {
     required this.updateExamResult,
     required this.deleteExamResult,
     this.loadDivision,
+    this.loadGradeStats,
   });
 
   final Future<AppUserProfile> Function() loadProfile;
@@ -64,6 +65,15 @@ class ExamsApi {
   /// `GET /group-divisions/:id` — its subgroups and their students. Without
   /// it, a subgroup teacher's sheet lets them score nobody.
   final Future<Map<String, dynamic>> Function(int divisionId)? loadDivision;
+
+  /// `GET /exam-results/statistics/by-group` rows for one grade of an exam
+  /// period and subject. Without it the score sheet shows only its own class.
+  final Future<List<Map<String, dynamic>>> Function({
+    required int examPeriodId,
+    required int subjectId,
+    required int grade,
+  })?
+  loadGradeStats;
 
   /// The academic year the API marks active, falling back to the first listed.
   ///

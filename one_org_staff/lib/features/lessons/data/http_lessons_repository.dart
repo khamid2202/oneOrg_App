@@ -526,6 +526,95 @@ class HttpLessonsRepository
     });
   }
 
+  @override
+  Future<void> setLessonSubject(int lessonId, int subjectId) {
+    return acrossBranches(() async {
+      final response = await _client
+          .put(
+            _uri('/lesson-instances/$lessonId/subject'),
+            headers: await _headers(),
+            body: jsonEncode({'subject_id': subjectId}),
+          )
+          .timeout(_uploadTimeout);
+      final status = response.statusCode;
+      if (status < 200 || status >= 300) {
+        throw UploadRefused(
+          _messageOf(response) ?? 'Could not change the subject ($status)',
+        );
+      }
+    });
+  }
+
+  @override
+  Future<List<GradeChangeRequest>> getPendingChanges(int lessonId) {
+    return acrossBranches(() async {
+      final response = await _client
+          .get(
+            _uri('/grade-change-requests', {
+              'lesson_instance_id': '$lessonId',
+              'status': 'pending',
+            }),
+            headers: await _headers(),
+          )
+          .timeout(_readTimeout);
+      return _changeRequests(
+        _decode(response, 'Unable to load pending changes.'),
+      );
+    });
+  }
+
+  @override
+  Future<List<GradeChangeRequest>> requestGradeChanges(
+    int lessonId,
+    List<Map<String, dynamic>> grades, {
+    String? reason,
+  }) {
+    return acrossBranches(() async {
+      final response = await _client
+          .post(
+            _uri('/grade-change-requests'),
+            headers: await _headers(),
+            body: jsonEncode({
+              'lesson_instance_id': lessonId,
+              'grades': grades,
+              if (reason != null && reason.trim().isNotEmpty)
+                'reason': reason.trim(),
+            }),
+          )
+          .timeout(_uploadTimeout);
+      final status = response.statusCode;
+      if (status < 200 || status >= 300) {
+        throw UploadRefused(
+          _messageOf(response) ?? 'Could not send the request ($status)',
+        );
+      }
+      return _changeRequests(jsonDecode(response.body));
+    });
+  }
+
+  @override
+  Future<void> withdrawGradeChange(int requestId) {
+    return acrossBranches(() async {
+      final response = await _client
+          .delete(
+            _uri('/grade-change-requests/$requestId'),
+            headers: await _headers(),
+          )
+          .timeout(_uploadTimeout);
+      final status = response.statusCode;
+      if (status < 200 || status >= 300) {
+        throw UploadRefused(
+          _messageOf(response) ?? 'Could not withdraw it ($status)',
+        );
+      }
+    });
+  }
+
+  static List<GradeChangeRequest> _changeRequests(dynamic body) {
+    final rows = body is Map ? body['result'] : body;
+    return _maps(rows).map(GradeChangeRequest.fromJson).toList();
+  }
+
   static String? _messageOf(http.Response response) {
     try {
       final message = (jsonDecode(response.body) as Map)['message'];

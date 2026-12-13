@@ -18,6 +18,9 @@ class ProductTourStore {
   /// Bump to show the tour again to everyone after a big redesign.
   static const version = 1;
 
+  /// This tour's id in the account's `/settings/tours`, beside the web's.
+  static const tourId = 'staff_app';
+
   SharedPreferences? _prefs;
 
   Future<SharedPreferences> get _store async =>

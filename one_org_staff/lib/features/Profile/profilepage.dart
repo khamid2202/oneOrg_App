@@ -6,7 +6,9 @@ import 'package:one_org_staff/app/theme.dart';
 import 'package:one_org_staff/app/theme_controller.dart';
 
 import 'package:one_org_staff/features/auth/domain/auth_repository.dart';
+import 'package:one_org_staff/features/Profile/google_link_section.dart';
 import 'package:one_org_staff/features/Profile/passkeys_section.dart';
+import 'package:one_org_staff/features/Profile/sessions_section.dart';
 import 'package:one_org_staff/features/Profile/theme_packs_section.dart';
 import 'package:one_org_staff/features/branches/application/branch_controller.dart';
 import 'package:one_org_staff/features/branches/presentation/branch_switcher.dart';
@@ -38,9 +40,12 @@ class ProfilePage extends StatefulWidget {
     this.saveContact,
     this.sendSuggestion,
     this.passkeys,
+    this.google,
     this.branchController,
     this.onLogout,
     this.onStartTour,
+    this.bottomBarEditor,
+    this.sessions,
   });
 
   final ThemeController themeController;
@@ -76,12 +81,22 @@ class ProfilePage extends StatefulWidget {
   /// Without it there is no Passkeys row.
   final ProfilePasskeys? passkeys;
 
+  /// Link or remove a Google account; null when this build has no Google
+  /// client IDs.
+  final ProfileGoogle? google;
+
   /// Shown on the card when the person works at more than one branch.
   final BranchController? branchController;
   final VoidCallback? onLogout;
 
   /// Shows the product tour again, from the start.
   final VoidCallback? onStartTour;
+
+  /// Preferences → Bottom bar. Null hides the section.
+  final Widget? bottomBarEditor;
+
+  /// Security → Sessions. Null hides the section.
+  final ProfileSessions? sessions;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -293,7 +308,7 @@ class _ProfilePageState extends State<ProfilePage> {
             final l = AppLocalizations.of(context);
             return switch (_view) {
               ProfileView.list => _buildList(profile),
-              // Password and passkeys together, like the web's Security.
+              // Password, passkeys and Google together, like the web's Security.
               ProfileView.security => _SubScreen(
                 title: l.profileSecurity,
                 onBack: () => _open(ProfileView.list),
@@ -310,6 +325,26 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                       const SizedBox(height: 4),
                       PasskeysSection(passkeys: widget.passkeys!),
+                    ],
+                    if (widget.google != null) ...[
+                      const SizedBox(height: 24),
+                      Text(
+                        l.googleSection,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 12),
+                      GoogleLinkSection(google: widget.google!),
+                    ],
+                    if (widget.sessions != null) ...[
+                      const SizedBox(height: 24),
+                      Text(
+                        l.sessionsTitle,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
+                      SessionsSection(sessions: widget.sessions!),
                     ],
                   ],
                 ),
@@ -344,6 +379,25 @@ class _ProfilePageState extends State<ProfilePage> {
 
     final canEdit = widget.saveContact != null;
     final pencil = Icon(Icons.edit_outlined, size: 18, color: muted);
+    // What a complete profile has, in the web's order. Empty until the
+    // contact is known, so the red "!" never flashes on load.
+    final known = widget.loadContact == null || _contact != null;
+    final gaps = !known
+        ? const <String>[]
+        : [
+            if ((profile.profileImageUrl ?? '').isEmpty) 'photo',
+            if (phone.isEmpty) 'phone',
+            if (email.isEmpty) 'email',
+          ];
+    Widget? flagged(String gap) => gaps.contains(gap)
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const _AttentionBadge(),
+              if (canEdit) ...[const SizedBox(width: 8), pencil],
+            ],
+          )
+        : (canEdit ? pencil : null);
     final chevron = Icon(Icons.chevron_right_rounded, size: 22, color: muted);
 
     return Column(
@@ -358,6 +412,19 @@ class _ProfilePageState extends State<ProfilePage> {
           onAvatarChanged: (url) => _applyAvatar(profile, url),
           onError: _toast,
         ),
+        if (gaps.isNotEmpty)
+          _ProfileNudge(
+            gaps: gaps,
+            onFix: (gap) => gap == 'photo'
+                ? _toast(l.profileNudgePhotoHint, ToastKind.info)
+                : canEdit
+                ? _editContact(
+                    email: email,
+                    phone: phone,
+                    editPhone: gap == 'phone',
+                  )
+                : null,
+          ),
         _Group(
           label: l.profileAccount,
           children: [
@@ -365,7 +432,7 @@ class _ProfilePageState extends State<ProfilePage> {
               icon: Icons.mail_outline_rounded,
               title: l.profileEmail,
               subtitle: shown(email),
-              trailing: canEdit ? pencil : null,
+              trailing: flagged('email'),
               onTap: canEdit
                   ? () => _editContact(
                       email: email,
@@ -378,7 +445,7 @@ class _ProfilePageState extends State<ProfilePage> {
               icon: Icons.phone_outlined,
               title: l.profilePhone,
               subtitle: shown(phone),
-              trailing: canEdit ? pencil : null,
+              trailing: flagged('phone'),
               onTap: canEdit
                   ? () => _editContact(
                       email: email,
@@ -584,6 +651,15 @@ class _ProfilePageState extends State<ProfilePage> {
           mutedColor: colors.mutedText,
           child: ThemePacksSection(controller: theme),
         ),
+        if (widget.bottomBarEditor != null) ...[
+          const SizedBox(height: 24),
+          _SettingsSection(
+            title: l.phoneBarTitle,
+            description: l.phoneBarHint,
+            mutedColor: colors.mutedText,
+            child: widget.bottomBarEditor!,
+          ),
+        ],
       ],
     );
   }
@@ -859,6 +935,86 @@ class _Group extends StatelessWidget {
 }
 
 /// One row: leading icon, title with optional subtitle, trailing icon.
+/// A small red "!" for a missing profile detail.
+class _AttentionBadge extends StatelessWidget {
+  const _AttentionBadge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 18,
+    height: 18,
+    alignment: Alignment.center,
+    decoration: const BoxDecoration(
+      color: Color(0xFFEF4444),
+      shape: BoxShape.circle,
+    ),
+    child: const Text(
+      '!',
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 12,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+  );
+}
+
+/// "Complete your profile:" and a link per missing detail.
+class _ProfileNudge extends StatelessWidget {
+  const _ProfileNudge({required this.gaps, required this.onFix});
+
+  final List<String> gaps;
+  final ValueChanged<String> onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    const red = Color(0xFFB91C1C);
+    String label(String gap) => switch (gap) {
+      'photo' => l.profileNudgePhoto,
+      'phone' => l.profileNudgePhone,
+      _ => l.profileNudgeEmail,
+    };
+    return Container(
+      key: const ValueKey('profile-nudge'),
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0x14EF4444),
+        border: Border.all(color: const Color(0x40EF4444)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 2,
+        children: [
+          const _AttentionBadge(),
+          Text(
+            l.profileNudgeTitle,
+            style: const TextStyle(color: red, fontWeight: FontWeight.w600),
+          ),
+          for (final gap in gaps)
+            InkWell(
+              onTap: () => onFix(gap),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  label(gap),
+                  style: const TextStyle(
+                    color: red,
+                    decoration: TextDecoration.underline,
+                    decorationColor: red,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Item extends StatelessWidget {
   const _Item({
     super.key,

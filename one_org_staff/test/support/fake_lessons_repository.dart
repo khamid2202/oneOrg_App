@@ -103,6 +103,56 @@ class FakeLessonsRepository implements LessonsRepository {
     required int teacherId,
   }) async => records;
 
+  final List<int> subjectPicks = [];
+
+  @override
+  Future<void> setLessonSubject(int lessonId, int subjectId) async {
+    subjectPicks.add(subjectId);
+  }
+
+  /// Pending change requests per lesson, and what was sent.
+  final Map<int, List<GradeChangeRequest>> pendingChanges = {};
+  final List<Map<String, dynamic>> changeRequests = [];
+
+  @override
+  Future<List<GradeChangeRequest>> getPendingChanges(int lessonId) async =>
+      pendingChanges[lessonId] ?? const [];
+
+  @override
+  Future<List<GradeChangeRequest>> requestGradeChanges(
+    int lessonId,
+    List<Map<String, dynamic>> grades, {
+    String? reason,
+  }) async {
+    changeRequests.add({
+      'lesson': lessonId,
+      'grades': grades,
+      'reason': reason,
+    });
+    final list = pendingChanges.putIfAbsent(lessonId, () => []);
+    for (final grade in grades) {
+      list.add(
+        GradeChangeRequest(
+          id: list.length + 1,
+          studentId: grade['student_id'] as int,
+          studentName: 'Student ${grade['student_id']}',
+          changes: {
+            for (final e in grade.entries)
+              if (e.key != 'student_id') e.key: (from: null, to: e.value),
+          },
+        ),
+      );
+    }
+    return list;
+  }
+
+  @override
+  Future<void> withdrawGradeChange(int requestId) async {
+    for (final list in pendingChanges.values) {
+      list.removeWhere((r) => r.id == requestId);
+    }
+  }
+
   @override
   Future<void> setTestDay(int lessonId, Map<String, dynamic> body) async {
     final conflict = testConflict;

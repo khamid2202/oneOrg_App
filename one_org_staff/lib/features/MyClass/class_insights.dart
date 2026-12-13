@@ -239,6 +239,18 @@ abstract class ClassInsightsRepository {
     required String bucket,
     int? subjectId,
   });
+
+  /// `GET /my-class/:id/attendance` from [start] to [end] (YYYY-MM-DD):
+  /// its `result` (summary, today, trend, students).
+  Future<Map<String, dynamic>> attendance(
+    int groupId, {
+    required String start,
+    required String end,
+  });
+
+  /// `GET /my-class/:id/exams`: `result` (periods, exams, students) and
+  /// `meta.exam_period_id`, the period shown when none was asked for.
+  Future<Map<String, dynamic>> exams(int groupId, {int? examPeriodId});
 }
 
 /// "9-B" → "9B", the form behavior marks are filed under.
@@ -309,6 +321,28 @@ class HttpClassInsightsRepository implements ClassInsightsRepository {
     } catch (_) {
       return null;
     }
+  }
+
+  @override
+  Future<Map<String, dynamic>> attendance(
+    int groupId, {
+    required String start,
+    required String end,
+  }) async {
+    final body = await _get('/my-class/$groupId/attendance', {
+      'start_date': start,
+      'end_date': end,
+    });
+    final result = body is Map ? body['result'] : null;
+    return result is Map ? Map<String, dynamic>.from(result) : const {};
+  }
+
+  @override
+  Future<Map<String, dynamic>> exams(int groupId, {int? examPeriodId}) async {
+    final body = await _get('/my-class/$groupId/exams', {
+      if (examPeriodId != null) 'exam_period_id': '$examPeriodId',
+    });
+    return body is Map ? Map<String, dynamic>.from(body) : const {};
   }
 
   @override

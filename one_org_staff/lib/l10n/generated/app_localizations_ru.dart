@@ -178,7 +178,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get windowClosedBanner =>
-      'Оценки можно менять 3 дня после урока, но не позже субботы 08:00. Для исправления обратитесь к администратору.';
+      'Оценки можно менять 3 дня после урока, но не позже субботы 18:00. Для исправления обратитесь к администратору.';
 
   @override
   String get noStudents => 'На эту дату в классе нет учеников.';
@@ -3019,4 +3019,254 @@ class AppLocalizationsRu extends AppLocalizations {
   String planCopyOf(String title) {
     return '$title (копия)';
   }
+
+  @override
+  String get googleSignIn => 'Войти через Google';
+
+  @override
+  String get loginGoogleNotLinked =>
+      'Этот аккаунт Google не привязан к OneOrg. Войдите с паролем и привяжите Google в Профиль → Безопасность.';
+
+  @override
+  String get googleSection => 'Google';
+
+  @override
+  String get googleLink => 'Привязать';
+
+  @override
+  String get googleLinked => 'Google привязан';
+
+  @override
+  String get googleLinkFailed =>
+      'Не удалось изменить вход через Google. Попробуйте ещё раз.';
+
+  @override
+  String get googleLoadFailed => 'Не удалось загрузить вход через Google.';
+
+  @override
+  String get googleNotLinkedHint =>
+      'Входите через аккаунт Google вместо пароля.';
+
+  @override
+  String get googleLinkedHint => 'Привязан';
+
+  @override
+  String get googleRemoveTitle => 'Убрать вход через Google?';
+
+  @override
+  String get googleRemoveBody =>
+      'Вы больше не сможете входить с этим аккаунтом Google.';
+
+  @override
+  String get googleRemoved => 'Вход через Google убран';
+
+  @override
+  String get gradeChangeBanner =>
+      'Оценивание закрыто: изменения оценок теперь требуют одобрения.';
+
+  @override
+  String get gradeChangeReasonHint => 'Причина (необязательно)';
+
+  @override
+  String get gradeChangeRequest => 'Запросить';
+
+  @override
+  String gradeChangeSent(int count) {
+    return 'Отправлено на одобрение ($count)';
+  }
+
+  @override
+  String get gradeChangeFailed => 'Не удалось отправить запрос';
+
+  @override
+  String gradeChangePending(int count) {
+    return 'Ожидают ($count)';
+  }
+
+  @override
+  String get gradeChangeWithdraw => 'Отозвать';
+
+  @override
+  String get gradeChangeWithdrawFailed => 'Не удалось отозвать';
+
+  @override
+  String get lessonSubject => 'Предмет';
+
+  @override
+  String get lessonSubjectFailed => 'Не удалось сменить предмет';
+
+  @override
+  String get examStatsAvg => 'Средний';
+
+  @override
+  String get examStatsMax => 'Макс.';
+
+  @override
+  String get examStatsMin => 'Мин.';
+
+  @override
+  String get examStatsGraded => 'Оценено';
+
+  @override
+  String get examStatsClasses => 'Классы этой параллели';
+
+  @override
+  String examStatsGradeAvg(String pct) {
+    return 'Классы этой параллели · в среднем $pct';
+  }
+
+  @override
+  String get classAttendanceTab => 'Посещаемость';
+
+  @override
+  String get classExamsTab => 'Экзамены';
+
+  @override
+  String get classAttendanceToday => 'Сегодня';
+
+  @override
+  String get classAttendanceFailed => 'Не удалось загрузить посещаемость.';
+
+  @override
+  String get classExamsFailed => 'Не удалось загрузить экзамены.';
+
+  @override
+  String get classNoExams => 'Экзаменов пока нет';
+
+  @override
+  String daysShort(int count) {
+    return '$count дн.';
+  }
+
+  @override
+  String get studentTraitsTitle => 'Характеристики';
+
+  @override
+  String get studentTraitsSearch => 'Поиск учеников';
+
+  @override
+  String get studentTraitsAll => 'Все';
+
+  @override
+  String get studentTraitsEmpty => 'Нет учеников';
+
+  @override
+  String get studentTraitsAdd => 'Добавить';
+
+  @override
+  String get studentTraitsOwn => 'Своя характеристика';
+
+  @override
+  String get studentTraitsNotes => 'Заметки';
+
+  @override
+  String get studentTraitsNotSaved => 'Не сохранено';
+
+  @override
+  String get studentTraitsNotDeleted => 'Не удалено';
+
+  @override
+  String studentTraitsDeleteTitle(String name) {
+    return 'Удалить «$name»?';
+  }
+
+  @override
+  String get phoneBarTitle => 'Нижняя панель';
+
+  @override
+  String get phoneBarHint =>
+      'Выберите и упорядочьте вкладки между Главной и Профилем.';
+
+  @override
+  String get phoneBarRemove => 'Убрать';
+
+  @override
+  String get phoneBarAddHint => 'Нажмите, чтобы добавить:';
+
+  @override
+  String phoneBarFull(int count) {
+    return 'На панели $count вкладки. Уберите одну, чтобы добавить другую.';
+  }
+
+  @override
+  String get phoneBarReset => 'Сбросить';
+
+  @override
+  String get sessionsTitle => 'Сеансы';
+
+  @override
+  String get sessionsDescription =>
+      'Устройства и браузеры, вошедшие в ваш аккаунт. Завершите те, которые не узнаёте.';
+
+  @override
+  String sessionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сеансов',
+      few: '$count сеанса',
+      one: '$count сеанс',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionsName(int id) {
+    return 'Сеанс #$id';
+  }
+
+  @override
+  String get sessionsThisDevice => 'Это устройство';
+
+  @override
+  String get sessionsActive => 'Активен';
+
+  @override
+  String get sessionsRevoke => 'Завершить';
+
+  @override
+  String get sessionsSignOutOthers => 'Выйти на других';
+
+  @override
+  String get sessionsRefresh => 'Обновить';
+
+  @override
+  String get sessionsEmpty => 'Нет активных сеансов.';
+
+  @override
+  String get sessionsLoadFailed => 'Не удалось загрузить сеансы.';
+
+  @override
+  String get sessionsRevoked => 'Сеанс завершён.';
+
+  @override
+  String get sessionsRevokeFailed => 'Не удалось завершить сеанс.';
+
+  @override
+  String sessionsOthersSignedOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Завершено $count других сеансов.',
+      few: 'Завершено $count других сеанса.',
+      one: 'Завершён $count другой сеанс.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileNudgeTitle => 'Заполните профиль:';
+
+  @override
+  String get profileNudgePhoto => 'Добавьте фото';
+
+  @override
+  String get profileNudgePhone => 'Добавьте номер телефона';
+
+  @override
+  String get profileNudgeEmail => 'Добавьте email';
+
+  @override
+  String get profileNudgePhotoHint =>
+      'Нажмите на фото выше, чтобы добавить его.';
 }

@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'class_insights.dart';
 import 'class_tabs.dart';
+import 'homeroom_views.dart';
 import 'grade_trend_panel.dart';
 import 'homeroom.dart';
 
@@ -19,9 +20,9 @@ import 'my_class_status_layouts.dart';
 import 'student_info_view.dart';
 import 'student_people_sync.dart';
 
-/// The web's class tabs: one row per student, then the class's grades and
-/// behavior.
-enum ClassSection { students, grades, behavior }
+/// The web's class tabs: one row per student, then the class's grades,
+/// behavior, attendance and exams.
+enum ClassSection { students, grades, behavior, attendance, exams }
 
 /// Applied to each page *inside* the swipe-back detector so the detector itself
 /// stays full-bleed and can catch a drag from the screen edge.
@@ -474,6 +475,16 @@ class _MyClassPageState extends State<MyClassPage> {
                             label: l.classBehaviorTab,
                             icon: Icons.volunteer_activism_outlined,
                           ),
+                          UnderlineTabItem(
+                            value: ClassSection.attendance,
+                            label: l.classAttendanceTab,
+                            icon: Icons.fact_check_outlined,
+                          ),
+                          UnderlineTabItem(
+                            value: ClassSection.exams,
+                            label: l.classExamsTab,
+                            icon: Icons.assignment_outlined,
+                          ),
                         ],
                       ),
                     if (!loaded)
@@ -530,6 +541,26 @@ class _MyClassPageState extends State<MyClassPage> {
                           loadMarks: () =>
                               insights.marks(compactClassName(group.classPair)),
                           students: present,
+                        ),
+                      )
+                    else if (insights != null &&
+                        _section == ClassSection.attendance)
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: ClassAttendanceView(
+                          key: ValueKey('attendance-${group.id}'),
+                          insights: insights,
+                          groupId: group.id,
+                          students: present,
+                        ),
+                      )
+                    else if (insights != null && _section == ClassSection.exams)
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: ClassExamsView(
+                          key: ValueKey('exams-${group.id}'),
+                          insights: insights,
+                          groupId: group.id,
                         ),
                       )
                     else if (students.isEmpty)

@@ -111,16 +111,16 @@ void main() {
       expect(draft.scores[homeworkScore], 5);
     });
 
-    test('editing closes 3 days after the lesson, or Saturday 08:00', () {
+    test('editing closes 3 days after the lesson, or Saturday 18:00', () {
       expect(
         editWindowClosesAt(DateTime(2026, 11, 9), '09:15:00'),
         DateTime(2026, 11, 12, 9, 15),
       );
       expect(
         editWindowClosesAt(DateTime(2026, 11, 12), '09:15:00'),
-        DateTime(2026, 11, 14, 8),
+        DateTime(2026, 11, 14, 18),
       );
-      // A Saturday lesson is past that Saturday's 08:00.
+      // A Saturday lesson counts toward the next week.
       expect(
         editWindowClosesAt(DateTime(2026, 11, 14), '10:00:00'),
         DateTime(2026, 11, 17, 10),
@@ -383,6 +383,51 @@ void main() {
         expect(sheet.draftOf(1)!.status, isNull);
       },
     );
+
+    test(
+      'after the window, score changes go for approval, not to the outbox',
+      () async {
+        final sheet = await open(
+          [graded(1), graded(2)],
+          date: DateTime(2026, 11, 9),
+          clock: () => DateTime(2026, 11, 13),
+        );
+        expect(sheet.requestMode, isTrue);
+        expect(sheet.scoresReadOnly, isFalse);
+        sheet.update(1, (row) => row.scores[activityScore] = 5);
+        sheet.update(1, (row) => row.comment = 'Was ill');
+        expect(await sheet.requestChanges(reason: 'Typo'), 1);
+        final sent = repository.changeRequests.single;
+        expect(sent['reason'], 'Typo');
+        expect(sent['grades'], [
+          {'student_id': 1, activityScore: 5, 'comment': 'Was ill'},
+        ]);
+        expect(outbox.waitingFor(7), isEmpty);
+        // Back to the stored scores, with the request shown as pending.
+        expect(sheet.draftOf(1)!.scores[activityScore], 10);
+        expect(sheet.dirtyCount, 0);
+        final pending = sheet.pendingFor(1)!;
+        await sheet.withdrawChange(pending.id);
+        expect(sheet.pendingChanges, isEmpty);
+      },
+    );
+
+    test('a lesson taught as another subject reads its options', () {
+      final lesson = LessonDetail.fromJson({
+        'id': 1,
+        'subject': 'Economics',
+        'subject_id': 4,
+        'subject_options': [
+          {'id': 4, 'name': 'Economics'},
+          {'id': 9, 'name': 'Business'},
+        ],
+      });
+      expect(lesson.subjectId, 4);
+      expect(lesson.subjectOptions.map((o) => o.name), [
+        'Economics',
+        'Business',
+      ]);
+    });
 
     test('a cancelled lesson is read-only', () async {
       final sheet = await open([graded(1)], status: 'cancelled');

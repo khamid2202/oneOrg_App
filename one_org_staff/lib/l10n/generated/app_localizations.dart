@@ -385,7 +385,7 @@ abstract class AppLocalizations {
   /// No description provided for @windowClosedBanner.
   ///
   /// In en, this message translates to:
-  /// **'Scores can be changed for 3 days after the lesson, and no later than Saturday 08:00. Ask an admin to correct this lesson.'**
+  /// **'Scores can be changed for 3 days after the lesson, and no later than Saturday 18:00. Ask an admin to correct this lesson.'**
   String get windowClosedBanner;
 
   /// No description provided for @noStudents.
@@ -5439,6 +5439,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title} (copy)'**
   String planCopyOf(String title);
+
+  /// No description provided for @googleSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get googleSignIn;
+
+  /// No description provided for @loginGoogleNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account isn\'t linked to OneOrg. Sign in with your password, then link Google in Profile → Security.'**
+  String get loginGoogleNotLinked;
+
+  /// No description provided for @googleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get googleSection;
+
+  /// No description provided for @googleLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get googleLink;
+
+  /// No description provided for @googleLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Google linked'**
+  String get googleLinked;
+
+  /// No description provided for @googleLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change Google sign-in. Try again.'**
+  String get googleLinkFailed;
+
+  /// No description provided for @googleLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load Google sign-in.'**
+  String get googleLoadFailed;
+
+  /// No description provided for @googleNotLinkedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your Google account instead of a password.'**
+  String get googleNotLinkedHint;
+
+  /// No description provided for @googleLinkedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get googleLinkedHint;
+
+  /// No description provided for @googleRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Google sign-in?'**
+  String get googleRemoveTitle;
+
+  /// No description provided for @googleRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be able to sign in with this Google account any more.'**
+  String get googleRemoveBody;
+
+  /// No description provided for @googleRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in removed'**
+  String get googleRemoved;
+
+  /// No description provided for @gradeChangeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Grading has closed: score changes now need approval.'**
+  String get gradeChangeBanner;
+
+  /// No description provided for @gradeChangeReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get gradeChangeReasonHint;
+
+  /// No description provided for @gradeChangeRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get gradeChangeRequest;
+
+  /// No description provided for @gradeChangeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for approval ({count})'**
+  String gradeChangeSent(int count);
+
+  /// No description provided for @gradeChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request'**
+  String get gradeChangeFailed;
+
+  /// No description provided for @gradeChangePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending ({count})'**
+  String gradeChangePending(int count);
+
+  /// No description provided for @gradeChangeWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get gradeChangeWithdraw;
+
+  /// No description provided for @gradeChangeWithdrawFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not withdraw it'**
+  String get gradeChangeWithdrawFailed;
+
+  /// No description provided for @lessonSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get lessonSubject;
+
+  /// No description provided for @lessonSubjectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the subject'**
+  String get lessonSubjectFailed;
+
+  /// No description provided for @examStatsAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg'**
+  String get examStatsAvg;
+
+  /// No description provided for @examStatsMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get examStatsMax;
+
+  /// No description provided for @examStatsMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get examStatsMin;
+
+  /// No description provided for @examStatsGraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Graded'**
+  String get examStatsGraded;
+
+  /// No description provided for @examStatsClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes of this grade'**
+  String get examStatsClasses;
+
+  /// No description provided for @examStatsGradeAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes of this grade · average {pct}'**
+  String examStatsGradeAvg(String pct);
+
+  /// No description provided for @classAttendanceTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get classAttendanceTab;
+
+  /// No description provided for @classExamsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get classExamsTab;
+
+  /// No description provided for @classAttendanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get classAttendanceToday;
+
+  /// No description provided for @classAttendanceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load attendance.'**
+  String get classAttendanceFailed;
+
+  /// No description provided for @classExamsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load exams.'**
+  String get classExamsFailed;
+
+  /// No description provided for @classNoExams.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams yet'**
+  String get classNoExams;
+
+  /// No description provided for @daysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String daysShort(int count);
+
+  /// No description provided for @studentTraitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Characteristics'**
+  String get studentTraitsTitle;
+
+  /// No description provided for @studentTraitsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search students'**
+  String get studentTraitsSearch;
+
+  /// No description provided for @studentTraitsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get studentTraitsAll;
+
+  /// No description provided for @studentTraitsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No students'**
+  String get studentTraitsEmpty;
+
+  /// No description provided for @studentTraitsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get studentTraitsAdd;
+
+  /// No description provided for @studentTraitsOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own characteristic'**
+  String get studentTraitsOwn;
+
+  /// No description provided for @studentTraitsNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get studentTraitsNotes;
+
+  /// No description provided for @studentTraitsNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get studentTraitsNotSaved;
+
+  /// No description provided for @studentTraitsNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted'**
+  String get studentTraitsNotDeleted;
+
+  /// No description provided for @studentTraitsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String studentTraitsDeleteTitle(String name);
+
+  /// No description provided for @phoneBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom bar'**
+  String get phoneBarTitle;
+
+  /// No description provided for @phoneBarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick and order the tabs between Home and Profile.'**
+  String get phoneBarHint;
+
+  /// No description provided for @phoneBarRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get phoneBarRemove;
+
+  /// No description provided for @phoneBarAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add:'**
+  String get phoneBarAddHint;
+
+  /// No description provided for @phoneBarFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The bar holds {count} tabs. Remove one to add another.'**
+  String phoneBarFull(int count);
+
+  /// No description provided for @phoneBarReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get phoneBarReset;
+
+  /// No description provided for @sessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get sessionsTitle;
+
+  /// No description provided for @sessionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices and browsers signed in to your account. Revoke any you don\'t recognise.'**
+  String get sessionsDescription;
+
+  /// No description provided for @sessionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String sessionsCount(int count);
+
+  /// No description provided for @sessionsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Session #{id}'**
+  String sessionsName(int id);
+
+  /// No description provided for @sessionsThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get sessionsThisDevice;
+
+  /// No description provided for @sessionsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get sessionsActive;
+
+  /// No description provided for @sessionsRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get sessionsRevoke;
+
+  /// No description provided for @sessionsSignOutOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out others'**
+  String get sessionsSignOutOthers;
+
+  /// No description provided for @sessionsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get sessionsRefresh;
+
+  /// No description provided for @sessionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active sessions.'**
+  String get sessionsEmpty;
+
+  /// No description provided for @sessionsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load sessions.'**
+  String get sessionsLoadFailed;
+
+  /// No description provided for @sessionsRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Session signed out.'**
+  String get sessionsRevoked;
+
+  /// No description provided for @sessionsRevokeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign out the session.'**
+  String get sessionsRevokeFailed;
+
+  /// No description provided for @sessionsOthersSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Signed out 1 other session.} other{Signed out {count} other sessions.}}'**
+  String sessionsOthersSignedOut(int count);
+
+  /// No description provided for @profileNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile:'**
+  String get profileNudgeTitle;
+
+  /// No description provided for @profileNudgePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get profileNudgePhoto;
+
+  /// No description provided for @profileNudgePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your phone number'**
+  String get profileNudgePhone;
+
+  /// No description provided for @profileNudgeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your email'**
+  String get profileNudgeEmail;
+
+  /// No description provided for @profileNudgePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your photo above to add one.'**
+  String get profileNudgePhotoHint;
 }
 
 class _AppLocalizationsDelegate

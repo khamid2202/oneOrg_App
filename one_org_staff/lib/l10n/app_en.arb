@@ -134,7 +134,7 @@
       }
     }
   },
-  "windowClosedBanner": "Scores can be changed for 3 days after the lesson, and no later than Saturday 08:00. Ask an admin to correct this lesson.",
+  "windowClosedBanner": "Scores can be changed for 3 days after the lesson, and no later than Saturday 18:00. Ask an admin to correct this lesson.",
   "noStudents": "No students are enrolled in this class on this date.",
   "unsavedTitle": "Unsaved changes",
   "unsavedBody": "Leave without saving your changes?",
@@ -1708,5 +1708,138 @@
         "type": "String"
       }
     }
-  }
+  },
+  "googleSignIn": "Sign in with Google",
+  "loginGoogleNotLinked": "This Google account isn't linked to OneOrg. Sign in with your password, then link Google in Profile → Security.",
+  "googleSection": "Google",
+  "googleLink": "Link",
+  "googleLinked": "Google linked",
+  "googleLinkFailed": "Couldn't change Google sign-in. Try again.",
+  "googleLoadFailed": "Couldn't load Google sign-in.",
+  "googleNotLinkedHint": "Sign in with your Google account instead of a password.",
+  "googleLinkedHint": "Linked",
+  "googleRemoveTitle": "Remove Google sign-in?",
+  "googleRemoveBody": "You won't be able to sign in with this Google account any more.",
+  "googleRemoved": "Google sign-in removed",
+  "gradeChangeBanner": "Grading has closed: score changes now need approval.",
+  "gradeChangeReasonHint": "Reason (optional)",
+  "gradeChangeRequest": "Request",
+  "gradeChangeSent": "Sent for approval ({count})",
+  "@gradeChangeSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradeChangeFailed": "Could not send the request",
+  "gradeChangePending": "Pending ({count})",
+  "@gradeChangePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradeChangeWithdraw": "Withdraw",
+  "gradeChangeWithdrawFailed": "Could not withdraw it",
+  "lessonSubject": "Subject",
+  "lessonSubjectFailed": "Could not change the subject",
+  "examStatsAvg": "Avg",
+  "examStatsMax": "Max",
+  "examStatsMin": "Min",
+  "examStatsGraded": "Graded",
+  "examStatsClasses": "Classes of this grade",
+  "examStatsGradeAvg": "Classes of this grade · average {pct}",
+  "@examStatsGradeAvg": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "classAttendanceTab": "Attendance",
+  "classExamsTab": "Exams",
+  "classAttendanceToday": "Today",
+  "classAttendanceFailed": "Couldn't load attendance.",
+  "classExamsFailed": "Couldn't load exams.",
+  "classNoExams": "No exams yet",
+  "daysShort": "{count}d",
+  "@daysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentTraitsTitle": "Characteristics",
+  "studentTraitsSearch": "Search students",
+  "studentTraitsAll": "All",
+  "studentTraitsEmpty": "No students",
+  "studentTraitsAdd": "Add",
+  "studentTraitsOwn": "Own characteristic",
+  "studentTraitsNotes": "Notes",
+  "studentTraitsNotSaved": "Not saved",
+  "studentTraitsNotDeleted": "Not deleted",
+  "studentTraitsDeleteTitle": "Delete “{name}”?",
+  "@studentTraitsDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneBarTitle": "Bottom bar",
+  "phoneBarHint": "Pick and order the tabs between Home and Profile.",
+  "phoneBarRemove": "Remove",
+  "phoneBarAddHint": "Tap to add:",
+  "phoneBarFull": "The bar holds {count} tabs. Remove one to add another.",
+  "phoneBarReset": "Reset",
+  "@phoneBarFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsTitle": "Sessions",
+  "sessionsDescription": "Devices and browsers signed in to your account. Revoke any you don't recognise.",
+  "sessionsCount": "{count, plural, =1{1 session} other{{count} sessions}}",
+  "sessionsName": "Session #{id}",
+  "sessionsThisDevice": "This device",
+  "sessionsActive": "Active",
+  "sessionsRevoke": "Revoke",
+  "sessionsSignOutOthers": "Sign out others",
+  "sessionsRefresh": "Refresh",
+  "sessionsEmpty": "No active sessions.",
+  "sessionsLoadFailed": "Couldn't load sessions.",
+  "sessionsRevoked": "Session signed out.",
+  "sessionsRevokeFailed": "Couldn't sign out the session.",
+  "sessionsOthersSignedOut": "{count, plural, =1{Signed out 1 other session.} other{Signed out {count} other sessions.}}",
+  "@sessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sessionsOthersSignedOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sessionsName": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNudgeTitle": "Complete your profile:",
+  "profileNudgePhoto": "Add a photo",
+  "profileNudgePhone": "Add your phone number",
+  "profileNudgeEmail": "Add your email",
+  "profileNudgePhotoHint": "Tap your photo above to add one."
 }

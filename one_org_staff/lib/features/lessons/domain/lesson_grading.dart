@@ -316,7 +316,8 @@ DateTime? markingOpensAt(DateTime? date, String? startTime) {
 }
 
 /// When teachers lose write access: 3 days after the lesson ends, and never
-/// past the Saturday 08:00 that closes the week's grading.
+/// past the Saturday 18:00 that closes the week's grading (a Saturday lesson
+/// counts toward the next week).
 DateTime? editWindowClosesAt(DateTime? date, String? endTime) {
   if (date == null) return null;
   final parts = (endTime ?? '23:59:59').split(':');
@@ -332,9 +333,9 @@ DateTime? editWindowClosesAt(DateTime? date, String? endTime) {
   );
   final threeDays = ends.add(const Duration(days: 3));
   final daysToSaturday = (DateTime.saturday - ends.weekday + 7) % 7;
-  var saturday = DateTime(ends.year, ends.month, ends.day + daysToSaturday, 8);
-  if (!saturday.isAfter(ends)) {
-    saturday = DateTime(saturday.year, saturday.month, saturday.day + 7, 8);
+  var saturday = DateTime(ends.year, ends.month, ends.day + daysToSaturday, 18);
+  if (!saturday.isAfter(ends) || ends.weekday == DateTime.saturday) {
+    saturday = DateTime(saturday.year, saturday.month, saturday.day + 7, 18);
   }
   return saturday.isBefore(threeDays) ? saturday : threeDays;
 }
