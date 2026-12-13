@@ -5,6 +5,7 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -67,6 +68,40 @@ void main() {
       tokenStorage: storage,
     );
     await controller.restoreSession();
+    expect(controller.status, AuthStatus.unauthenticated);
+    expect(await storage.readToken(), isNull);
+  });
+
+  test('an expired token (400 from /auth/validate) signs out', () async {
+    // What api.oneorg.uz answers for a dead staff token: 400, not 401.
+    final storage = InMemoryTokenStorage(initialToken: 'dead');
+    final controller = AuthController(
+      authRepository: HttpAuthRepository(
+        client: MockClient(
+          (_) async => http.Response(
+            '{"message":"Invalid or expired token","error":"Bad Request",'
+            '"statusCode":400}',
+            400,
+          ),
+        ),
+        baseUrl: 'https://api.test',
+      ),
+      tokenStorage: storage,
+    );
+    await controller.restoreSession();
+    expect(controller.status, AuthStatus.unauthenticated);
+    expect(await storage.readToken(), isNull);
+  });
+
+  test('sign-out finishes even when the server and cleanup fail', () async {
+    final storage = InMemoryTokenStorage(initialToken: 'dead');
+    final controller = AuthController(
+      authRepository: _UnreachableAuthRepository(),
+      tokenStorage: storage,
+    );
+    controller.onBeforeSignOut = () => Completer<void>().future; // never ends
+    await controller.restoreSession();
+    await controller.signOut().timeout(const Duration(seconds: 20));
     expect(controller.status, AuthStatus.unauthenticated);
     expect(await storage.readToken(), isNull);
   });

@@ -1085,25 +1085,34 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    final token = await _tokenStorage.readToken();
+    // Every step is best effort with a time limit: a slow server or a failed
+    // cleanup must never leave the user stuck on a screen they asked to leave.
+    const limit = Duration(seconds: 8);
+    String? token;
+    try {
+      token = await _tokenStorage.readToken().timeout(limit);
+    } catch (_) {}
     if (token != null && token.isNotEmpty) {
       try {
-        await onBeforeSignOut?.call();
+        await onBeforeSignOut?.call().timeout(limit);
       } catch (_) {
-        // Best effort — a device left registered is better than a user stuck
-        // on a screen they asked to leave.
+        // A device left registered is better than a user stuck.
       }
 
       try {
-        await _authRepository.revoke(token);
+        await _authRepository.revoke(token).timeout(limit);
       } catch (_) {
         // We still want to log out locally even if revoke fails
       }
     }
 
-    outbox?.clear();
-    await lessons?.clearOffline();
-    await _tokenStorage.clearToken();
+    try {
+      outbox?.clear();
+      await lessons?.clearOffline().timeout(limit);
+    } catch (_) {}
+    try {
+      await _tokenStorage.clearToken().timeout(limit);
+    } catch (_) {}
     _offerPasskey = false;
     _offerUsername = null;
     _status = AuthStatus.unauthenticated;

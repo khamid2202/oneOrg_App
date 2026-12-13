@@ -101,7 +101,9 @@ class HttpAuthRepository implements AuthRepository {
         .timeout(const Duration(seconds: 12));
 
     // Only an authentication rejection proves that the stored token is invalid.
-    if (response.statusCode != 401 &&
+    // The server answers an expired or unknown token with 400, not 401.
+    if (response.statusCode != 400 &&
+        response.statusCode != 401 &&
         response.statusCode != 403 &&
         !_isSuccess(response.statusCode)) {
       throw SessionUncheckable(response.statusCode);

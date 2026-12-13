@@ -12,6 +12,16 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-13 — Expired sessions sign out; sign-out can't get stuck
+
+- An expired or ended session now opens the sign-in screen. The server answers
+  `/auth/validate` with 400 (not 401) for a dead token, and the app took that
+  as "server problem" and stayed signed in, so every page said "Invalid or
+  expired token".
+- Sign-out gives each step (device-token removal, revoke, clearing offline
+  data, deleting the token) a time limit and ignores its failure, so it always
+  reaches the sign-in screen.
+
 ## 2026-12-13 — School-wide drill alarm
 
 - **Drill alarm** (Home, superadmins only): pick a sound (siren, bell, horn, beep), add a message, and **Start drill** after a confirm. Every staff phone rings until its owner taps **I'm safe** or the drill ends. The page shows who is safe (`n of N safe`), who has no phone that can ring, and **End drill** (`drill/drill_page.dart`, docs/staff/drills.md).
