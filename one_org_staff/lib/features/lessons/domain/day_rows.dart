@@ -56,6 +56,42 @@ class DayLayout {
   );
 }
 
+/// Tasks drawn on the timeline at one point: their deadline, or the start of
+/// the lesson the deadline falls in. Each row gets its own band there,
+/// pushing what comes after it down.
+class TaskRow {
+  TaskRow({required this.at});
+
+  final int at;
+  final List<ScheduleTask> tasks = [];
+}
+
+/// Where the day's tasks go, as on the web: at their deadline between the
+/// lessons; one due during a lesson moves up to that lesson's start. No
+/// time, or after the day's end: [later], listed under the day.
+({List<TaskRow> rows, List<ScheduleTask> later}) placeTasks(
+  DayLayout layout,
+  List<ScheduleTask> tasks,
+) {
+  final rows = <int, TaskRow>{};
+  final later = <ScheduleTask>[];
+  for (final task in tasks) {
+    final due = minutesOfDay(task.dueTime);
+    if (due == null || due > layout.end) {
+      later.add(task);
+      continue;
+    }
+    var at = due < layout.start ? layout.start : due;
+    final during = [
+      for (final placed in layout.items)
+        if (placed.item.start < at && at < placed.item.end) placed.item.start,
+    ];
+    if (during.isNotEmpty) at = during.reduce((a, b) => a < b ? a : b);
+    rows.putIfAbsent(at, () => TaskRow(at: at)).tasks.add(task);
+  }
+  return (rows: rows.values.toList(), later: later);
+}
+
 DayLayout layoutDay(List<BellPeriod> periods, LessonDay day) {
   final schedule = periods.isEmpty ? fallbackPeriods : periods;
   final placed =

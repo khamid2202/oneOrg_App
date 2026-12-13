@@ -194,4 +194,20 @@ class FakeLessonsRepository implements LessonsRepository {
   @override
   Future<List<BehaviorMark>> getBehaviorMarks(int lessonId) async =>
       behaviorMarks;
+
+  LessonPlanObjectives? planObjectives;
+  List<ScheduleTask> upcomingTasks = const [];
+  final List<(int, bool)> taskDoneCalls = [];
+
+  @override
+  Future<List<ScheduleTask>> getUpcomingTasks(DateTime from) async =>
+      upcomingTasks;
+
+  @override
+  Future<void> setTaskDone(int taskId, bool done) async =>
+      taskDoneCalls.add((taskId, done));
+
+  @override
+  Future<LessonPlanObjectives?> getPlanObjectives(int lessonId) async =>
+      planObjectives;
 }

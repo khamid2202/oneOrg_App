@@ -31,11 +31,22 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 - **Exam scores**: a % next to each score, coloured by band, and a stats panel under the sheet (average, max, min, graded, band counts, and each class against the grade, from `/exam-results/statistics/by-group`) (`exams/presentation/exam_stats_panel.dart`).
 - **My Class → Attendance and Exams tabs** (`MyClass/homeroom_views.dart`, `/my-class/:groupId/attendance` and `/exams`).
 - **Characteristics** (`student_traits/student_traits_page.dart`): note what students are like, with ready-made or your own characteristics and notes. Search, class chips, chips coloured by tone; you edit and delete only your own. On Home for `student_traits.create` or `.read_all` (who also sees the authors).
-- **Bottom bar editor** in Profile → Preferences: pick and order up to 4 tabs between Home and Profile, with a demo bar and Reset. Kept per person on this phone, across sign-out (`landing/application/phone_bar_store.dart`, `landing/presentation/phone_bar_editor.dart`).
 - **Profile → Security → Sessions**: every device signed in to the account, with Revoke and Sign out others (`Profile/sessions_section.dart`, `/auth/account/sessions`).
-- **Profile completeness**: "Complete your profile" with a link per missing photo, phone or email, and a red "!" on the empty rows.
 - **Product tour** is marked seen as soon as it starts, and on the account too (`/settings/tours`, id `staff_app`), so it doesn't come back on another phone.
 - All labels in English, Uzbek and Russian. Tests in `test/web_port_1212_test.dart`, `test/lessons_test.dart` and `test/my_class_test.dart`.
+
+---
+
+## 2026-12-12 — Chats with parents and absence reports
+
+- **Version 1.0.14 (build 19)** in `pubspec.yaml`, for this release.
+- **Chats with parents** (`features/parents/`): class teachers and parents write to each other about a student, with emojis and photos. A chat can be muted. Needs the server's `/chat` routes.
+- **Absences from parents**: what families reported (dates, reason, note), "Mark as seen", and a way to write to the parents from a report.
+- New dependency: `image_picker`. iOS asks for the camera and photos only when a photo is sent.
+- **Lesson agenda**: plan objectives from any week on a lesson, then mark them done.
+- **Bottom bar**: pick and order the tabs between Home and Profile (Profile → Bottom bar).
+- **Lessons**: department tasks sit in their own band between lessons.
+- **Profile completeness**: a red ! on the Profile tab and a nudge while the photo, phone or email is missing.
 
 ---
 

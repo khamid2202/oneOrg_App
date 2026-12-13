@@ -166,6 +166,12 @@ class HttpLessonsRepository
         meetings: _maps(
           meetingsSource is Map ? meetingsSource['meetings'] : null,
         ).map(TeacherMeeting.fromJson).toList(),
+        tasks: [
+          for (final row in _maps(
+            meetingsSource is Map ? meetingsSource['tasks'] : null,
+          ))
+            ?ScheduleTask.fromJson(row),
+        ],
       );
     });
   }
@@ -726,6 +732,47 @@ class HttpLessonsRepository
         body is Map ? body['marks'] : null,
       ).map(BehaviorMark.fromJson).toList();
     });
+  }
+
+  @override
+  Future<List<ScheduleTask>> getUpcomingTasks(DateTime from) {
+    return acrossBranches(() async {
+      final body = await _get('/department-tasks/my', 'Unable to load tasks.', {
+        'from': _dateKey(from),
+        'status': 'todo',
+      });
+      return [
+        for (final row in _maps(body is Map ? body['result'] : null))
+          ?ScheduleTask.fromJson(row),
+      ].where((task) => !task.cancelled).toList();
+    });
+  }
+
+  @override
+  Future<void> setTaskDone(int taskId, bool done) {
+    return acrossBranches(() async {
+      final response = await _client
+          .post(
+            _uri('/department-tasks/$taskId/${done ? 'done' : 'reopen'}'),
+            headers: await _headers(),
+            body: jsonEncode(const <String, dynamic>{}),
+          )
+          .timeout(_uploadTimeout);
+      final status = response.statusCode;
+      if (status >= 200 && status < 300) return;
+      throw UploadRefused(
+        _messageOf(response) ?? 'Could not update the task ($status)',
+      );
+    });
+  }
+
+  @override
+  Future<LessonPlanObjectives?> getPlanObjectives(int lessonId) async {
+    final body = await _get(
+      '/lesson-instances/$lessonId/plan-objectives',
+      'Unable to load the lesson plan.',
+    );
+    return LessonPlanObjectives.fromJson(body is Map ? body['result'] : null);
   }
 }
 

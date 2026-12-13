@@ -2891,6 +2891,241 @@ class AppLocalizationsUz extends AppLocalizations {
   String get cantChangeThis => 'Siz buni o\'zgartira olmaysiz';
 
   @override
+  String agendaDone(int done, int total) {
+    return '$done/$total bajarildi';
+  }
+
+  @override
+  String agendaNext(String text) {
+    return 'Keyingi: $text';
+  }
+
+  @override
+  String get agendaUpNext => 'Keyingilar';
+
+  @override
+  String get agendaWholePlan => 'Butun reja';
+
+  @override
+  String get agendaUpNextOnly => 'Faqat keyingilar';
+
+  @override
+  String get agendaPlan => 'Darsga rejalash';
+
+  @override
+  String get agendaRemove => 'Darsdan olib tashlash';
+
+  @override
+  String paceBehind(int count) {
+    return '$count ta orqada';
+  }
+
+  @override
+  String paceAhead(int count) {
+    return '$count ta oldinda';
+  }
+
+  @override
+  String get paceOnTrack => 'Reja bo\'yicha';
+
+  @override
+  String get whatsNewAgendaTitle => 'Dars rejasi';
+
+  @override
+  String get whatsNewAgendaBody =>
+      'Darsda dars rejangizdan maqsadlarni tanlang va o\'tilgach belgilang. Dars sinf orqadami yoki oldindami, ko\'rsatadi.';
+
+  @override
+  String get profileIncomplete => 'Profil toʻliq emas';
+
+  @override
+  String get updProfileTitle => 'Profilingizni toʻldiring';
+
+  @override
+  String get updProfileWhen => 'Bir daqiqa oladi';
+
+  @override
+  String get tasksDueToday => 'Bugun muddati';
+
+  @override
+  String get tasksDueThisDay => 'Shu kuni muddati';
+
+  @override
+  String get tasksUpcoming => 'Kelgusi vazifalar';
+
+  @override
+  String get taskHigh => 'Muhim';
+
+  @override
+  String get taskUpdateFailed => 'Vazifani yangilab bo\'lmadi';
+
+  @override
+  String get taskCancelled => 'Bekor qilindi';
+
+  @override
+  String get taskWaiting => 'Kutilmoqda';
+
+  @override
+  String get taskSentForConfirmation => 'Tasdiqlash uchun rahbarga yuborildi';
+
+  @override
+  String get taskTakenBack => 'Qaytarib olindi';
+
+  @override
+  String get taskAlreadyConfirmed => 'Allaqachon tasdiqlangan';
+
+  @override
+  String taskSentBack(String note) {
+    return 'Qaytarildi: $note';
+  }
+
+  @override
+  String get barTitle => 'Pastki panel';
+
+  @override
+  String get barHint =>
+      'Bo‘limni bosib turib panelga suring yoki ustiga bosing. Olib tashlash uchun paneldagi bo‘limni bosing.';
+
+  @override
+  String get barRowHint => 'Bo‘limlarni tanlang';
+
+  @override
+  String get whatsNewBarTitle => 'O‘zingizning pastki panelingiz';
+
+  @override
+  String get whatsNewBarBody =>
+      'Bosh sahifa va Profil orasida qaysi bo‘limlar turishini tanlang: Profil → Pastki panel.';
+
+  @override
+  String get barPickSlot => 'Panel to‘lgan: almashtiriladigan bo‘limni bosing.';
+
+  @override
+  String get parentsChats => 'Ota-onalar bilan yozishma';
+
+  @override
+  String get chatNone => 'Yozishmalar yoʻq.';
+
+  @override
+  String get chatStart => 'Hali xabar yoʻq';
+
+  @override
+  String get chatTeacher => 'sinf rahbari';
+
+  @override
+  String get chatMother => 'onasi';
+
+  @override
+  String get chatFather => 'otasi';
+
+  @override
+  String get chatParent => 'ota-ona';
+
+  @override
+  String get chatHint => 'Xabar';
+
+  @override
+  String get chatSend => 'Yuborish';
+
+  @override
+  String get chatNotSent => 'Yuborilmadi.';
+
+  @override
+  String get chatTapRetry => 'Qayta yuborish uchun bosing.';
+
+  @override
+  String get chatMute => 'Bildirishnomani oʻchirish';
+
+  @override
+  String get chatUnmute => 'Bildirishnomani yoqish';
+
+  @override
+  String get chatMuted => 'Bu yozishmadan bildirishnoma kelmaydi.';
+
+  @override
+  String get chatUnmuted => 'Bu yozishmadan bildirishnoma keladi.';
+
+  @override
+  String get chatAbout =>
+      'Bu yozishmani oʻquvchining ota-onasi va sinf rahbarlari koʻradi. Keyingi sinf rahbari ham shu xabarlarni koʻradi.';
+
+  @override
+  String get absenceReports => 'Kelmaydigan oʻquvchilar';
+
+  @override
+  String get absenceNone => 'Ota-onalar hech narsa xabar qilmagan.';
+
+  @override
+  String get absenceSick => 'Kasallik';
+
+  @override
+  String get absenceFamily => 'Oilaviy sabab';
+
+  @override
+  String get absenceTravel => 'Safar';
+
+  @override
+  String get absenceOther => 'Boshqa';
+
+  @override
+  String get absenceConfirm => 'Koʻrdim';
+
+  @override
+  String absenceSeenBy(String name) {
+    return 'Koʻrdi: $name';
+  }
+
+  @override
+  String absenceDays(int count) {
+    return '$count kun';
+  }
+
+  @override
+  String get absenceReportedBy => 'Xabar bergan';
+
+  @override
+  String get absenceReportedAt => 'Xabar vaqti';
+
+  @override
+  String get absenceDates => 'Sana';
+
+  @override
+  String get absenceReason => 'Sabab';
+
+  @override
+  String get absenceNote => 'Ota-ona izohi';
+
+  @override
+  String get absenceStatus => 'Sinf rahbari';
+
+  @override
+  String get absenceNotSeen => 'Hali koʻrmagan';
+
+  @override
+  String get absencePhones => 'Telefon raqamlari';
+
+  @override
+  String get absenceChat => 'Ota-onaga yozish';
+
+  @override
+  String get chatEmojis => 'Emojilar';
+
+  @override
+  String get chatKeyboard => 'Klaviatura';
+
+  @override
+  String get chatPhoto => 'Rasm';
+
+  @override
+  String get chatCamera => 'Suratga olish';
+
+  @override
+  String get chatGallery => 'Galereyadan tanlash';
+
+  @override
+  String get chatNoPhotoAccess =>
+      'Kamera yoki rasmlar ochilmadi. Telefon sozlamalarida ruxsat bering.';
+
+  @override
   String get planNew => 'Yangi reja';
 
   @override
@@ -3123,27 +3358,6 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get phoneBarTitle => 'Pastki panel';
-
-  @override
-  String get phoneBarHint =>
-      'Bosh sahifa va Profil orasidagi bo‘limlarni tanlang va tartiblang.';
-
-  @override
-  String get phoneBarRemove => 'Olib tashlash';
-
-  @override
-  String get phoneBarAddHint => 'Qo‘shish uchun bosing:';
-
-  @override
-  String phoneBarFull(int count) {
-    return 'Panelda $count ta bo‘lim bo‘ladi. Boshqasini qo‘shish uchun birini olib tashlang.';
-  }
-
-  @override
-  String get phoneBarReset => 'Asliga qaytarish';
-
-  @override
   String get sessionsTitle => 'Seanslar';
 
   @override
@@ -3191,22 +3405,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String sessionsOthersSignedOut(int count) {
     return '$count ta boshqa seansdan chiqildi.';
   }
-
-  @override
-  String get profileNudgeTitle => 'Profilingizni to‘ldiring:';
-
-  @override
-  String get profileNudgePhoto => 'Rasm qo‘shing';
-
-  @override
-  String get profileNudgePhone => 'Telefon raqamingizni qo‘shing';
-
-  @override
-  String get profileNudgeEmail => 'Emailingizni qo‘shing';
-
-  @override
-  String get profileNudgePhotoHint =>
-      'Rasm qo‘shish uchun yuqoridagi rasmingizga bosing.';
 
   @override
   String get drillAdminTitle => 'Mashq signali';
@@ -3285,4 +3483,16 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get drillDndHint =>
       'Telefon «Bezovta qilmang» rejimida bo‘lsa ham maktab mashqi signali jiringlasin.';
+
+  @override
+  String get profileNudgeTitle => 'Profilingizni toʻldiring:';
+
+  @override
+  String get profileNudgePhoto => 'Rasm qoʻshing';
+
+  @override
+  String get profileNudgePhone => 'Telefon raqamingizni qoʻshing';
+
+  @override
+  String get profileNudgeEmail => 'Emailingizni qoʻshing';
 }

@@ -58,6 +58,50 @@ class _LessonsPageState extends State<LessonsPage> {
   final _nowKey = GlobalKey();
   DateTime? _scrolledFor;
 
+  /// Department tasks due after today, listed under today's lessons.
+  late Future<List<ScheduleTask>> _upcoming = _loadUpcoming();
+
+  /// Task copies sent for confirmation (or taken back) since the day loaded.
+  final Map<int, String> _taskDone = {};
+  int? _taskPending;
+
+  Future<List<ScheduleTask>> _loadUpcoming() => widget.repository
+      .getUpcomingTasks(_dayOf(DateTime.now()).add(const Duration(days: 1)))
+      .catchError((Object _) => const <ScheduleTask>[]);
+
+  ScheduleTask _withLocalDone(ScheduleTask task) =>
+      _taskDone.containsKey(task.id)
+      ? task.withStatus(_taskDone[task.id]!)
+      : task;
+
+  Future<void> _toggleTask(ScheduleTask task) async {
+    if (_taskPending != null || task.cancelled) return;
+    final l = AppLocalizations.of(context);
+    // A confirmed copy stays done; only whoever gave the task can change it.
+    if (task.done) {
+      showToast(context, l.taskAlreadyConfirmed);
+      return;
+    }
+    final finish = !task.waiting;
+    setState(() => _taskPending = task.id);
+    try {
+      await widget.repository.setTaskDone(task.id, finish);
+      _taskDone[task.id] = finish ? 'pending' : 'todo';
+      if (mounted) {
+        showToast(
+          context,
+          finish ? l.taskSentForConfirmation : l.taskTakenBack,
+          kind: finish ? ToastKind.success : ToastKind.info,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        showToast(context, l.taskUpdateFailed, kind: ToastKind.error);
+      }
+    }
+    if (mounted) setState(() => _taskPending = null);
+  }
+
   static DateTime _dayOf(DateTime time) =>
       DateTime(time.year, time.month, time.day);
 
@@ -162,6 +206,8 @@ class _LessonsPageState extends State<LessonsPage> {
     final next = widget.repository.getDay(_date);
     setState(() {
       _day = next;
+      _upcoming = _loadUpcoming();
+      _taskDone.clear();
     });
     return next.then((_) {}, onError: (_) {});
   }
@@ -323,6 +369,9 @@ class _LessonsPageState extends State<LessonsPage> {
               }
               final day = snapshot.data!;
               final layout = layoutDay(_periods, day);
+              final dayTasks = placeTasks(layout, [
+                for (final task in day.tasks) _withLocalDone(task),
+              ]);
               final isEmptyDay = day.lessons.isEmpty && day.meetings.isEmpty;
               final now = DateTime.now();
               final nowMinutes = _isToday ? now.hour * 60 + now.minute : null;
@@ -364,7 +413,35 @@ class _LessonsPageState extends State<LessonsPage> {
                       onOpen: _open,
                       outbox: widget.outbox,
                       branchOf: _branchLabel(layout),
+                      taskRows: dayTasks.rows,
+                      taskPending: _taskPending,
+                      onToggleTask: _toggleTask,
                     ),
+                    if (dayTasks.later.isNotEmpty)
+                      _TaskList(
+                        title: _isToday ? l.tasksDueToday : l.tasksDueThisDay,
+                        tasks: dayTasks.later,
+                        pending: _taskPending,
+                        onToggle: _toggleTask,
+                      ),
+                    if (_isToday)
+                      FutureBuilder<List<ScheduleTask>>(
+                        future: _upcoming,
+                        builder: (context, upcoming) {
+                          final tasks = [
+                            for (final task in upcoming.data ?? const [])
+                              _withLocalDone(task),
+                          ];
+                          if (tasks.isEmpty) return const SizedBox.shrink();
+                          return _TaskList(
+                            title: l.tasksUpcoming,
+                            tasks: tasks,
+                            pending: _taskPending,
+                            onToggle: _toggleTask,
+                            showDate: true,
+                          );
+                        },
+                      ),
                   ],
                 ),
               );
@@ -415,9 +492,15 @@ class _DayTimeline extends StatelessWidget {
     required this.onOpen,
     required this.outbox,
     required this.branchOf,
+    this.taskRows = const [],
+    this.taskPending,
+    this.onToggleTask,
   });
 
   final String? Function(TeacherLesson) branchOf;
+  final List<TaskRow> taskRows;
+  final int? taskPending;
+  final ValueChanged<ScheduleTask>? onToggleTask;
   final DayLayout layout;
   final int? nowMinutes;
   final Key nowKey;
@@ -431,8 +514,19 @@ class _DayTimeline extends StatelessWidget {
       ? _pxPerMinuteWithCounts
       : _pxPerMinute;
 
-  double _y(int minutes) =>
+  double _base(int minutes) =>
       (minutes.clamp(layout.start, layout.end) - layout.start) * _scale;
+
+  /// Each task row gets its own band at its minute, pushing what comes after
+  /// it down: [_y] is where something starting at [minutes] goes (below a
+  /// band there), [_yEnd] where something ending there stops (above it).
+  double _y(int minutes) =>
+      _base(minutes) +
+      _taskBand * taskRows.where((row) => row.at <= minutes).length;
+
+  double _yEnd(int minutes) =>
+      _base(minutes) +
+      _taskBand * taskRows.where((row) => row.at < minutes).length;
 
   @override
   Widget build(BuildContext context) {
@@ -454,13 +548,18 @@ class _DayTimeline extends StatelessWidget {
                 () {
                   final past = now != null && period.end <= now;
                   final taught = layout.taught(period);
+                  // A task band inside it: labels go to its top, clear of the band.
+                  final split = taskRows.any(
+                    (row) => row.at > period.start && row.at < period.end,
+                  );
+                  final labelTop = taught || split;
                   final timeColor = past
                       ? colors.mutedText.withValues(alpha: 0.55)
                       : colors.mutedText;
                   final top = _y(period.start);
                   return Positioned(
                     top: top,
-                    height: _y(period.end) - top,
+                    height: _yEnd(period.end) - top,
                     left: 0,
                     right: 0,
                     child: Row(
@@ -473,13 +572,13 @@ class _DayTimeline extends StatelessWidget {
                             // Shrinks rather than overflow with large fonts.
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              alignment: taught
+                              alignment: labelTop
                                   ? Alignment.topRight
                                   : Alignment.centerRight,
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.end,
-                                mainAxisAlignment: taught
+                                mainAxisAlignment: labelTop
                                     ? MainAxisAlignment.start
                                     : MainAxisAlignment.center,
                                 children: [
@@ -521,8 +620,12 @@ class _DayTimeline extends StatelessWidget {
                         ),
                         Expanded(
                           child: Container(
-                            alignment: Alignment.centerLeft,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            alignment: split
+                                ? Alignment.topLeft
+                                : Alignment.centerLeft,
+                            padding: split
+                                ? const EdgeInsets.fromLTRB(8, 2, 8, 0)
+                                : const EdgeInsets.symmetric(horizontal: 8),
                             decoration: BoxDecoration(
                               color: colors.line.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(6),
@@ -548,7 +651,7 @@ class _DayTimeline extends StatelessWidget {
                   final item = placed.item;
                   final width = laneWidth / placed.columns;
                   final gap = placed.column > 0 ? 2.0 : 0.0;
-                  final height = (item.end - item.start) * _scale - 2;
+                  final height = _yEnd(item.end) - _y(item.start) - 2;
                   final card = item.meeting != null
                       ? _MeetingCard(meeting: item.meeting!)
                       : _LessonCard(
@@ -579,6 +682,37 @@ class _DayTimeline extends StatelessWidget {
                           ),
                   );
                 }(),
+              // Department tasks at their deadline, between the lessons.
+              for (final row in taskRows)
+                Positioned(
+                  top: _yEnd(row.at) + (_taskBand - 22) / 2,
+                  height: 22,
+                  left: _gutter,
+                  right: 0,
+                  child: Row(
+                    children: [
+                      for (final task in row.tasks)
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: _TaskChip(
+                              task: task,
+                              pending: taskPending == task.id,
+                              onTap: onToggleTask == null
+                                  ? null
+                                  : () => onToggleTask!(task),
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: Container(
+                          height: 1,
+                          color: _taskRose.withValues(alpha: 0.35),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               if (showNow)
                 Positioned(
                   key: nowKey,
@@ -1009,6 +1143,281 @@ class _Message extends StatelessWidget {
             if (action != null) ...[const SizedBox(height: 10), action!],
           ],
         ),
+      ),
+    );
+  }
+}
+
+const _taskRose = Color(0xFFE11D48);
+const _taskAmber = Color(0xFFD97706);
+
+/// Height of the band a row of tasks gets between the lessons.
+const _taskBand = 30.0;
+
+/// A department task on the timeline, at its deadline: tap to mark your own
+/// copy done (or reopen it).
+class _TaskChip extends StatelessWidget {
+  const _TaskChip({
+    required this.task,
+    required this.pending,
+    required this.onTap,
+  });
+
+  final ScheduleTask task;
+  final bool pending;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = appColorsOf(context);
+    final quiet = task.done || task.cancelled;
+    final tint = quiet
+        ? colors.mutedText
+        : task.waiting
+        ? _taskAmber
+        : _taskRose;
+    return Material(
+      color: quiet ? colors.card : tint.withValues(alpha: 0.10),
+      shape: StadiumBorder(
+        side: BorderSide(color: tint.withValues(alpha: 0.35)),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: task.cancelled ? null : onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              pending
+                  ? SizedBox(
+                      width: 13,
+                      height: 13,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 1.6,
+                        color: tint,
+                      ),
+                    )
+                  : Icon(
+                      task.done
+                          ? Icons.check_box_rounded
+                          : task.waiting
+                          ? Icons.schedule_rounded
+                          : Icons.check_box_outline_blank_rounded,
+                      size: 14,
+                      color: task.done ? const Color(0xFF10B981) : tint,
+                    ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  task.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: tint,
+                    decoration: quiet ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+              ),
+              if (task.dueTime != null) ...[
+                const SizedBox(width: 4),
+                Text(
+                  task.dueTime!,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: tint.withValues(alpha: 0.75),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+              if (task.waiting) ...[
+                const SizedBox(width: 4),
+                Text(
+                  l.taskWaiting,
+                  style: TextStyle(fontSize: 11, color: tint),
+                ),
+              ],
+              if (task.high && !quiet && !task.waiting) ...[
+                const SizedBox(width: 4),
+                Text(
+                  l.taskHigh,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFB91C1C),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tasks listed under the day: the day's ones that don't sit between the
+/// lessons, or (today) the ones due later, with their date.
+class _TaskList extends StatelessWidget {
+  const _TaskList({
+    required this.title,
+    required this.tasks,
+    required this.pending,
+    required this.onToggle,
+    this.showDate = false,
+  });
+
+  final String title;
+  final List<ScheduleTask> tasks;
+  final int? pending;
+  final ValueChanged<ScheduleTask> onToggle;
+  final bool showDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = appColorsOf(context);
+    String when(ScheduleTask task) {
+      if (task.cancelled) return l.taskCancelled;
+      if (!task.done && !task.waiting && task.returnNote != null) {
+        return l.taskSentBack(task.returnNote!);
+      }
+      final date = showDate && task.dueDate != null
+          ? DateFormat('EEE d MMM').format(DateTime.parse(task.dueDate!))
+          : null;
+      return [?date, ?task.dueTime, ?task.department].join(' · ');
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colors.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+            child: Row(
+              children: [
+                const Icon(Icons.checklist_rounded, size: 14, color: _taskRose),
+                const SizedBox(width: 6),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: colors.mutedText,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${tasks.length}',
+                  style: TextStyle(fontSize: 12, color: colors.mutedText),
+                ),
+              ],
+            ),
+          ),
+          for (final task in tasks)
+            InkWell(
+              onTap: task.cancelled ? null : () => onToggle(task),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                child: Row(
+                  children: [
+                    pending == task.id
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 1.8),
+                          )
+                        : Icon(
+                            task.done
+                                ? Icons.check_box_rounded
+                                : task.waiting
+                                ? Icons.schedule_rounded
+                                : Icons.check_box_outline_blank_rounded,
+                            size: 18,
+                            color: task.done
+                                ? const Color(0xFF10B981)
+                                : task.waiting
+                                ? _taskAmber
+                                : colors.mutedText,
+                          ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        task.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: task.done || task.cancelled
+                              ? FontWeight.w400
+                              : FontWeight.w600,
+                          color: task.done || task.cancelled
+                              ? colors.mutedText
+                              : null,
+                          decoration: task.done || task.cancelled
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
+                    ),
+                    if (task.waiting) ...[
+                      Text(
+                        l.taskWaiting,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: _taskAmber,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    if (task.done && task.points != null) ...[
+                      Text(
+                        '${task.points! > 0 ? '+' : ''}${task.points}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF10B981),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    if (task.high &&
+                        !task.done &&
+                        !task.waiting &&
+                        !task.cancelled) ...[
+                      Text(
+                        l.taskHigh,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFB91C1C),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      when(task),
+                      style: TextStyle(fontSize: 12, color: colors.mutedText),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

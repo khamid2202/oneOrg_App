@@ -2933,6 +2933,250 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cantChangeThis => 'Вы не можете это изменить';
 
   @override
+  String agendaDone(int done, int total) {
+    return '$done/$total пройдено';
+  }
+
+  @override
+  String agendaNext(String text) {
+    return 'Далее: $text';
+  }
+
+  @override
+  String get agendaUpNext => 'Далее';
+
+  @override
+  String get agendaWholePlan => 'Весь план';
+
+  @override
+  String get agendaUpNextOnly => 'Только ближайшие';
+
+  @override
+  String get agendaPlan => 'Запланировать на урок';
+
+  @override
+  String get agendaRemove => 'Убрать с урока';
+
+  @override
+  String paceBehind(int count) {
+    return 'Отставание: $count';
+  }
+
+  @override
+  String paceAhead(int count) {
+    return 'Опережение: $count';
+  }
+
+  @override
+  String get paceOnTrack => 'По плану';
+
+  @override
+  String get whatsNewAgendaTitle => 'План урока';
+
+  @override
+  String get whatsNewAgendaBody =>
+      'Выберите цели из учебного плана на уроке и отметьте пройденные. Урок показывает, отстаёт класс или опережает.';
+
+  @override
+  String get profileIncomplete => 'Профиль не заполнен';
+
+  @override
+  String get updProfileTitle => 'Заполните профиль';
+
+  @override
+  String get updProfileWhen => 'Займёт минуту';
+
+  @override
+  String get tasksDueToday => 'Срок сегодня';
+
+  @override
+  String get tasksDueThisDay => 'Срок в этот день';
+
+  @override
+  String get tasksUpcoming => 'Предстоящие задачи';
+
+  @override
+  String get taskHigh => 'Важно';
+
+  @override
+  String get taskUpdateFailed => 'Не удалось обновить задачу';
+
+  @override
+  String get taskCancelled => 'Отменено';
+
+  @override
+  String get taskWaiting => 'Ожидает';
+
+  @override
+  String get taskSentForConfirmation =>
+      'Отправлено руководителю на подтверждение';
+
+  @override
+  String get taskTakenBack => 'Возвращено';
+
+  @override
+  String get taskAlreadyConfirmed => 'Уже подтверждено';
+
+  @override
+  String taskSentBack(String note) {
+    return 'Возвращено: $note';
+  }
+
+  @override
+  String get barTitle => 'Нижняя панель';
+
+  @override
+  String get barHint =>
+      'Удерживайте раздел и перетащите на панель или нажмите на него. Нажмите на вкладку, чтобы убрать её.';
+
+  @override
+  String get barRowHint => 'Выберите вкладки';
+
+  @override
+  String get whatsNewBarTitle => 'Своя нижняя панель';
+
+  @override
+  String get whatsNewBarBody =>
+      'Выберите, какие разделы будут между «Главной» и «Профилем»: Профиль → Нижняя панель.';
+
+  @override
+  String get barPickSlot =>
+      'Панель заполнена: нажмите на вкладку, которую нужно заменить.';
+
+  @override
+  String get parentsChats => 'Переписка с родителями';
+
+  @override
+  String get chatNone => 'Переписок нет.';
+
+  @override
+  String get chatStart => 'Сообщений пока нет';
+
+  @override
+  String get chatTeacher => 'классный руководитель';
+
+  @override
+  String get chatMother => 'мама';
+
+  @override
+  String get chatFather => 'папа';
+
+  @override
+  String get chatParent => 'родитель';
+
+  @override
+  String get chatHint => 'Сообщение';
+
+  @override
+  String get chatSend => 'Отправить';
+
+  @override
+  String get chatNotSent => 'Не отправлено.';
+
+  @override
+  String get chatTapRetry => 'Нажмите, чтобы отправить ещё раз.';
+
+  @override
+  String get chatMute => 'Выключить уведомления';
+
+  @override
+  String get chatUnmute => 'Включить уведомления';
+
+  @override
+  String get chatMuted => 'Уведомления из этой переписки выключены.';
+
+  @override
+  String get chatUnmuted => 'Уведомления из этой переписки включены.';
+
+  @override
+  String get chatAbout =>
+      'Эту переписку видят родители ученика и классные руководители. Следующий классный руководитель тоже увидит эти сообщения.';
+
+  @override
+  String get absenceReports => 'Отсутствия от родителей';
+
+  @override
+  String get absenceNone => 'Родители ни о чём не сообщали.';
+
+  @override
+  String get absenceSick => 'Болезнь';
+
+  @override
+  String get absenceFamily => 'Семейные обстоятельства';
+
+  @override
+  String get absenceTravel => 'Поездка';
+
+  @override
+  String get absenceOther => 'Другое';
+
+  @override
+  String get absenceConfirm => 'Увидел(а)';
+
+  @override
+  String absenceSeenBy(String name) {
+    return 'Видел(а): $name';
+  }
+
+  @override
+  String absenceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get absenceReportedBy => 'Сообщил(а)';
+
+  @override
+  String get absenceReportedAt => 'Время сообщения';
+
+  @override
+  String get absenceDates => 'Даты';
+
+  @override
+  String get absenceReason => 'Причина';
+
+  @override
+  String get absenceNote => 'Комментарий родителя';
+
+  @override
+  String get absenceStatus => 'Классный руководитель';
+
+  @override
+  String get absenceNotSeen => 'Ещё не видел(а)';
+
+  @override
+  String get absencePhones => 'Телефоны';
+
+  @override
+  String get absenceChat => 'Написать родителям';
+
+  @override
+  String get chatEmojis => 'Эмодзи';
+
+  @override
+  String get chatKeyboard => 'Клавиатура';
+
+  @override
+  String get chatPhoto => 'Фото';
+
+  @override
+  String get chatCamera => 'Сделать фото';
+
+  @override
+  String get chatGallery => 'Выбрать из галереи';
+
+  @override
+  String get chatNoPhotoAccess =>
+      'Не удалось открыть камеру или фото. Разрешите доступ в настройках телефона.';
+
+  @override
   String get planNew => 'Новый план';
 
   @override
@@ -3171,27 +3415,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get phoneBarTitle => 'Нижняя панель';
-
-  @override
-  String get phoneBarHint =>
-      'Выберите и упорядочьте вкладки между Главной и Профилем.';
-
-  @override
-  String get phoneBarRemove => 'Убрать';
-
-  @override
-  String get phoneBarAddHint => 'Нажмите, чтобы добавить:';
-
-  @override
-  String phoneBarFull(int count) {
-    return 'На панели $count вкладки. Уберите одну, чтобы добавить другую.';
-  }
-
-  @override
-  String get phoneBarReset => 'Сбросить';
-
-  @override
   String get sessionsTitle => 'Сеансы';
 
   @override
@@ -3253,22 +3476,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get profileNudgeTitle => 'Заполните профиль:';
-
-  @override
-  String get profileNudgePhoto => 'Добавьте фото';
-
-  @override
-  String get profileNudgePhone => 'Добавьте номер телефона';
-
-  @override
-  String get profileNudgeEmail => 'Добавьте email';
-
-  @override
-  String get profileNudgePhotoHint =>
-      'Нажмите на фото выше, чтобы добавить его.';
 
   @override
   String get drillAdminTitle => 'Учебная тревога';
@@ -3346,4 +3553,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get drillDndHint =>
       'Сигнал учебной тревоги будет звучать даже в режиме «Не беспокоить».';
+
+  @override
+  String get profileNudgeTitle => 'Заполните профиль:';
+
+  @override
+  String get profileNudgePhoto => 'Добавьте фото';
+
+  @override
+  String get profileNudgePhone => 'Добавьте номер телефона';
+
+  @override
+  String get profileNudgeEmail => 'Добавьте email';
 }

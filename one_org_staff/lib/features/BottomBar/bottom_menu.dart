@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import 'package:one_org_staff/app/theme.dart';
+import 'package:one_org_staff/features/Profile/profile_gaps.dart';
 
 class BottomMenuItem {
   const BottomMenuItem({
@@ -10,6 +11,7 @@ class BottomMenuItem {
     required this.icon,
     this.color,
     this.showDot = false,
+    this.alert = false,
     this.labelColor,
     this.targetKey,
   });
@@ -22,6 +24,9 @@ class BottomMenuItem {
 
   /// A red dot on the icon: something is waiting behind this tab.
   final bool showDot;
+
+  /// A red "!" on the icon: something here needs the user's attention.
+  final bool alert;
 
   /// A bold label in this colour, e.g. the red time left in a lesson.
   final Color? labelColor;
@@ -65,7 +70,7 @@ class BottomMenu extends StatelessWidget {
                   for (var index = 0; index < items.length; index++)
                     Expanded(
                       key: items[index].targetKey,
-                      child: _BottomMenuButton(
+                      child: BottomMenuButton(
                         item: items[index],
                         isSelected: index == selectedIndex,
                         onTap: () => onSelected(index),
@@ -90,8 +95,10 @@ class BottomMenu extends StatelessWidget {
   }
 }
 
-class _BottomMenuButton extends StatelessWidget {
-  const _BottomMenuButton({
+/// One button of the bar; the Bottom bar editor draws its demo with it too.
+class BottomMenuButton extends StatelessWidget {
+  const BottomMenuButton({
+    super.key,
     required this.item,
     required this.isSelected,
     required this.onTap,
@@ -131,7 +138,13 @@ class _BottomMenuButton extends StatelessWidget {
                     color: isSelected ? Colors.white : idle,
                   ),
                 ),
-                if (item.showDot)
+                if (item.alert)
+                  Positioned(
+                    right: -4,
+                    top: -4,
+                    child: AttentionBadge(size: 17, ringColor: colors.card),
+                  )
+                else if (item.showDot)
                   Positioned(
                     right: 0,
                     top: 0,

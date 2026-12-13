@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:one_org_staff/features/BottomBar/bar_tabs.dart';
+import 'package:one_org_staff/features/BottomBar/bottom_bar_editor.dart';
 import 'package:one_org_staff/features/BottomBar/bottom_menu.dart';
 import 'package:one_org_staff/app/swipe_back_detector.dart';
 import 'package:one_org_staff/app/tab_back.dart';
@@ -63,17 +65,18 @@ import 'package:one_org_staff/features/departments/my_department_page.dart';
 import 'package:one_org_staff/features/fundings/fundings_page.dart';
 import 'package:one_org_staff/features/lesson_analysis/lesson_analysis.dart';
 import 'package:one_org_staff/features/lesson_plans/annual_plans.dart';
+import 'package:one_org_staff/features/parents/absence_reports.dart';
+import 'package:one_org_staff/features/parents/parent_chats.dart';
 import 'package:one_org_staff/features/staff_points/staff_points_page.dart';
 import 'package:one_org_staff/features/substitutions/substitutions_page.dart';
 import 'package:one_org_staff/features/student_traits/student_traits_page.dart';
 import 'package:one_org_staff/features/Profile/sessions_section.dart';
 import 'package:one_org_staff/features/drill/drill_alarm.dart';
 import 'package:one_org_staff/features/drill/drill_page.dart';
-import 'package:one_org_staff/features/landing/application/phone_bar_store.dart';
-import 'package:one_org_staff/features/landing/presentation/phone_bar_editor.dart';
 import 'package:one_org_staff/shared/staff_context.dart';
 import 'package:one_org_staff/shared/sub_page.dart';
 import 'package:one_org_staff/features/tour/product_tour.dart';
+import 'package:one_org_staff/features/Profile/profile_gaps.dart';
 
 class LandingPage extends StatefulWidget {
   const LandingPage({
@@ -130,9 +133,6 @@ class _LandingPageState extends State<LandingPage> {
 
   int _selectedIndex = 0;
 
-  /// The phone bar's tabs as each person ordered them.
-  final _phoneBar = PhoneBarStore();
-
   /// Tabs opened before the current one, oldest first, so Android's back
   /// button walks back through them instead of closing the app.
   final List<int> _history = [];
@@ -154,7 +154,33 @@ class _LandingPageState extends State<LandingPage> {
   /// Null until `/users/me` answers, and if it can't.
   AppUserProfile? _profile;
 
+  /// Missing photo / phone / email: a red "!" on the Profile tab and a
+  /// "Complete your profile" slide in Updates. Empty until known.
+  List<ProfileGap> _profileGaps = const [];
+
   AppAccess get _access => AppAccess(_profile);
+
+  /// The user's own phone-bar tabs (Profile → Bottom bar).
+  final _barTabs = BarTabs();
+
+  List<AppItem> get _barItems => resolveBarTabs(
+    saved: _barTabs.saved,
+    defaults: _access.phoneBar,
+    candidates: _access.barCandidates,
+  );
+
+  void _barTabsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _editBottomBar() => SubPage.push(
+    context,
+    BottomBarEditorPage(
+      tabs: _barTabs,
+      defaults: _access.phoneBar,
+      candidates: _access.barCandidates,
+    ),
+  );
 
   /// A new key per branch, so a branch switch reloads the Updates stack.
   GlobalKey _updatesKey = GlobalKey();
@@ -188,11 +214,10 @@ class _LandingPageState extends State<LandingPage> {
       if (next != _countdown && mounted) setState(() => _countdown = next);
     });
     _branchId = widget.branchController?.activeBranchId;
-    _phoneBar.addListener(_phoneBarChanged);
-    unawaited(_phoneBar.load());
     widget.branchController?.addListener(_branchChanged);
     // Back to the front on a new day: a new greeting, maybe a reminder.
     _lifecycle = AppLifecycleListener(onResume: _onResume);
+    _barTabs.addListener(_barTabsChanged);
     unawaited(_loadProfile());
 
     final notifications = widget.notificationsController;
@@ -222,10 +247,10 @@ class _LandingPageState extends State<LandingPage> {
 
   @override
   void dispose() {
-    _phoneBar
-      ..removeListener(_phoneBarChanged)
-      ..dispose();
     widget.branchController?.removeListener(_branchChanged);
+    _barTabs
+      ..removeListener(_barTabsChanged)
+      ..dispose();
     _lifecycle.dispose();
     _today?.dispose();
     _countdownTimer?.cancel();
@@ -235,24 +260,34 @@ class _LandingPageState extends State<LandingPage> {
     super.dispose();
   }
 
-  void _phoneBarChanged() {
-    if (mounted) setState(() {});
-  }
-
-  /// The middle of the phone bar: the person's own choice, or the defaults.
-  List<AppItem> get _bar => resolvePhoneBar(
-    saved: _phoneBar.savedFor(_profile?.id),
-    defaults: _access.phoneBar,
-    candidates: _access.phoneBarCandidates,
-  );
-
   void _openNotificationsTab() {
     widget.pushService?.consumeOpenInboxRequest();
     if (widget.notificationsController == null || widget.pushService == null) {
       return;
     }
-    if (!mounted || _selectedIndex == _notificationsTab) return;
+    if (!mounted) return;
+    if (_openParentsPage(widget.pushService?.takeOpenedData())) return;
+    if (_selectedIndex == _notificationsTab) return;
     setState(() => _select(_notificationsTab));
+  }
+
+  /// A parent's message or reported absence opens its own page. False when
+  /// [data] is about something else.
+  bool _openParentsPage(Map<String, dynamic>? data, [String? type]) {
+    final api = widget.controller.api;
+    if (api == null || data == null) return false;
+    final personId = asInt(data['person_id']);
+    switch (type ?? data['type']) {
+      case 'chat' when personId != null:
+        // Tapped for the chat that is already on screen.
+        if (openParentChat == personId) return true;
+        SubPage.push(context, ParentChatPage(api: api, personId: personId));
+      case 'absence_report':
+        SubPage.push(context, AbsenceReportsPage(api: api));
+      default:
+        return false;
+    }
+    return true;
   }
 
   /// Switches to [tab], remembering where we came from. Going back to a tab
@@ -417,6 +452,8 @@ class _LandingPageState extends State<LandingPage> {
       final profile = await widget.controller.loadCurrentUserProfile();
       if (!mounted) return;
       setState(() => _profile = profile);
+      unawaited(_barTabs.load(profile.id));
+      unawaited(_loadProfileGaps(profile));
       unawaited(_maybeStartTour(profile.id));
       unawaited(_loadGreeting());
       unawaited(_remindToday());
@@ -427,6 +464,28 @@ class _LandingPageState extends State<LandingPage> {
       // Home falls back to what a regular teacher sees.
     }
     if (mounted) unawaited(_loadBranchData());
+  }
+
+  /// `/users/me` may leave email / phone out, so read them from
+  /// `/settings/profile`; fall back to what the profile has.
+  Future<void> _loadProfileGaps(AppUserProfile profile) async {
+    var email = profile.email;
+    var phone = profile.phone;
+    try {
+      final contact = await widget.controller.loadContact();
+      email = contact.email;
+      phone = contact.phone;
+    } catch (_) {
+      // Keep the profile's own values.
+    }
+    if (!mounted) return;
+    setState(() {
+      _profileGaps = profileGapsOf(
+        imageUrl: profile.profileImageUrl,
+        email: email,
+        phone: phone,
+      );
+    });
   }
 
   /// The homeroom and recent grades belong to the branch being viewed.
@@ -862,14 +921,10 @@ class _LandingPageState extends State<LandingPage> {
                       return revoked is num ? revoked.toInt() : 0;
                     },
                   ),
-            bottomBarEditor: _profile == null
-                ? null
-                : PhoneBarEditor(
-                    tabs: _bar,
-                    defaults: _access.phoneBar,
-                    candidates: _access.phoneBarCandidates,
-                    onSave: (items) => _phoneBar.save(_profile?.id, items),
-                  ),
+            onEditBottomBar: _editBottomBar,
+            onGapsChanged: (gaps) {
+              if (mounted) setState(() => _profileGaps = gaps);
+            },
             branchController: widget.branchController,
             // Never sign out straight from the tap — confirm first.
             onLogout: _showSignOutDialog,
@@ -928,6 +983,7 @@ class _LandingPageState extends State<LandingPage> {
             pushService: push,
             bottomInset: _bottomMenuOverlaySpace,
             onOpenLesson: _openLesson,
+            onOpenOther: (n) => _openParentsPage(n.data, n.type),
           )
         : _selectedIndex == _myClassTab
         ? MyClassPage(
@@ -945,6 +1001,7 @@ class _LandingPageState extends State<LandingPage> {
             shareDombit: widget.controller.api == null
                 ? null
                 : (groupId) => shareDombitPdf(widget.controller.api!, groupId),
+            parentsApi: widget.controller.api,
           )
         : PointReportPage(
             loadAcademicYears: widget.controller.loadAcademicYears,
@@ -1122,6 +1179,8 @@ class _LandingPageState extends State<LandingPage> {
         userId: userId,
         onOpen: _openItem,
         canOpen: _access.allows,
+        profileGaps: _profileGaps,
+        onOpenProfile: () => _openTab(_profileTab),
       ),
     );
   }
@@ -1382,8 +1441,13 @@ class _LandingPageState extends State<LandingPage> {
 
   Widget _buildBottomMenu(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final bar = _bar;
-    final tabs = [_homeTab, for (final item in bar) _tabOf(item), _profileTab];
+    final bar = _barItems;
+    // A pushed page has no tab of its own (-1): its button opens it on top.
+    final tabs = [
+      _homeTab,
+      for (final item in bar) pushedItems.contains(item) ? -1 : _tabOf(item),
+      _profileTab,
+    ];
     final unread = widget.notificationsController?.unreadCount ?? 0;
     return BottomMenu(
       items: [
@@ -1408,10 +1472,12 @@ class _LandingPageState extends State<LandingPage> {
           label: l.profile,
           icon: Icons.person_rounded,
           targetKey: _tourProfile,
+          alert: _profileGaps.isNotEmpty,
         ),
       ],
       selectedIndex: tabs.indexOf(_selectedIndex),
-      onSelected: (index) => _openTab(tabs[index]),
+      onSelected: (index) =>
+          tabs[index] < 0 ? _openItem(bar[index - 1]) : _openTab(tabs[index]),
     );
   }
 

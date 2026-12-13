@@ -57,10 +57,13 @@ class EditableAvatar extends StatefulWidget {
   final bool skipCropper;
 
   @override
-  State<EditableAvatar> createState() => _EditableAvatarState();
+  State<EditableAvatar> createState() => EditableAvatarState();
 }
 
-class _EditableAvatarState extends State<EditableAvatar> {
+class EditableAvatarState extends State<EditableAvatar> {
+  /// Opens the gallery / camera / remove sheet (the profile nudge uses it).
+  Future<void> showOptions() => _showOptions();
+
   // Bounds the picked image before it reaches the cropper, to keep decoding
   // off a multi-megapixel original. Comfortably above the 512px export even at
   // maximum zoom, where the cropper frames roughly a third of the source.

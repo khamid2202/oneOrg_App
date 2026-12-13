@@ -142,13 +142,15 @@ class AppAccess {
     AppItem.drill,
   ].where(allows).toList();
 
-  bool get _regularTeacher => _teacher && !_admin;
-
-  /// Tabs the phone bar can hold: every tab of the shell this person opens.
-  List<AppItem> get phoneBarCandidates => [
-    for (final item in AppItem.values)
-      if (!pushedItems.contains(item) && allows(item)) item,
+  /// Everything that can sit in the phone bar: the big Home cards, then the
+  /// small tiles, in Home order.
+  List<AppItem> get barCandidates => [
+    for (final item in const [AppItem.lessons, AppItem.myClass, AppItem.grades])
+      if (allows(item)) item,
+    ...smallTiles,
   ];
+
+  bool get _regularTeacher => _teacher && !_admin;
 
   /// Phone bar items between Home and Profile. Regular teachers have Report in
   /// the middle; others get the full Timetable instead.

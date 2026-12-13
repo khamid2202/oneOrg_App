@@ -119,8 +119,7 @@ void main() {
   testWidgets("I'm safe answers, silences and closes the alarm", (
     tester,
   ) async {
-    final s = _Server()
-      ..drill = {'id': 7, 'sound': 'siren', 'message': ''};
+    final s = _Server()..drill = {'id': 7, 'sound': 'siren', 'message': ''};
     var silenced = false;
     await tester.pumpWidget(
       _app(

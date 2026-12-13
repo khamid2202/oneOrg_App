@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The drill alarm sounds are named only in Dart (RawResourceAndroidNotificationSound),
-     so resource shrinking would otherwise drop them from release builds. -->
+<!-- Resources looked up by name at run time, which resource shrinking can't see:
+     the notification icon in lib/features/notifications/application/push_service.dart,
+     and the drill alarm sounds (RawResourceAndroidNotificationSound in
+     lib/features/drill/drill_alarm.dart). -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/drill_siren,@raw/drill_bell,@raw/drill_horn,@raw/drill_beep" />
+    tools:keep="@mipmap/launcher_icon,@raw/drill_siren,@raw/drill_bell,@raw/drill_horn,@raw/drill_beep" />

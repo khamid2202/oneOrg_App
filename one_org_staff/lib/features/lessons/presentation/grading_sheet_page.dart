@@ -328,7 +328,7 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
                       ),
                     ),
                   if (_sheet.isTest) _testRow(context),
-                  if (_sheet.objectives.isNotEmpty)
+                  if (_sheet.hasPlan)
                     _Objectives(
                       sheet: _sheet,
                       canEdit: !(_sheet.lesson?.isCancelled ?? true),
@@ -966,8 +966,10 @@ Color scoreColor(double score) {
   return const Color(0xFFB91C1C);
 }
 
-/// The plan week's objectives as a checklist folded into one line,
-/// "Objectives 2/5": the teacher ticks what this lesson covered.
+/// The lesson's agenda folded into one line: "Objectives 1/2 done", or the
+/// next objective, with the class's pace. Opened, it lists the agenda (tick
+/// = done, × = take off), then "Up next" from the plan (+ = plan for this
+/// lesson, tick = done straight away), or the whole plan.
 class _Objectives extends StatefulWidget {
   const _Objectives({required this.sheet, required this.canEdit});
 
@@ -980,13 +982,145 @@ class _Objectives extends StatefulWidget {
 
 class _ObjectivesState extends State<_Objectives> {
   bool _open = false;
+  bool _wholePlan = false;
+
+  static const _behind = Color(0xFFB45309);
+  static const _ahead = Color(0xFF0369A1);
+  static const _onTrack = Color(0xFF047857);
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final colors = appColorsOf(context);
-    final items = widget.sheet.objectives;
-    final done = items.where((o) => o.checked).length;
+    final sheet = widget.sheet;
+    final agenda = sheet.agenda;
+    final plan = sheet.plan;
+    final upNext = sheet.upNext;
+    final done = agenda.where((o) => o.done).length;
+    final onAgenda = {for (final a in agenda) a.key};
+
+    Widget chip(String text, Color color) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
+
+    Widget weekTag(int weekNo) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: colors.softBg,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        'W$weekNo',
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: colors.mutedText,
+        ),
+      ),
+    );
+
+    Widget row({
+      required int weekId,
+      required int weekNo,
+      required String text,
+      required bool isOnAgenda,
+      required bool isDone,
+      String? doneOn,
+    }) {
+      final item = AgendaItem(weekId: weekId, weekNo: weekNo, text: text);
+      return Row(
+        children: [
+          SizedBox(
+            width: 32,
+            height: 32,
+            child: Checkbox(
+              value: isDone,
+              visualDensity: VisualDensity.compact,
+              onChanged: widget.canEdit
+                  ? (value) => value == true
+                        ? sheet.setObjective(item.withDone(true))
+                        : isOnAgenda
+                        ? sheet.setObjective(item)
+                        : sheet.removeObjective(item.key)
+                  : null,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 13,
+                color: isDone || doneOn != null ? colors.mutedText : null,
+              ),
+            ),
+          ),
+          if (doneOn != null) ...[
+            Text(
+              DateFormat('d MMM').format(DateTime.parse(doneOn)),
+              style: TextStyle(fontSize: 11, color: colors.mutedText),
+            ),
+            const SizedBox(width: 6),
+          ],
+          weekTag(weekNo),
+          if (widget.canEdit)
+            SizedBox(
+              width: 32,
+              height: 32,
+              child: isOnAgenda
+                  ? IconButton(
+                      tooltip: l.agendaRemove,
+                      padding: EdgeInsets.zero,
+                      iconSize: 16,
+                      color: colors.mutedText,
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => sheet.removeObjective(item.key),
+                    )
+                  : IconButton(
+                      tooltip: l.agendaPlan,
+                      padding: EdgeInsets.zero,
+                      iconSize: 18,
+                      color: colors.accent.solid,
+                      icon: const Icon(Icons.add_rounded),
+                      onPressed: () => sheet.setObjective(item),
+                    ),
+            ),
+        ],
+      );
+    }
+
+    Widget label(String text, {Color? color}) => Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: color ?? colors.mutedText,
+        ),
+      ),
+    );
+
+    final pace = switch (plan?.pace) {
+      'behind' => chip(l.paceBehind(plan!.behind), _behind),
+      'ahead' => chip(l.paceAhead(plan!.ahead), _ahead),
+      'on_track' => chip(l.paceOnTrack, _onTrack),
+      _ => null,
+    };
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       child: Column(
@@ -1013,28 +1147,21 @@ class _ObjectivesState extends State<_Objectives> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: done == items.length
-                          ? const Color(0x2210B981)
-                          : colors.softBg,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      '$done/${items.length}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: done == items.length
-                            ? const Color(0xFF047857)
-                            : colors.mutedText,
+                  if (agenda.isNotEmpty)
+                    chip(
+                      l.agendaDone(done, agenda.length),
+                      done == agenda.length ? _onTrack : colors.mutedText,
+                    )
+                  else if (upNext.isNotEmpty)
+                    Flexible(
+                      child: Text(
+                        l.agendaNext(upNext.first.text),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: colors.mutedText),
                       ),
                     ),
-                  ),
+                  if (pace != null) ...[const SizedBox(width: 6), pace],
                   Icon(
                     _open
                         ? Icons.expand_less_rounded
@@ -1048,25 +1175,69 @@ class _ObjectivesState extends State<_Objectives> {
           ),
           if (_open)
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220),
+              constraints: const BoxConstraints(maxHeight: 280),
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  for (final o in items)
-                    CheckboxListTile(
-                      dense: true,
-                      visualDensity: VisualDensity.compact,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      contentPadding: EdgeInsets.zero,
-                      value: o.checked,
-                      onChanged: widget.canEdit
-                          ? (_) => widget.sheet.toggleObjective(o.text)
-                          : null,
-                      title: Text(
-                        o.text,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: o.checked ? colors.mutedText : null,
+                  for (final o in agenda)
+                    row(
+                      weekId: o.weekId,
+                      weekNo: o.weekNo,
+                      text: o.text,
+                      isOnAgenda: true,
+                      isDone: o.done,
+                    ),
+                  if (!_wholePlan && upNext.isNotEmpty) ...[
+                    label(l.agendaUpNext.toUpperCase()),
+                    for (final o in upNext)
+                      row(
+                        weekId: o.weekId,
+                        weekNo: o.weekNo,
+                        text: o.text,
+                        isOnAgenda: false,
+                        isDone: false,
+                      ),
+                  ],
+                  if (_wholePlan)
+                    for (final w in plan?.weeks ?? const <PlanObjectiveWeek>[])
+                      if (w.items.any((o) => !onAgenda.contains(o.key))) ...[
+                        label(
+                          [
+                            'W${w.weekNo}',
+                            if (w.startDate != null)
+                              DateFormat(
+                                'd MMM',
+                              ).format(DateTime.parse(w.startDate!)),
+                            ?w.topic,
+                          ].join(' · '),
+                          color: w.id == plan!.currentWeekId
+                              ? colors.accent.solid
+                              : null,
+                        ),
+                        for (final o in w.items)
+                          if (!onAgenda.contains(o.key))
+                            row(
+                              weekId: o.weekId,
+                              weekNo: o.weekNo,
+                              text: o.text,
+                              isOnAgenda: false,
+                              isDone: false,
+                              doneOn: o.doneOn,
+                            ),
+                      ],
+                  if (plan != null && plan.all.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                        ),
+                        onPressed: () =>
+                            setState(() => _wholePlan = !_wholePlan),
+                        child: Text(
+                          _wholePlan ? l.agendaUpNextOnly : l.agendaWholePlan,
+                          style: const TextStyle(fontSize: 12),
                         ),
                       ),
                     ),

@@ -4,10 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:one_org_staff/app/theme.dart';
 import 'package:one_org_staff/features/exams/presentation/exam_stats_panel.dart';
 import 'package:one_org_staff/features/Profile/sessions_section.dart';
-import 'package:one_org_staff/features/landing/application/phone_bar_store.dart';
-import 'package:one_org_staff/features/landing/domain/app_items.dart';
-import 'package:one_org_staff/features/landing/presentation/phone_bar_editor.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:one_org_staff/l10n/generated/app_localizations.dart';
 
 Widget _app(Widget child) => MaterialApp(
@@ -54,83 +50,6 @@ void main() {
       expect(find.text('30/50'), findsOneWidget);
       expect(find.text('2/3'), findsOneWidget);
       expect(find.text('Classes of this grade · average 65%'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-  });
-
-  group('phone bar', () {
-    const defaults = [AppItem.lessons, AppItem.behavior, AppItem.myClass];
-    const candidates = [
-      AppItem.lessons,
-      AppItem.behavior,
-      AppItem.myClass,
-      AppItem.grades,
-      AppItem.exams,
-    ];
-
-    test('no choice is the defaults; lost tabs refill from them', () {
-      expect(
-        resolvePhoneBar(
-          saved: null,
-          defaults: defaults,
-          candidates: candidates,
-        ),
-        defaults,
-      );
-      expect(
-        resolvePhoneBar(
-          saved: ['exams', 'timetable'],
-          defaults: defaults,
-          candidates: candidates,
-        ),
-        [AppItem.exams, AppItem.lessons],
-      );
-    });
-
-    test('kept per person across restarts', () async {
-      SharedPreferences.setMockInitialValues({});
-      final store = PhoneBarStore();
-      await store.save(5, [AppItem.exams, AppItem.grades]);
-      final again = PhoneBarStore();
-      await again.load();
-      expect(again.savedFor(5), ['exams', 'grades']);
-      expect(again.savedFor(6), isNull);
-      await again.save(5, null);
-      expect(again.savedFor(5), isNull);
-    });
-
-    testWidgets('add, remove and reset in the editor', (tester) async {
-      var tabs = [...defaults];
-      List<AppItem>? last;
-      var reset = false;
-      await tester.pumpWidget(
-        _app(
-          StatefulBuilder(
-            builder: (context, setState) => PhoneBarEditor(
-              tabs: tabs,
-              defaults: defaults,
-              candidates: candidates,
-              onSave: (next) => setState(() {
-                last = next;
-                reset = next == null;
-                tabs = next ?? [...defaults];
-              }),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.byKey(const ValueKey('bar-add-exams')));
-      await tester.pumpAndSettle();
-      expect(last, [...defaults, AppItem.exams]);
-      // Four is the limit.
-      final grades = tester.widget<ActionChip>(
-        find.byKey(const ValueKey('bar-add-grades')),
-      );
-      expect(grades.onPressed, isNull);
-      await tester.tap(find.byKey(const ValueKey('phone-bar-reset')));
-      await tester.pumpAndSettle();
-      expect(reset, isTrue);
-      expect(find.byKey(const ValueKey('phone-bar-reset')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

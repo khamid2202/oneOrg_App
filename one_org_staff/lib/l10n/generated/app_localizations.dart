@@ -5290,6 +5290,438 @@ abstract class AppLocalizations {
   /// **'You can\'t change this'**
   String get cantChangeThis;
 
+  /// No description provided for @agendaDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} done'**
+  String agendaDone(int done, int total);
+
+  /// No description provided for @agendaNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {text}'**
+  String agendaNext(String text);
+
+  /// No description provided for @agendaUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get agendaUpNext;
+
+  /// No description provided for @agendaWholePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole plan'**
+  String get agendaWholePlan;
+
+  /// No description provided for @agendaUpNextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next only'**
+  String get agendaUpNextOnly;
+
+  /// No description provided for @agendaPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for this lesson'**
+  String get agendaPlan;
+
+  /// No description provided for @agendaRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take off this lesson'**
+  String get agendaRemove;
+
+  /// No description provided for @paceBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} behind'**
+  String paceBehind(int count);
+
+  /// No description provided for @paceAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ahead'**
+  String paceAhead(int count);
+
+  /// No description provided for @paceOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get paceOnTrack;
+
+  /// No description provided for @whatsNewAgendaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson agenda'**
+  String get whatsNewAgendaTitle;
+
+  /// No description provided for @whatsNewAgendaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead.'**
+  String get whatsNewAgendaBody;
+
+  /// No description provided for @profileIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile incomplete'**
+  String get profileIncomplete;
+
+  /// No description provided for @updProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get updProfileTitle;
+
+  /// No description provided for @updProfileWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes a minute'**
+  String get updProfileWhen;
+
+  /// No description provided for @tasksDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get tasksDueToday;
+
+  /// No description provided for @tasksDueThisDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Due this day'**
+  String get tasksDueThisDay;
+
+  /// No description provided for @tasksUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming tasks'**
+  String get tasksUpcoming;
+
+  /// No description provided for @taskHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get taskHigh;
+
+  /// No description provided for @taskUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the task'**
+  String get taskUpdateFailed;
+
+  /// No description provided for @taskCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get taskCancelled;
+
+  /// No description provided for @taskWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get taskWaiting;
+
+  /// No description provided for @taskSentForConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your HOD to confirm'**
+  String get taskSentForConfirmation;
+
+  /// No description provided for @taskTakenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get taskTakenBack;
+
+  /// No description provided for @taskAlreadyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already confirmed'**
+  String get taskAlreadyConfirmed;
+
+  /// No description provided for @taskSentBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back: {note}'**
+  String taskSentBack(String note);
+
+  /// No description provided for @barTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom bar'**
+  String get barTitle;
+
+  /// No description provided for @barHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold an app and drag it into the bar, or tap it. Tap a tab to remove it.'**
+  String get barHint;
+
+  /// No description provided for @barRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your tabs'**
+  String get barRowHint;
+
+  /// No description provided for @whatsNewBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own bottom bar'**
+  String get whatsNewBarTitle;
+
+  /// No description provided for @whatsNewBarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which apps sit between Home and Profile in Profile → Bottom bar.'**
+  String get whatsNewBarBody;
+
+  /// No description provided for @barPickSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'The bar is full: tap the tab to replace.'**
+  String get barPickSlot;
+
+  /// No description provided for @parentsChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats with parents'**
+  String get parentsChats;
+
+  /// No description provided for @chatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats.'**
+  String get chatNone;
+
+  /// No description provided for @chatStart.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get chatStart;
+
+  /// No description provided for @chatTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'class teacher'**
+  String get chatTeacher;
+
+  /// No description provided for @chatMother.
+  ///
+  /// In en, this message translates to:
+  /// **'mother'**
+  String get chatMother;
+
+  /// No description provided for @chatFather.
+  ///
+  /// In en, this message translates to:
+  /// **'father'**
+  String get chatFather;
+
+  /// No description provided for @chatParent.
+  ///
+  /// In en, this message translates to:
+  /// **'parent'**
+  String get chatParent;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent.'**
+  String get chatNotSent;
+
+  /// No description provided for @chatTapRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to send again.'**
+  String get chatTapRetry;
+
+  /// No description provided for @chatMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get chatMute;
+
+  /// No description provided for @chatUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get chatUnmute;
+
+  /// No description provided for @chatMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat won’t notify you.'**
+  String get chatMuted;
+
+  /// No description provided for @chatUnmuted.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat will notify you.'**
+  String get chatUnmuted;
+
+  /// No description provided for @chatAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'The student’s parents and class teachers see this chat. A later class teacher will see these messages too.'**
+  String get chatAbout;
+
+  /// No description provided for @absenceReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Absences from parents'**
+  String get absenceReports;
+
+  /// No description provided for @absenceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents haven’t reported any absence.'**
+  String get absenceNone;
+
+  /// No description provided for @absenceSick.
+  ///
+  /// In en, this message translates to:
+  /// **'Illness'**
+  String get absenceSick;
+
+  /// No description provided for @absenceFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family reasons'**
+  String get absenceFamily;
+
+  /// No description provided for @absenceTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get absenceTravel;
+
+  /// No description provided for @absenceOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get absenceOther;
+
+  /// No description provided for @absenceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as seen'**
+  String get absenceConfirm;
+
+  /// No description provided for @absenceSeenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen by {name}'**
+  String absenceSeenBy(String name);
+
+  /// No description provided for @absenceDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String absenceDays(int count);
+
+  /// No description provided for @absenceReportedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by'**
+  String get absenceReportedBy;
+
+  /// No description provided for @absenceReportedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported on'**
+  String get absenceReportedAt;
+
+  /// No description provided for @absenceDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get absenceDates;
+
+  /// No description provided for @absenceReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get absenceReason;
+
+  /// No description provided for @absenceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent’s note'**
+  String get absenceNote;
+
+  /// No description provided for @absenceStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Class teacher'**
+  String get absenceStatus;
+
+  /// No description provided for @absenceNotSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not seen yet'**
+  String get absenceNotSeen;
+
+  /// No description provided for @absencePhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone numbers'**
+  String get absencePhones;
+
+  /// No description provided for @absenceChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to parents'**
+  String get absenceChat;
+
+  /// No description provided for @chatEmojis.
+  ///
+  /// In en, this message translates to:
+  /// **'Emojis'**
+  String get chatEmojis;
+
+  /// No description provided for @chatKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard'**
+  String get chatKeyboard;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get chatCamera;
+
+  /// No description provided for @chatGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chatGallery;
+
+  /// No description provided for @chatNoPhotoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the camera or photos. Allow it in the phone’s settings.'**
+  String get chatNoPhotoAccess;
+
   /// No description provided for @planNew.
   ///
   /// In en, this message translates to:
@@ -5710,42 +6142,6 @@ abstract class AppLocalizations {
   /// **'Delete “{name}”?'**
   String studentTraitsDeleteTitle(String name);
 
-  /// No description provided for @phoneBarTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom bar'**
-  String get phoneBarTitle;
-
-  /// No description provided for @phoneBarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick and order the tabs between Home and Profile.'**
-  String get phoneBarHint;
-
-  /// No description provided for @phoneBarRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get phoneBarRemove;
-
-  /// No description provided for @phoneBarAddHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to add:'**
-  String get phoneBarAddHint;
-
-  /// No description provided for @phoneBarFull.
-  ///
-  /// In en, this message translates to:
-  /// **'The bar holds {count} tabs. Remove one to add another.'**
-  String phoneBarFull(int count);
-
-  /// No description provided for @phoneBarReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get phoneBarReset;
-
   /// No description provided for @sessionsTitle.
   ///
   /// In en, this message translates to:
@@ -5829,36 +6225,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Signed out 1 other session.} other{Signed out {count} other sessions.}}'**
   String sessionsOthersSignedOut(int count);
-
-  /// No description provided for @profileNudgeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete your profile:'**
-  String get profileNudgeTitle;
-
-  /// No description provided for @profileNudgePhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a photo'**
-  String get profileNudgePhoto;
-
-  /// No description provided for @profileNudgePhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your phone number'**
-  String get profileNudgePhone;
-
-  /// No description provided for @profileNudgeEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your email'**
-  String get profileNudgeEmail;
-
-  /// No description provided for @profileNudgePhotoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap your photo above to add one.'**
-  String get profileNudgePhotoHint;
 
   /// No description provided for @drillAdminTitle.
   ///
@@ -5997,6 +6363,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let school drill alarms ring even when the phone is on Do Not Disturb.'**
   String get drillDndHint;
+
+  /// No description provided for @profileNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile:'**
+  String get profileNudgeTitle;
+
+  /// No description provided for @profileNudgePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get profileNudgePhoto;
+
+  /// No description provided for @profileNudgePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your phone number'**
+  String get profileNudgePhone;
+
+  /// No description provided for @profileNudgeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your email'**
+  String get profileNudgeEmail;
 }
 
 class _AppLocalizationsDelegate

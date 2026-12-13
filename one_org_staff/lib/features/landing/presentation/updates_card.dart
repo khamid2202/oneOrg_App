@@ -7,6 +7,7 @@ import '../../../app/theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/api_client.dart';
 import '../domain/app_items.dart';
+import '../../Profile/profile_gaps.dart';
 
 /// One slide of the Updates card.
 class UpdateItem {
@@ -53,6 +54,19 @@ class WhatsNewEntry {
 }
 
 final whatsNew = <WhatsNewEntry>[
+  WhatsNewEntry(
+    id: 'custom-bottom-bar',
+    date: '2026-12-11',
+    title: (l) => l.whatsNewBarTitle,
+    body: (l) => l.whatsNewBarBody,
+  ),
+  WhatsNewEntry(
+    id: 'lesson-agenda',
+    date: '2026-12-07',
+    title: (l) => l.whatsNewAgendaTitle,
+    body: (l) => l.whatsNewAgendaBody,
+    opens: AppItem.lessons,
+  ),
   WhatsNewEntry(
     id: 'staff-ratings',
     date: '2026-12-02',
@@ -115,6 +129,7 @@ const _maxItems = 12;
     'substitution' => const Color(0xFFEA580C),
     'event' => const Color(0xFF0D9488),
     'holiday' => const Color(0xFF0284C7),
+    'profile' => attentionRed,
     _ => const Color(0xFF4F46E5),
   };
   return (base.withValues(alpha: dark ? 0.18 : 0.08), base);
@@ -314,8 +329,13 @@ class UpdatesCard extends StatefulWidget {
     required this.userId,
     required this.onOpen,
     required this.canOpen,
+    this.profileGaps = const [],
+    this.onOpenProfile,
   });
 
+  /// While anything is missing, a "Complete your profile" slide comes first.
+  final List<ProfileGap> profileGaps;
+  final VoidCallback? onOpenProfile;
   final ApiClient api;
   final int userId;
   final ValueChanged<AppItem> onOpen;
@@ -335,13 +355,35 @@ class _UpdatesCardState extends State<UpdatesCard> {
   Timer? _timer;
   DateTime _touchedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// The feed, with the profile slide first while the profile is incomplete.
+  List<UpdateItem>? get _all {
+    final items = _items;
+    final gaps = widget.profileGaps;
+    if (items == null || gaps.isEmpty || widget.onOpenProfile == null) {
+      return items;
+    }
+    final l = AppLocalizations.of(context);
+    return [
+      UpdateItem(
+        id: 'profile-incomplete',
+        kind: 'profile',
+        title: l.updProfileTitle,
+        detail: gaps.map((g) => profileGapLabel(l, g)).join(' · '),
+        when: l.updProfileWhen,
+        sort: 0,
+      ),
+      ...items,
+    ];
+  }
+
   @override
   void initState() {
     super.initState();
     _items = _remembered[widget.userId];
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
     _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      final count = _items?.length ?? 0;
+      if (!mounted) return;
+      final count = _all?.length ?? 0;
       if (count < 2 || !mounted) return;
       if (DateTime.now().difference(_touchedAt).inSeconds < 8) return;
       setState(() {
@@ -374,7 +416,7 @@ class _UpdatesCardState extends State<UpdatesCard> {
   }
 
   void _go(int step) {
-    final count = _items?.length ?? 0;
+    final count = _all?.length ?? 0;
     if (count < 2) return;
     setState(() {
       _touchedAt = DateTime.now();
@@ -388,7 +430,7 @@ class _UpdatesCardState extends State<UpdatesCard> {
     final l = AppLocalizations.of(context);
     final colors = appColorsOf(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final items = _items;
+    final items = _all;
     final count = items?.length ?? 0;
     final item = count == 0 ? null : items![_index % count];
     final (bg, fg) = item == null
@@ -398,7 +440,11 @@ class _UpdatesCardState extends State<UpdatesCard> {
     return GestureDetector(
       // Sideways only, so up and down still scroll the Home page.
       onHorizontalDragEnd: (d) => _go((d.primaryVelocity ?? 0) < 0 ? 1 : -1),
-      onTap: item?.opens == null ? null : () => widget.onOpen(item!.opens!),
+      onTap: item?.kind == 'profile'
+          ? widget.onOpenProfile
+          : item?.opens == null
+          ? null
+          : () => widget.onOpen(item!.opens!),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 500),
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),

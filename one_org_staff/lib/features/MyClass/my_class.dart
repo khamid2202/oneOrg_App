@@ -15,6 +15,8 @@ import 'package:one_org_staff/features/auth/domain/auth_repository.dart';
 
 import 'package:one_org_staff/app/swipe_back_detector.dart';
 import 'package:one_org_staff/l10n/generated/app_localizations.dart';
+import 'package:one_org_staff/features/parents/parents_bar.dart';
+import 'package:one_org_staff/shared/api_client.dart';
 import 'package:one_org_staff/shared/underline_tabs.dart';
 import 'my_class_status_layouts.dart';
 import 'student_info_view.dart';
@@ -47,6 +49,7 @@ class MyClassPage extends StatefulWidget {
     this.insights,
     this.launchDial,
     this.shareDombit,
+    this.parentsApi,
   });
 
   final Future<AppUserProfile> Function() loadProfile;
@@ -78,6 +81,9 @@ class MyClassPage extends StatefulWidget {
 
   /// Shares last week's Dombit \$ PDF of the class. Null hides the button.
   final Future<void> Function(int groupId)? shareDombit;
+
+  /// Chats with parents and the absences they reported. Null hides both.
+  final ApiClient? parentsApi;
 
   @override
   State<MyClassPage> createState() => _MyClassPageState();
@@ -437,6 +443,8 @@ class _MyClassPageState extends State<MyClassPage> {
                   : () => widget.shareDombit!(group.id),
             ),
             const SizedBox(height: 8),
+            if (group != null && widget.parentsApi != null)
+              ParentsBar(api: widget.parentsApi!),
             if (group == null)
               const Padding(
                 padding: EdgeInsets.only(top: 40),

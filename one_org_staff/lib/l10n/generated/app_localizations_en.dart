@@ -2939,6 +2939,247 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cantChangeThis => 'You can\'t change this';
 
   @override
+  String agendaDone(int done, int total) {
+    return '$done/$total done';
+  }
+
+  @override
+  String agendaNext(String text) {
+    return 'Next: $text';
+  }
+
+  @override
+  String get agendaUpNext => 'Up next';
+
+  @override
+  String get agendaWholePlan => 'Whole plan';
+
+  @override
+  String get agendaUpNextOnly => 'Up next only';
+
+  @override
+  String get agendaPlan => 'Plan for this lesson';
+
+  @override
+  String get agendaRemove => 'Take off this lesson';
+
+  @override
+  String paceBehind(int count) {
+    return '$count behind';
+  }
+
+  @override
+  String paceAhead(int count) {
+    return '$count ahead';
+  }
+
+  @override
+  String get paceOnTrack => 'On track';
+
+  @override
+  String get whatsNewAgendaTitle => 'Lesson agenda';
+
+  @override
+  String get whatsNewAgendaBody =>
+      'Pick objectives from your lesson plan on a lesson, then tick them once covered. The lesson shows if the class is behind or ahead.';
+
+  @override
+  String get profileIncomplete => 'Profile incomplete';
+
+  @override
+  String get updProfileTitle => 'Complete your profile';
+
+  @override
+  String get updProfileWhen => 'Takes a minute';
+
+  @override
+  String get tasksDueToday => 'Due today';
+
+  @override
+  String get tasksDueThisDay => 'Due this day';
+
+  @override
+  String get tasksUpcoming => 'Upcoming tasks';
+
+  @override
+  String get taskHigh => 'High';
+
+  @override
+  String get taskUpdateFailed => 'Couldn\'t update the task';
+
+  @override
+  String get taskCancelled => 'Cancelled';
+
+  @override
+  String get taskWaiting => 'Waiting';
+
+  @override
+  String get taskSentForConfirmation => 'Sent to your HOD to confirm';
+
+  @override
+  String get taskTakenBack => 'Taken back';
+
+  @override
+  String get taskAlreadyConfirmed => 'Already confirmed';
+
+  @override
+  String taskSentBack(String note) {
+    return 'Sent back: $note';
+  }
+
+  @override
+  String get barTitle => 'Bottom bar';
+
+  @override
+  String get barHint =>
+      'Hold an app and drag it into the bar, or tap it. Tap a tab to remove it.';
+
+  @override
+  String get barRowHint => 'Choose your tabs';
+
+  @override
+  String get whatsNewBarTitle => 'Your own bottom bar';
+
+  @override
+  String get whatsNewBarBody =>
+      'Choose which apps sit between Home and Profile in Profile → Bottom bar.';
+
+  @override
+  String get barPickSlot => 'The bar is full: tap the tab to replace.';
+
+  @override
+  String get parentsChats => 'Chats with parents';
+
+  @override
+  String get chatNone => 'No chats.';
+
+  @override
+  String get chatStart => 'No messages yet';
+
+  @override
+  String get chatTeacher => 'class teacher';
+
+  @override
+  String get chatMother => 'mother';
+
+  @override
+  String get chatFather => 'father';
+
+  @override
+  String get chatParent => 'parent';
+
+  @override
+  String get chatHint => 'Message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatNotSent => 'Not sent.';
+
+  @override
+  String get chatTapRetry => 'Tap to send again.';
+
+  @override
+  String get chatMute => 'Mute';
+
+  @override
+  String get chatUnmute => 'Unmute';
+
+  @override
+  String get chatMuted => 'This chat won’t notify you.';
+
+  @override
+  String get chatUnmuted => 'This chat will notify you.';
+
+  @override
+  String get chatAbout =>
+      'The student’s parents and class teachers see this chat. A later class teacher will see these messages too.';
+
+  @override
+  String get absenceReports => 'Absences from parents';
+
+  @override
+  String get absenceNone => 'Parents haven’t reported any absence.';
+
+  @override
+  String get absenceSick => 'Illness';
+
+  @override
+  String get absenceFamily => 'Family reasons';
+
+  @override
+  String get absenceTravel => 'Travel';
+
+  @override
+  String get absenceOther => 'Other';
+
+  @override
+  String get absenceConfirm => 'Mark as seen';
+
+  @override
+  String absenceSeenBy(String name) {
+    return 'Seen by $name';
+  }
+
+  @override
+  String absenceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get absenceReportedBy => 'Reported by';
+
+  @override
+  String get absenceReportedAt => 'Reported on';
+
+  @override
+  String get absenceDates => 'Dates';
+
+  @override
+  String get absenceReason => 'Reason';
+
+  @override
+  String get absenceNote => 'Parent’s note';
+
+  @override
+  String get absenceStatus => 'Class teacher';
+
+  @override
+  String get absenceNotSeen => 'Not seen yet';
+
+  @override
+  String get absencePhones => 'Phone numbers';
+
+  @override
+  String get absenceChat => 'Write to parents';
+
+  @override
+  String get chatEmojis => 'Emojis';
+
+  @override
+  String get chatKeyboard => 'Keyboard';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatCamera => 'Take a photo';
+
+  @override
+  String get chatGallery => 'Choose from gallery';
+
+  @override
+  String get chatNoPhotoAccess =>
+      'Couldn’t open the camera or photos. Allow it in the phone’s settings.';
+
+  @override
   String get planNew => 'New plan';
 
   @override
@@ -3175,27 +3416,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get phoneBarTitle => 'Bottom bar';
-
-  @override
-  String get phoneBarHint =>
-      'Pick and order the tabs between Home and Profile.';
-
-  @override
-  String get phoneBarRemove => 'Remove';
-
-  @override
-  String get phoneBarAddHint => 'Tap to add:';
-
-  @override
-  String phoneBarFull(int count) {
-    return 'The bar holds $count tabs. Remove one to add another.';
-  }
-
-  @override
-  String get phoneBarReset => 'Reset';
-
-  @override
   String get sessionsTitle => 'Sessions';
 
   @override
@@ -3255,21 +3475,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get profileNudgeTitle => 'Complete your profile:';
-
-  @override
-  String get profileNudgePhoto => 'Add a photo';
-
-  @override
-  String get profileNudgePhone => 'Add your phone number';
-
-  @override
-  String get profileNudgeEmail => 'Add your email';
-
-  @override
-  String get profileNudgePhotoHint => 'Tap your photo above to add one.';
 
   @override
   String get drillAdminTitle => 'Drill alarm';
@@ -3345,4 +3550,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get drillDndHint =>
       'Let school drill alarms ring even when the phone is on Do Not Disturb.';
+
+  @override
+  String get profileNudgeTitle => 'Complete your profile:';
+
+  @override
+  String get profileNudgePhoto => 'Add a photo';
+
+  @override
+  String get profileNudgePhone => 'Add your phone number';
+
+  @override
+  String get profileNudgeEmail => 'Add your email';
 }
