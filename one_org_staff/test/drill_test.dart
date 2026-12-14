@@ -29,8 +29,21 @@ class _Server {
         'sound': body['sound'],
         'message': body['message'],
         'started_by_name': 'Admin',
+        'test_user_id': body['test_user_id'],
+        'test_user_name': body['test_user_id'] == null ? null : 'Bo Ra',
       };
       return http.Response(jsonEncode({'drill': drill}), 201);
+    }
+    if (path == '/drills/staff') {
+      return http.Response(
+        jsonEncode({
+          'people': [
+            {'user_id': 2, 'full_name': 'Bo Ra', 'has_device': true},
+            {'user_id': 3, 'full_name': 'Cy Do', 'has_device': false},
+          ],
+        }),
+        200,
+      );
     }
     if (path == '/drills/7/end') {
       drill = null;
@@ -81,10 +94,10 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
-  test('an unknown sound falls back to the siren', () {
-    expect(drillSoundOf('horn'), DrillSound.horn);
-    expect(drillSoundOf('kazoo'), DrillSound.siren);
-    expect(drillSoundOf(null), DrillSound.siren);
+  test('an unknown sound falls back to the long alarm', () {
+    expect(drillSoundOf('short'), DrillSound.short);
+    expect(drillSoundOf('siren'), DrillSound.long);
+    expect(drillSoundOf(null), DrillSound.long);
   });
 
   testWidgets('admin starts a drill with a sound, sees the roster, ends it', (
@@ -94,7 +107,7 @@ void main() {
     await tester.pumpWidget(_app(DrillAdminPage(api: s.api)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('drill-sound-bell')));
+    await tester.tap(find.byKey(const ValueKey('drill-sound-short')));
     await tester.enterText(find.byKey(const ValueKey('drill-message')), 'Go');
     await tester.tap(find.byKey(const ValueKey('drill-start')));
     await tester.pumpAndSettle();
@@ -103,7 +116,7 @@ void main() {
     await tester.tap(find.text('Start drill').last);
     await tester.pumpAndSettle();
 
-    expect(s.drill?['sound'], 'bell');
+    expect(s.drill?['sound'], 'short');
     expect(s.drill?['message'], 'Go');
     expect(find.text('1 of 2 safe'), findsOneWidget);
     expect(find.text('No phone that can ring'), findsOneWidget);
@@ -116,10 +129,39 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a test drill rings only the picked person', (tester) async {
+    final s = _Server();
+    await tester.pumpWidget(_app(DrillAdminPage(api: s.api)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('drill-test')));
+    await tester.pumpAndSettle();
+    expect(s.calls, contains('GET /drills/staff'));
+
+    // Start without a person: asks to pick one.
+    await tester.tap(find.byKey(const ValueKey('drill-start')));
+    await tester.pumpAndSettle();
+    expect(s.calls, isNot(contains('POST /drills')));
+
+    await tester.tap(find.byKey(const ValueKey('drill-test-person')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bo Ra').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('drill-start')));
+    await tester.pumpAndSettle();
+    expect(find.text("Only Bo Ra's phone will ring."), findsOneWidget);
+    await tester.tap(find.text('Start drill').last);
+    await tester.pumpAndSettle();
+
+    expect(s.drill?['test_user_id'], 2);
+    expect(find.text('Test drill · Bo Ra'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets("I'm safe answers, silences and closes the alarm", (
     tester,
   ) async {
-    final s = _Server()..drill = {'id': 7, 'sound': 'siren', 'message': ''};
+    final s = _Server()..drill = {'id': 7, 'sound': 'long', 'message': ''};
     var silenced = false;
     await tester.pumpWidget(
       _app(

@@ -3,13 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-/// Alarm sounds the app ships with (`res/raw/drill_<name>.wav`). The server
+/// Alarm sounds the app ships with (`res/raw/drill_<name>`). The server
 /// sends one of these names with a drill.
-enum DrillSound { siren, bell, horn, beep }
+enum DrillSound { long, short, beep }
 
 DrillSound drillSoundOf(String? name) => DrillSound.values.firstWhere(
   (s) => s.name == name,
-  orElse: () => DrillSound.siren,
+  orElse: () => DrillSound.long,
 );
 
 /// Rings and silences the drill alarm. Static so the background push isolate

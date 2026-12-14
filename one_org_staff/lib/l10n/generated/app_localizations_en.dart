@@ -3487,19 +3487,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drillSound => 'Sound';
 
   @override
-  String get drillSoundSiren => 'Siren';
+  String get drillSoundLong => 'Long alarm';
 
   @override
-  String get drillSoundBell => 'Bell';
-
-  @override
-  String get drillSoundHorn => 'Horn';
+  String get drillSoundShort => 'Short alarm';
 
   @override
   String get drillSoundBeep => 'Beep';
 
   @override
   String get drillMessage => 'Message (optional)';
+
+  @override
+  String get drillTestSend => 'Test: ring one person';
+
+  @override
+  String get drillTestHint =>
+      'Only the person you pick hears it and sees the alarm.';
+
+  @override
+  String get drillTestPerson => 'Person';
+
+  @override
+  String get drillTestPick => 'Pick someone to ring.';
+
+  @override
+  String get drillTestConfirmTitle => 'Start a test drill?';
+
+  @override
+  String drillTestConfirmBody(String name) {
+    return 'Only $name\'s phone will ring.';
+  }
+
+  @override
+  String drillTestRunning(String name) {
+    return 'Test drill · $name';
+  }
+
+  @override
+  String get drillStaffFailed => 'Couldn\'t load staff.';
 
   @override
   String get drillDefaultMessage => 'School drill. Follow the evacuation plan.';

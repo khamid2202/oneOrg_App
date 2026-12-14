@@ -18,6 +18,7 @@ class Drill {
     this.message = '',
     this.startedByName = '',
     this.startedAt,
+    this.testUserName,
   });
 
   factory Drill.fromJson(Map<String, dynamic> json) => Drill(
@@ -26,6 +27,9 @@ class Drill {
     message: '${json['message'] ?? ''}'.trim(),
     startedByName: '${json['started_by_name'] ?? ''}'.trim(),
     startedAt: DateTime.tryParse('${json['started_at']}')?.toLocal(),
+    testUserName: json['test_user_id'] == null
+        ? null
+        : '${json['test_user_name'] ?? ''}'.trim(),
   );
 
   final int id;
@@ -33,6 +37,9 @@ class Drill {
   final String message;
   final String startedByName;
   final DateTime? startedAt;
+
+  /// Set on a test drill: the one person it rings.
+  final String? testUserName;
 }
 
 /// One person on the roster.
@@ -61,10 +68,29 @@ class DrillApi {
     );
   }
 
-  Future<void> start(DrillSound sound, String message) => api.post('/drills', {
-    'sound': sound.name,
-    if (message.trim().isNotEmpty) 'message': message.trim(),
-  });
+  /// [testUserId] makes it a test drill that rings only that person.
+  Future<void> start(DrillSound sound, String message, {int? testUserId}) =>
+      api.post('/drills', {
+        'sound': sound.name,
+        if (message.trim().isNotEmpty) 'message': message.trim(),
+        'test_user_id': ?testUserId,
+      });
+
+  /// Active staff a test drill can ring.
+  Future<List<DrillPerson>> staff() async {
+    final body = await api.get('/drills/staff');
+    return <DrillPerson>[
+      for (final p
+          in (body is Map ? body['people'] as List? : null) ?? const [])
+        if (p is Map)
+          (
+            userId: _int(p['user_id']) ?? 0,
+            name: '${p['full_name'] ?? ''}',
+            ackedAt: null,
+            hasDevice: p['has_device'] != false,
+          ),
+    ];
+  }
 
   Future<void> end(int id) => api.post('/drills/$id/end');
 
@@ -93,9 +119,8 @@ class DrillApi {
 }
 
 String drillSoundLabel(AppLocalizations l, DrillSound sound) => switch (sound) {
-  DrillSound.siren => l.drillSoundSiren,
-  DrillSound.bell => l.drillSoundBell,
-  DrillSound.horn => l.drillSoundHorn,
+  DrillSound.long => l.drillSoundLong,
+  DrillSound.short => l.drillSoundShort,
   DrillSound.beep => l.drillSoundBeep,
 };
 
@@ -253,7 +278,10 @@ class DrillAdminPage extends StatefulWidget {
 
 class _DrillAdminPageState extends State<DrillAdminPage> {
   final _message = TextEditingController();
-  DrillSound _sound = DrillSound.siren;
+  DrillSound _sound = DrillSound.long;
+  bool _test = false;
+  List<DrillPerson>? _staff;
+  DrillPerson? _testPerson;
   Drill? _drill;
   ({int total, int safe, List<DrillPerson> people})? _roster;
   bool _loaded = false;
@@ -300,19 +328,42 @@ class _DrillAdminPageState extends State<DrillAdminPage> {
     }
   }
 
+  Future<void> _setTest(bool on) async {
+    setState(() => _test = on);
+    if (!on || _staff != null) return;
+    final l = AppLocalizations.of(context);
+    try {
+      final staff = await widget.api.staff();
+      if (mounted) setState(() => _staff = staff);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _test = false);
+      toast(context, errorText(e, l.drillStaffFailed));
+    }
+  }
+
   Future<void> _start() async {
     final l = AppLocalizations.of(context);
+    final person = _test ? _testPerson : null;
+    if (_test && person == null) {
+      toast(context, l.drillTestPick);
+      return;
+    }
     final ok = await confirmDialog(
       context,
-      title: l.drillStartConfirmTitle,
-      message: l.drillStartConfirmBody,
+      title: person == null
+          ? l.drillStartConfirmTitle
+          : l.drillTestConfirmTitle,
+      message: person == null
+          ? l.drillStartConfirmBody
+          : l.drillTestConfirmBody(person.name),
       confirmLabel: l.drillStart,
       destructive: true,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
     try {
-      await widget.api.start(_sound, _message.text);
+      await widget.api.start(_sound, _message.text, testUserId: person?.userId);
       await _load();
     } catch (e) {
       if (mounted) toast(context, errorText(e, l.drillStartFailed));
@@ -387,6 +438,39 @@ class _DrillAdminPageState extends State<DrillAdminPage> {
             border: const OutlineInputBorder(),
           ),
         ),
+        SwitchListTile(
+          key: const ValueKey('drill-test'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.drillTestSend),
+          subtitle: Text(l.drillTestHint),
+          value: _test,
+          onChanged: _busy ? null : _setTest,
+        ),
+        if (_test)
+          _staff == null
+              ? const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : DropdownMenu<DrillPerson>(
+                  key: const ValueKey('drill-test-person'),
+                  expandedInsets: EdgeInsets.zero,
+                  enableFilter: true,
+                  requestFocusOnTap: true,
+                  label: Text(l.drillTestPerson),
+                  initialSelection: _testPerson,
+                  onSelected: (p) => setState(() => _testPerson = p),
+                  dropdownMenuEntries: [
+                    for (final p in _staff!)
+                      DropdownMenuEntry(
+                        value: p,
+                        label: p.name,
+                        labelWidget: p.hasDevice
+                            ? null
+                            : Text('${p.name} · ${l.drillNoDevice}'),
+                      ),
+                  ],
+                ),
         const SizedBox(height: 16),
         FilledButton.icon(
           key: const ValueKey('drill-start'),
@@ -414,6 +498,12 @@ class _DrillAdminPageState extends State<DrillAdminPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (drill.testUserName != null)
+                Text(
+                  l.drillTestRunning(drill.testUserName!),
+                  key: const ValueKey('drill-test-running'),
+                  style: const TextStyle(color: Colors.white, fontSize: 15),
+                ),
               Text(
                 l.drillRunning(drillSoundLabel(l, drill.sound)),
                 style: const TextStyle(

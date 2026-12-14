@@ -1951,11 +1951,32 @@
   "drillAdminTitle": "Drill alarm",
   "drillAdminHint": "Rings every staff phone like an alarm until each person taps I'm safe or you end the drill.",
   "drillSound": "Sound",
-  "drillSoundSiren": "Siren",
-  "drillSoundBell": "Bell",
-  "drillSoundHorn": "Horn",
+  "drillSoundLong": "Long alarm",
+  "drillSoundShort": "Short alarm",
   "drillSoundBeep": "Beep",
   "drillMessage": "Message (optional)",
+  "drillTestSend": "Test: ring one person",
+  "drillTestHint": "Only the person you pick hears it and sees the alarm.",
+  "drillTestPerson": "Person",
+  "drillTestPick": "Pick someone to ring.",
+  "drillTestConfirmTitle": "Start a test drill?",
+  "drillTestConfirmBody": "Only {name}'s phone will ring.",
+  "@drillTestConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "drillTestRunning": "Test drill · {name}",
+  "@drillTestRunning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "drillStaffFailed": "Couldn't load staff.",
   "drillDefaultMessage": "School drill. Follow the evacuation plan.",
   "drillStart": "Start drill",
   "drillStartConfirmTitle": "Start a school-wide drill?",

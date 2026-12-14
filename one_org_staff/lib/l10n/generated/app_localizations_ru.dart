@@ -3488,19 +3488,45 @@ class AppLocalizationsRu extends AppLocalizations {
   String get drillSound => 'Звук';
 
   @override
-  String get drillSoundSiren => 'Сирена';
+  String get drillSoundLong => 'Длинный сигнал';
 
   @override
-  String get drillSoundBell => 'Звонок';
-
-  @override
-  String get drillSoundHorn => 'Гудок';
+  String get drillSoundShort => 'Короткий сигнал';
 
   @override
   String get drillSoundBeep => 'Сигнал';
 
   @override
   String get drillMessage => 'Сообщение (необязательно)';
+
+  @override
+  String get drillTestSend => 'Тест: отправить одному человеку';
+
+  @override
+  String get drillTestHint =>
+      'Сигнал услышит и увидит только выбранный человек.';
+
+  @override
+  String get drillTestPerson => 'Сотрудник';
+
+  @override
+  String get drillTestPick => 'Выберите, кому отправить.';
+
+  @override
+  String get drillTestConfirmTitle => 'Начать тестовую тревогу?';
+
+  @override
+  String drillTestConfirmBody(String name) {
+    return 'Зазвонит только телефон: $name.';
+  }
+
+  @override
+  String drillTestRunning(String name) {
+    return 'Тестовая тревога · $name';
+  }
+
+  @override
+  String get drillStaffFailed => 'Не удалось загрузить сотрудников.';
 
   @override
   String get drillDefaultMessage =>

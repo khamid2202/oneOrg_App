@@ -3417,19 +3417,45 @@ class AppLocalizationsUz extends AppLocalizations {
   String get drillSound => 'Ovoz';
 
   @override
-  String get drillSoundSiren => 'Sirena';
+  String get drillSoundLong => 'Uzun signal';
 
   @override
-  String get drillSoundBell => 'Qo‘ng‘iroq';
-
-  @override
-  String get drillSoundHorn => 'Gudok';
+  String get drillSoundShort => 'Qisqa signal';
 
   @override
   String get drillSoundBeep => 'Signal';
 
   @override
   String get drillMessage => 'Xabar (ixtiyoriy)';
+
+  @override
+  String get drillTestSend => 'Sinov: bitta odamga yuborish';
+
+  @override
+  String get drillTestHint =>
+      'Faqat siz tanlagan odam eshitadi va signalni ko‘radi.';
+
+  @override
+  String get drillTestPerson => 'Xodim';
+
+  @override
+  String get drillTestPick => 'Kimga yuborishni tanlang.';
+
+  @override
+  String get drillTestConfirmTitle => 'Sinov mashqi boshlansinmi?';
+
+  @override
+  String drillTestConfirmBody(String name) {
+    return 'Faqat $name telefoni jiringlaydi.';
+  }
+
+  @override
+  String drillTestRunning(String name) {
+    return 'Sinov mashqi · $name';
+  }
+
+  @override
+  String get drillStaffFailed => 'Xodimlarni yuklab bo‘lmadi.';
 
   @override
   String get drillDefaultMessage =>

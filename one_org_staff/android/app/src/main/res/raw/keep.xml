@@ -4,4 +4,4 @@
      and the drill alarm sounds (RawResourceAndroidNotificationSound in
      lib/features/drill/drill_alarm.dart). -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@mipmap/launcher_icon,@raw/drill_siren,@raw/drill_bell,@raw/drill_horn,@raw/drill_beep" />
+    tools:keep="@mipmap/launcher_icon,@raw/drill_long,@raw/drill_short,@raw/drill_beep" />

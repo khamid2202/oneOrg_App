@@ -6244,23 +6244,17 @@ abstract class AppLocalizations {
   /// **'Sound'**
   String get drillSound;
 
-  /// No description provided for @drillSoundSiren.
+  /// No description provided for @drillSoundLong.
   ///
   /// In en, this message translates to:
-  /// **'Siren'**
-  String get drillSoundSiren;
+  /// **'Long alarm'**
+  String get drillSoundLong;
 
-  /// No description provided for @drillSoundBell.
+  /// No description provided for @drillSoundShort.
   ///
   /// In en, this message translates to:
-  /// **'Bell'**
-  String get drillSoundBell;
-
-  /// No description provided for @drillSoundHorn.
-  ///
-  /// In en, this message translates to:
-  /// **'Horn'**
-  String get drillSoundHorn;
+  /// **'Short alarm'**
+  String get drillSoundShort;
 
   /// No description provided for @drillSoundBeep.
   ///
@@ -6273,6 +6267,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message (optional)'**
   String get drillMessage;
+
+  /// No description provided for @drillTestSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Test: ring one person'**
+  String get drillTestSend;
+
+  /// No description provided for @drillTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the person you pick hears it and sees the alarm.'**
+  String get drillTestHint;
+
+  /// No description provided for @drillTestPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get drillTestPerson;
+
+  /// No description provided for @drillTestPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick someone to ring.'**
+  String get drillTestPick;
+
+  /// No description provided for @drillTestConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a test drill?'**
+  String get drillTestConfirmTitle;
+
+  /// No description provided for @drillTestConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name}\'s phone will ring.'**
+  String drillTestConfirmBody(String name);
+
+  /// No description provided for @drillTestRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Test drill · {name}'**
+  String drillTestRunning(String name);
+
+  /// No description provided for @drillStaffFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load staff.'**
+  String get drillStaffFailed;
 
   /// No description provided for @drillDefaultMessage.
   ///
