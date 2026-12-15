@@ -12,6 +12,12 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-15 — Drill alarm removed
+
+- The school-wide drill alarm below is gone: the Home tile, alarm screen,
+  drill pushes, the Do Not Disturb setting, the sounds in `res/raw/`, the
+  `ACCESS_NOTIFICATION_POLICY` permission, its labels and `test/drill_test.dart`.
+
 ## 2026-12-13 — Expired sessions sign out; sign-out can't get stuck
 
 - An expired or ended session now opens the sign-in screen. The server answers

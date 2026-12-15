@@ -1948,67 +1948,6 @@
       }
     }
   },
-  "drillAdminTitle": "Drill alarm",
-  "drillAdminHint": "Rings every staff phone like an alarm until each person taps I'm safe or you end the drill.",
-  "drillSound": "Sound",
-  "drillSoundLong": "Long alarm",
-  "drillSoundShort": "Short alarm",
-  "drillSoundBeep": "Beep",
-  "drillMessage": "Message (optional)",
-  "drillTestSend": "Test: ring one person",
-  "drillTestHint": "Only the person you pick hears it and sees the alarm.",
-  "drillTestPerson": "Person",
-  "drillTestPick": "Pick someone to ring.",
-  "drillTestConfirmTitle": "Start a test drill?",
-  "drillTestConfirmBody": "Only {name}'s phone will ring.",
-  "@drillTestConfirmBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "drillTestRunning": "Test drill · {name}",
-  "@drillTestRunning": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "drillStaffFailed": "Couldn't load staff.",
-  "drillDefaultMessage": "School drill. Follow the evacuation plan.",
-  "drillStart": "Start drill",
-  "drillStartConfirmTitle": "Start a school-wide drill?",
-  "drillStartConfirmBody": "Every staff phone will ring now.",
-  "drillStartFailed": "Couldn't start the drill.",
-  "drillEnd": "End drill",
-  "drillEndFailed": "Couldn't end the drill.",
-  "drillRunning": "Drill running · {sound}",
-  "drillSafeCount": "{safe} of {total} safe",
-  "drillNoDevice": "No phone that can ring",
-  "drillTitle": "DRILL",
-  "drillSafe": "I'm safe",
-  "drillAckFailed": "Couldn't send. Try again.",
-  "drillDndTitle": "Drill alarms through Do Not Disturb",
-  "drillDndHint": "Let school drill alarms ring even when the phone is on Do Not Disturb.",
-  "@drillRunning": {
-    "placeholders": {
-      "sound": {
-        "type": "String"
-      }
-    }
-  },
-  "@drillSafeCount": {
-    "placeholders": {
-      "safe": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "profileNudgeTitle": "Complete your profile:",
   "profileNudgePhoto": "Add a photo",
   "profileNudgePhone": "Add your phone number",
