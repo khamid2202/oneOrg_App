@@ -3487,4 +3487,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNudgeEmail => 'Add your email';
+
+  @override
+  String get lessonTopic => 'Topic';
+
+  @override
+  String get lessonTopicClear => 'Clear topic';
+
+  @override
+  String get lessonTopicCustom => 'Custom topic';
+
+  @override
+  String get lessonTopicSave => 'Save topic';
+
+  @override
+  String get lessonTopicNoPlan =>
+      'No plan topics for this lesson. Type one below.';
+
+  @override
+  String get lessonTopicFailed => 'Couldn\'t save the topic';
+
+  @override
+  String get weekLessonsTab => 'Tomorrow & week';
+
+  @override
+  String get weekLessonsTomorrow => 'Tomorrow';
+
+  @override
+  String get weekLessonsWeek => 'Week';
+
+  @override
+  String get weekLessonsTopicChosen => 'Topic chosen';
+
+  @override
+  String get weekLessonsHomeworkSet => 'Homework set';
+
+  @override
+  String get weekLessonsNoHomework => 'No homework';
+
+  @override
+  String get weekLessonsHomeworkMissing => 'Homework missing';
+
+  @override
+  String get weekLessonsNoTopic => 'No topic yet';
+
+  @override
+  String get weekLessonsNone => 'No lessons';
+
+  @override
+  String get weekLessonsFailed => 'Couldn\'t load your lessons';
+
+  @override
+  String get gateAtSchool => 'At school';
+
+  @override
+  String get gateLeft => 'Left';
+
+  @override
+  String get gateNoPass => 'No pass';
+
+  @override
+  String get gateIn => 'In';
+
+  @override
+  String get gateStayed => 'Stayed inside';
+
+  @override
+  String get gateLog => 'Turnstile log';
 }

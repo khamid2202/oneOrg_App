@@ -3488,4 +3488,71 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileNudgeEmail => 'Добавьте email';
+
+  @override
+  String get lessonTopic => 'Тема';
+
+  @override
+  String get lessonTopicClear => 'Очистить тему';
+
+  @override
+  String get lessonTopicCustom => 'Своя тема';
+
+  @override
+  String get lessonTopicSave => 'Сохранить тему';
+
+  @override
+  String get lessonTopicNoPlan =>
+      'В плане нет тем для этого урока. Введите свою ниже.';
+
+  @override
+  String get lessonTopicFailed => 'Не удалось сохранить тему';
+
+  @override
+  String get weekLessonsTab => 'Завтра и неделя';
+
+  @override
+  String get weekLessonsTomorrow => 'Завтра';
+
+  @override
+  String get weekLessonsWeek => 'Неделя';
+
+  @override
+  String get weekLessonsTopicChosen => 'Тема выбрана';
+
+  @override
+  String get weekLessonsHomeworkSet => 'Домашнее задание задано';
+
+  @override
+  String get weekLessonsNoHomework => 'Без домашнего задания';
+
+  @override
+  String get weekLessonsHomeworkMissing => 'Домашнее задание не задано';
+
+  @override
+  String get weekLessonsNoTopic => 'Темы пока нет';
+
+  @override
+  String get weekLessonsNone => 'Уроков нет';
+
+  @override
+  String get weekLessonsFailed => 'Не удалось загрузить уроки';
+
+  @override
+  String get gateAtSchool => 'В школе';
+
+  @override
+  String get gateLeft => 'Ушёл';
+
+  @override
+  String get gateNoPass => 'Не проходил';
+
+  @override
+  String get gateIn => 'Вошёл';
+
+  @override
+  String get gateStayed => 'Остался внутри';
+
+  @override
+  String get gateLog => 'Журнал турникета';
 }

@@ -259,7 +259,7 @@ class LessonPlansApi {
   );
 }
 
-enum _PlansTab { annual, goals }
+enum _PlansTab { annual, week, goals }
 
 /// My Plan with the Annual Plan in front, for people with
 /// `lesson_plans.read`; the web's `MyPlans`.
@@ -269,12 +269,16 @@ class MyPlansTabs extends StatefulWidget {
     required this.api,
     required this.userId,
     required this.goals,
+    this.week,
     this.bottomInset = 0,
     this.today,
   });
 
   final LessonPlansApi api;
   final int userId;
+
+  /// Tomorrow's and this week's lessons with their topic and homework.
+  final Widget? week;
 
   /// The personal goals page everyone has.
   final Widget goals;
@@ -301,6 +305,12 @@ class _MyPlansTabsState extends State<MyPlansTabs> {
               label: l.annualPlan,
               icon: Icons.calendar_view_week_rounded,
             ),
+            if (widget.week != null)
+              UnderlineTabItem(
+                value: _PlansTab.week,
+                label: l.weekLessonsTab,
+                icon: Icons.event_available_rounded,
+              ),
             UnderlineTabItem(
               value: _PlansTab.goals,
               label: l.planGoals,
@@ -321,6 +331,7 @@ class _MyPlansTabsState extends State<MyPlansTabs> {
                 bottomInset: widget.bottomInset,
                 today: widget.today,
               ),
+              widget.week ?? const SizedBox.shrink(),
               widget.goals,
             ],
           ),

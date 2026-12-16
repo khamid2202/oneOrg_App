@@ -174,6 +174,35 @@ class GradingSheetController extends ChangeNotifier {
     await load();
   }
 
+  /// Set by [setTopic] until the next [load].
+  String? _pickedTopic;
+  bool _topicPicked = false;
+
+  /// The picked topic, or null while the plan week's topic is a suggestion.
+  String? get topic => _topicPicked ? _pickedTopic : _lesson?.topic;
+
+  /// Picks the lesson's topic (null clears it), then re-reads the lesson:
+  /// the homework options follow the chosen topic's plan week. Scores and
+  /// attendance on screen stay.
+  Future<void> setTopic(String? topic) async {
+    final value = topic?.trim();
+    if (value != null && value.isEmpty) return;
+    final saved = value == null || value.length <= 255
+        ? value
+        : value.substring(0, 255);
+    await _repository.setLessonTopic(lessonId, saved);
+    _pickedTopic = saved;
+    _topicPicked = true;
+    _notify();
+    try {
+      final sheet = await _repository.getSheet(lessonId);
+      if (!_disposed) _setLesson(sheet.lesson);
+    } catch (_) {
+      // The next load catches up.
+    }
+    _notify();
+  }
+
   List<GradeChangeRequest> _pending = const [];
 
   /// This lesson's grade change requests waiting for approval.
@@ -230,6 +259,7 @@ class GradingSheetController extends ChangeNotifier {
     _notify();
     try {
       final sheet = await _repository.getSheet(lessonId);
+      _topicPicked = false;
       _setLesson(sheet.lesson);
       // Nothing is filled in on open: the teacher marks and scores (one by
       // one, or everybody from the header checkboxes).

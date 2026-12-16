@@ -65,6 +65,7 @@ import 'package:one_org_staff/features/departments/my_department_page.dart';
 import 'package:one_org_staff/features/fundings/fundings_page.dart';
 import 'package:one_org_staff/features/lesson_analysis/lesson_analysis.dart';
 import 'package:one_org_staff/features/lesson_plans/annual_plans.dart';
+import 'package:one_org_staff/features/lesson_plans/week_lessons.dart';
 import 'package:one_org_staff/features/parents/absence_reports.dart';
 import 'package:one_org_staff/features/parents/parent_chats.dart';
 import 'package:one_org_staff/features/staff_points/staff_points_page.dart';
@@ -1316,6 +1317,31 @@ class _LandingPageState extends State<LandingPage> {
                   ),
                   userId: userId,
                   bottomInset: _bottomMenuOverlaySpace,
+                  week: widget.controller.lessons == null
+                      ? null
+                      : WeekLessonsView(
+                          repository: widget.controller.lessons!,
+                          teacherId: userId,
+                          bottomInset: _bottomMenuOverlaySpace,
+                          onOpen: (lesson) async {
+                            final lessons = widget.controller.lessons;
+                            final outbox = widget.controller.outbox;
+                            if (lessons == null || outbox == null) return;
+                            await Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => GradingSheetPage(
+                                  repository: lessons,
+                                  outbox: outbox,
+                                  lessonId: lesson.instanceId!,
+                                  fallbackTitle:
+                                      lesson.fullClassLabel ??
+                                      lesson.classLabel,
+                                  fallbackSubject: lesson.subject,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                   goals: MyPlanPage(
                     repository: me,
                     userId: userId,

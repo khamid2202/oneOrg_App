@@ -12,6 +12,26 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-16 — Web port: lesson topic, Tomorrow & week, class turnstile, missed KPI items
+
+- **Lesson topic** (lesson screen): the week-topic line is now a picker. Tap
+  to choose any topic of the annual plan (opens at this week) or type one
+  (`PUT`/`DELETE /lesson-instances/:id/topic`); ✕ clears it. The homework
+  options re-load for the chosen topic's week; scores on screen stay
+  (`lessons/presentation/lesson_topic.dart`).
+- **My Plan → Tomorrow & week**: tomorrow's (Monday after a Saturday) or this
+  week's lessons by day, each with its chosen topic or the plan's suggestion,
+  and whether homework is set, marked "no homework" or missing; counts at the
+  top. Tap opens the lesson (`lesson_plans/week_lessons.dart`).
+- **My Class → Attendance**: with a turnstile, a ring and counts of who is at
+  school, left or has no pass, a tile per student, today's turnstile log, and
+  the in/out time on each row, at school first (`GET /my-class/:id/turnstile`,
+  `MyClass/class_turnstile.dart`). Times are school time (UTC+5).
+- **Lesson analysis**: each criterion lists its ticked items (✓) and missed
+  ones (✗).
+- Labels in English, Uzbek and Russian. Tests in `test/web_port_1216_test.dart`
+  and `test/my_class_test.dart`.
+
 ## 2026-12-15 — Drill alarm removed
 
 - The school-wide drill alarm below is gone: the Home tile, alarm screen,

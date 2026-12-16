@@ -130,6 +130,7 @@ class PlanObjectiveWeek {
     required this.id,
     required this.weekNo,
     this.startDate,
+    this.unit,
     this.topic,
     this.items = const [],
   });
@@ -137,6 +138,7 @@ class PlanObjectiveWeek {
   final int id;
   final int weekNo;
   final String? startDate;
+  final String? unit;
   final String? topic;
   final List<PlanObjective> items;
 }
@@ -178,6 +180,7 @@ class LessonPlanObjectives {
                 id: _asInt(w['id'])!,
                 weekNo: _asInt(w['week_no']) ?? 0,
                 startDate: _asString(w['start_date']),
+                unit: _asString(w['unit']),
                 topic: _asString(w['topic']),
                 items: [
                   if (w['objectives'] is List)
@@ -280,7 +283,19 @@ class TeacherLesson {
     this.rosterSize,
     this.labWeek,
     this.branchId,
+    this.chosenTopic,
+    this.homeworkCount = 0,
+    this.noHomework = false,
   });
+
+  /// The topic picked for the lesson, or null (lesson records only).
+  final String? chosenTopic;
+
+  /// Homework set for the lesson (lesson records only).
+  final int homeworkCount;
+
+  /// Marked as no homework (lesson records only).
+  final bool noHomework;
 
   /// The timetable entry id.
   final int? id;
@@ -391,6 +406,9 @@ class TeacherLesson {
       rosterSize: _asInt(json['roster_size']),
       labWeek: _asString(json['lab_week']),
       branchId: _asInt(json['branch_id']),
+      chosenTopic: _asString(json['chosen_topic']),
+      homeworkCount: _asInt(json['homework_count']) ?? 0,
+      noHomework: json['no_homework'] == true,
     );
   }
 }
@@ -700,11 +718,16 @@ class LessonDetail {
     this.objectives = const [],
     this.agenda = const [],
     this.homeworkStep = const HomeworkStep(),
+    this.topic,
   });
 
   final int id;
   final String? subject;
   final int? subjectId;
+
+  /// The topic picked for this lesson (PUT /lesson-instances/:id/topic), or
+  /// null while the plan week's topic is only a suggestion.
+  final String? topic;
 
   /// Subjects this lesson can be taught as (Economics ↔ Business). With more
   /// than one, the teacher picks which one this lesson is.
@@ -773,6 +796,9 @@ class LessonDetail {
           for (final o in json['agenda'] as List) ?AgendaItem.fromJson(o),
       ],
       homeworkStep: HomeworkStep.fromJson(json['homework_step']),
+      topic: json['topic'] is Map
+          ? _asString((json['topic'] as Map)['topic'])
+          : null,
       groupIds: many is List && many.isNotEmpty
           ? many.map(_asInt).whereType<int>().toList()
           : [?single],
@@ -1069,6 +1095,9 @@ abstract class LessonsRepository {
   /// Which subject this lesson is, of its `subject_options`. Needs a
   /// connection; throws [UploadRefused] with the server's reason.
   Future<void> setLessonSubject(int lessonId, int subjectId);
+
+  /// Picks the lesson's topic; null clears it.
+  Future<void> setLessonTopic(int lessonId, String? topic);
 
   /// This lesson's grade change requests waiting for approval.
   Future<List<GradeChangeRequest>> getPendingChanges(int lessonId);

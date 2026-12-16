@@ -6249,6 +6249,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add your email'**
   String get profileNudgeEmail;
+
+  /// No description provided for @lessonTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get lessonTopic;
+
+  /// No description provided for @lessonTopicClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear topic'**
+  String get lessonTopicClear;
+
+  /// No description provided for @lessonTopicCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom topic'**
+  String get lessonTopicCustom;
+
+  /// No description provided for @lessonTopicSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save topic'**
+  String get lessonTopicSave;
+
+  /// No description provided for @lessonTopicNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan topics for this lesson. Type one below.'**
+  String get lessonTopicNoPlan;
+
+  /// No description provided for @lessonTopicFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the topic'**
+  String get lessonTopicFailed;
+
+  /// No description provided for @weekLessonsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow & week'**
+  String get weekLessonsTab;
+
+  /// No description provided for @weekLessonsTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get weekLessonsTomorrow;
+
+  /// No description provided for @weekLessonsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get weekLessonsWeek;
+
+  /// No description provided for @weekLessonsTopicChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic chosen'**
+  String get weekLessonsTopicChosen;
+
+  /// No description provided for @weekLessonsHomeworkSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework set'**
+  String get weekLessonsHomeworkSet;
+
+  /// No description provided for @weekLessonsNoHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'No homework'**
+  String get weekLessonsNoHomework;
+
+  /// No description provided for @weekLessonsHomeworkMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework missing'**
+  String get weekLessonsHomeworkMissing;
+
+  /// No description provided for @weekLessonsNoTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'No topic yet'**
+  String get weekLessonsNoTopic;
+
+  /// No description provided for @weekLessonsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons'**
+  String get weekLessonsNone;
+
+  /// No description provided for @weekLessonsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your lessons'**
+  String get weekLessonsFailed;
+
+  /// No description provided for @gateAtSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'At school'**
+  String get gateAtSchool;
+
+  /// No description provided for @gateLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get gateLeft;
+
+  /// No description provided for @gateNoPass.
+  ///
+  /// In en, this message translates to:
+  /// **'No pass'**
+  String get gateNoPass;
+
+  /// No description provided for @gateIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get gateIn;
+
+  /// No description provided for @gateStayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stayed inside'**
+  String get gateStayed;
+
+  /// No description provided for @gateLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnstile log'**
+  String get gateLog;
 }
 
 class _AppLocalizationsDelegate

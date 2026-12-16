@@ -116,6 +116,11 @@ class _FakeInsights implements ClassInsightsRepository {
   Future<Map<String, dynamic>> exams(int groupId, {int? examPeriodId}) async =>
       examsResult;
 
+  Map<String, dynamic>? turnstileResult;
+
+  @override
+  Future<Map<String, dynamic>?> turnstile(int groupId) async => turnstileResult;
+
   @override
   Future<GradeTrend> trend({
     required int groupId,
@@ -1010,6 +1015,51 @@ void main() {
       expect(find.text('Midterm'), findsOneWidget);
       expect(find.text('Math 80.0'), findsOneWidget);
       expect(find.text('40'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Attendance shows who is at school by the turnstile', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final insights = _FakeInsights()
+        ..attendanceResult = {
+          'summary': {'total': 0},
+          'today': {'marked': 0, 'students': []},
+          'trend': [],
+          'students': [],
+        }
+        ..turnstileResult = {
+          'students': [
+            {
+              'person_id': 100,
+              'status': 'in',
+              'first_in': '2026-12-12T03:10:00Z',
+            },
+          ],
+          'events': [
+            {
+              'id': 1,
+              'event_time': '2026-12-12T03:10:00Z',
+              'door': 'entrance',
+              'name': 'Yusupova Samira',
+            },
+          ],
+        };
+      await tester.pumpWidget(_wrapPage(insights: insights));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Attendance'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('class-gate')), findsOneWidget);
+      // School time (UTC+5) on the tile and the row.
+      expect(find.text('08:10'), findsNWidgets(1));
+      expect(find.text(' 08:10'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('gate-log')));
+      await tester.pumpAndSettle();
+      expect(find.text('Yusupova Samira'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

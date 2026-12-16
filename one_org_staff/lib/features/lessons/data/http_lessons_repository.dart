@@ -552,6 +552,29 @@ class HttpLessonsRepository
   }
 
   @override
+  Future<void> setLessonTopic(int lessonId, String? topic) {
+    return acrossBranches(() async {
+      final uri = _uri('/lesson-instances/$lessonId/topic');
+      final headers = await _headers();
+      final response =
+          await (topic == null
+                  ? _client.delete(uri, headers: headers)
+                  : _client.put(
+                      uri,
+                      headers: headers,
+                      body: jsonEncode({'topic': topic}),
+                    ))
+              .timeout(_uploadTimeout);
+      final status = response.statusCode;
+      if (status < 200 || status >= 300) {
+        throw UploadRefused(
+          _messageOf(response) ?? 'Could not save the topic ($status)',
+        );
+      }
+    });
+  }
+
+  @override
   Future<List<GradeChangeRequest>> getPendingChanges(int lessonId) {
     return acrossBranches(() async {
       final response = await _client

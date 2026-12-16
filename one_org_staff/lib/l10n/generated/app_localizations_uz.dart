@@ -3417,4 +3417,71 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get profileNudgeEmail => 'Emailingizni qoʻshing';
+
+  @override
+  String get lessonTopic => 'Mavzu';
+
+  @override
+  String get lessonTopicClear => 'Mavzuni tozalash';
+
+  @override
+  String get lessonTopicCustom => 'Boshqa mavzu';
+
+  @override
+  String get lessonTopicSave => 'Mavzuni saqlash';
+
+  @override
+  String get lessonTopicNoPlan =>
+      'Bu dars uchun rejada mavzu yo\'q. Pastda yozing.';
+
+  @override
+  String get lessonTopicFailed => 'Mavzuni saqlab bo\'lmadi';
+
+  @override
+  String get weekLessonsTab => 'Ertaga va hafta';
+
+  @override
+  String get weekLessonsTomorrow => 'Ertaga';
+
+  @override
+  String get weekLessonsWeek => 'Hafta';
+
+  @override
+  String get weekLessonsTopicChosen => 'Mavzu tanlangan';
+
+  @override
+  String get weekLessonsHomeworkSet => 'Uy vazifasi berilgan';
+
+  @override
+  String get weekLessonsNoHomework => 'Uy vazifasi yo\'q';
+
+  @override
+  String get weekLessonsHomeworkMissing => 'Uy vazifasi berilmagan';
+
+  @override
+  String get weekLessonsNoTopic => 'Mavzu hali yo\'q';
+
+  @override
+  String get weekLessonsNone => 'Darslar yo\'q';
+
+  @override
+  String get weekLessonsFailed => 'Darslarni yuklab bo\'lmadi';
+
+  @override
+  String get gateAtSchool => 'Maktabda';
+
+  @override
+  String get gateLeft => 'Chiqib ketgan';
+
+  @override
+  String get gateNoPass => 'O\'tmagan';
+
+  @override
+  String get gateIn => 'Kirgan';
+
+  @override
+  String get gateStayed => 'Ichkarida qolgan';
+
+  @override
+  String get gateLog => 'Turniket jurnali';
 }

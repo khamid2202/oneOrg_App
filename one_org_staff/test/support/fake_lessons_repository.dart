@@ -110,6 +110,14 @@ class FakeLessonsRepository implements LessonsRepository {
     subjectPicks.add(subjectId);
   }
 
+  /// Topics picked (null for a clear).
+  final List<String?> topicPicks = [];
+
+  @override
+  Future<void> setLessonTopic(int lessonId, String? topic) async {
+    topicPicks.add(topic);
+  }
+
   /// Pending change requests per lesson, and what was sent.
   final Map<int, List<GradeChangeRequest>> pendingChanges = {};
   final List<Map<String, dynamic>> changeRequests = [];
