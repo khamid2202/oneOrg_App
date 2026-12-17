@@ -2775,7 +2775,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get draftHint =>
-      'Черновик: оцените домашнее задание у всех учеников, чтобы урок попал в отчёты';
+      'Черновик: оцените домашнее задание и работу на уроке у всех учеников, чтобы урок попал в отчёты';
 
   @override
   String opensAt(String time) {

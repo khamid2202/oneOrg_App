@@ -2732,7 +2732,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get draftHint =>
-      'Qoralama: hisobotlarga tushishi uchun barcha o‘quvchilarning uy vazifasini baholang';
+      'Qoralama: hisobotlarga tushishi uchun barcha o‘quvchilarning uy vazifasi va darsdagi ishini baholang';
 
   @override
   String opensAt(String time) {

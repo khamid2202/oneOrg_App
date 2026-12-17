@@ -47,6 +47,12 @@ void main() {
       // "Homework done" at 0 counts as set: nothing to check.
       expect(isGradesDraft([row(done: 0), row(homework: 5)]), isFalse);
       expect(isGradesDraft(const []), isFalse);
+      // No activity or notes: classwork still to grade.
+      final noClasswork = GradeDraft(
+        status: statusPresent,
+        scores: {materialsScore: 20, homeworkScore: 25, activityScore: null},
+      );
+      expect(isGradesDraft([row(homework: 5), noClasswork]), isTrue);
     });
 
     test('test points parse within the max, one decimal at most', () {

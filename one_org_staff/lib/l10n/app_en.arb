@@ -1577,7 +1577,7 @@
   "lessonNotePlaceholder": "Add lesson context",
   "draftSaved": "Draft saved",
   "draftBadge": "Draft",
-  "draftHint": "Draft: fill in homework for every student to send it to reports",
+  "draftHint": "Draft: fill in homework and activity / notes for every student to send it to reports",
   "opensAt": "Opens at {time}",
   "@opensAt": {
     "placeholders": {
