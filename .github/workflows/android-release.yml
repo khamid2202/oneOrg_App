@@ -61,6 +61,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Keeps Gradle's downloads between runs, so a build doesn't fetch
+          # everything from Maven Central again (it rate-limits with 429).
+          # Only dependencies go in it, never the signing files.
+          cache: gradle
+          cache-dependency-path: |
+            one_org_staff/android/**/*.gradle*
+            one_org_staff/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
