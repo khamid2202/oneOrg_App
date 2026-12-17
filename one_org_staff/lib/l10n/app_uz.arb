@@ -830,7 +830,7 @@
   "lessonNotePlaceholder": "Dars haqida yozing",
   "draftSaved": "Qoralama saqlandi",
   "draftBadge": "Qoralama",
-  "draftHint": "Qoralama: hisobotlarga tushishi uchun ko‘pchilikning uy vazifasini baholang",
+  "draftHint": "Qoralama: hisobotlarga tushishi uchun barcha o‘quvchilarning uy vazifasini baholang",
   "opensAt": "{time} da ochiladi",
   "testLabel": "Test",
   "testOutOf": "{max} balldan · dars bahosi /100",

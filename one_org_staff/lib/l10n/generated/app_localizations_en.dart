@@ -2781,7 +2781,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get draftHint =>
-      'Draft: fill in homework for most students to send it to reports';
+      'Draft: fill in homework for every student to send it to reports';
 
   @override
   String opensAt(String time) {

@@ -12,6 +12,13 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-17 — A lesson stays a draft until every homework is graded
+
+- `isGradesDraft` (`lessons/domain/lesson_grading.dart`): any present / late
+  student with a score and no homework keeps the lesson a draft (was: more
+  than half), so its scores reach reports and parents only once homework is
+  done for everyone. Matches the backend. The Draft hint says so.
+
 ## 2026-12-16 — Web port: lesson topic, Tomorrow & week, class turnstile, missed KPI items
 
 - **Lesson topic** (lesson screen): the week-topic line is now a picker. Tap

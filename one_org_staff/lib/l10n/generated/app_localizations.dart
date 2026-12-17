@@ -5005,7 +5005,7 @@ abstract class AppLocalizations {
   /// No description provided for @draftHint.
   ///
   /// In en, this message translates to:
-  /// **'Draft: fill in homework for most students to send it to reports'**
+  /// **'Draft: fill in homework for every student to send it to reports'**
   String get draftHint;
 
   /// No description provided for @opensAt.
