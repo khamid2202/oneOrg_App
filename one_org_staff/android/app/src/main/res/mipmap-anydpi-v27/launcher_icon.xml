@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- In v27, not v26: Android 8.0 must keep the plain PNG (see pubspec.yaml). The
+     foreground and monochrome already sit inside the safe zone, so no inset.
+     Dark mode picks drawable-night-*dpi (the dark "X" icon). -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
   <background android:drawable="@drawable/ic_launcher_background"/>
   <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+  <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
 </adaptive-icon>
