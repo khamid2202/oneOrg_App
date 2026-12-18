@@ -1,6 +1,6 @@
 {
-    "name": "one_org_staff",
-    "short_name": "one_org_staff",
+    "name": "OneOrg Staff",
+    "short_name": "OneOrg Staff",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

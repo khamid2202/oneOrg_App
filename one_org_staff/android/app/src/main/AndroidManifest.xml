@@ -7,7 +7,7 @@
          from the drill setup card. Not a special-access permission for Play. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <application
-        android:label="Dombit School"
+        android:label="OneOrg Staff"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity

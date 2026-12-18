@@ -136,7 +136,7 @@ class _NotificationPermissionSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Dombit School can let you know when something needs you.',
+              'OneOrg Staff can let you know when something needs you.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.mutedText,

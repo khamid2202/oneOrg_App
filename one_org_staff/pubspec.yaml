@@ -82,10 +82,17 @@ flutter:
     # Font (with Cyrillic) and logo for the Dombit $ PDF.
     - assets/pdf/
 
+# The app icon (the "O that ticks"). Only the icon: the sign-in screen and PDFs
+# keep their own logo. After `dart run flutter_launcher_icons`, move
+# res/mipmap-anydpi-v26 to res/mipmap-anydpi-v27: notifications use
+# @mipmap/launcher_icon, and Android 8.0 crashes its system UI on an adaptive
+# notification icon (fixed in 8.1), so 8.0 must get the plain PNG.
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/logo/logo.jpg"
+  image_path: "assets/logo/app_icon.png"
+  adaptive_icon_background: "assets/logo/app_icon_bg.png"
+  adaptive_icon_foreground: "assets/logo/app_icon_fg.png"
   remove_alpha_ios: true
 
   # To add assets to your application, add an assets section, like this:

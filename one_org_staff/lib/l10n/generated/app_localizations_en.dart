@@ -2531,7 +2531,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateTitle => 'A new version is available';
 
   @override
-  String get updateBody => 'A new version of Dombit School is out. Update now?';
+  String get updateBody => 'A new version of OneOrg Staff is out. Update now?';
 
   @override
   String get updateLater => 'Remind later';

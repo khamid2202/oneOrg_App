@@ -2523,7 +2523,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateBody =>
-      'Вышла новая версия приложения Dombit School. Обновить сейчас?';
+      'Вышла новая версия приложения OneOrg Staff. Обновить сейчас?';
 
   @override
   String get updateLater => 'Напомнить позже';

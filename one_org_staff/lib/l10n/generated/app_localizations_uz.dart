@@ -2482,7 +2482,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get updateBody =>
-      'Dombit School ilovasining yangi versiyasi chiqdi. Hozir yangilaysizmi?';
+      'OneOrg Staff ilovasining yangi versiyasi chiqdi. Hozir yangilaysizmi?';
 
   @override
   String get updateLater => 'Keyinroq eslatish';

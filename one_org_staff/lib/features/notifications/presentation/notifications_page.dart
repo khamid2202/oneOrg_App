@@ -74,8 +74,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
         builder: (context) => AlertDialog(
           title: const Text('Notifications are blocked'),
           content: const Text(
-            'This phone is set to block notifications from Dombit School. '
-            'Open Settings › Notifications › Dombit School and allow them '
+            'This phone is set to block notifications from OneOrg Staff. '
+            'Open Settings › Notifications › OneOrg Staff and allow them '
             'there, then come back.',
           ),
           actions: [

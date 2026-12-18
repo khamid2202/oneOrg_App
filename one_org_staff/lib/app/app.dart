@@ -266,7 +266,7 @@ class _OneOrgStaffAppState extends State<OneOrgStaffApp> {
       builder: (context, _) {
         return MaterialApp(
           navigatorKey: _navigator,
-          title: 'Dombit School',
+          title: 'OneOrg Staff',
           debugShowCheckedModeBanner: false,
           theme: buildAppTheme(
             accent: _themeController.effectiveAccent,

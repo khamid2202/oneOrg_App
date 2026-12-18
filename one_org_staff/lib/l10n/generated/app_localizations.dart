@@ -4549,7 +4549,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateBody.
   ///
   /// In en, this message translates to:
-  /// **'A new version of Dombit School is out. Update now?'**
+  /// **'A new version of OneOrg Staff is out. Update now?'**
   String get updateBody;
 
   /// No description provided for @updateLater.
