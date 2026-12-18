@@ -78,8 +78,11 @@
 		<string>tel</string>
 	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a photo for your profile picture or to send to a student's parents.</string>
+	<string>Choose a photo for your profile picture, for a lesson's homework, or to send to a student's parents. For example, a photo of the homework page from the textbook.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo for your profile picture or to send to a student's parents.</string>
+	<string>Take a photo for your profile picture, for a lesson's homework, or to send to a student's parents. For example, a photo of the board with today's homework.</string>
+	<!-- Only HTTPS and the system's own crypto: exempt from export filing. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
