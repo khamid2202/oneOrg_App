@@ -3555,4 +3555,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gateLog => 'Журнал турникета';
+
+  @override
+  String get homeworkPhotos => 'Фото';
+
+  @override
+  String get homeworkPhotosAdd => 'Добавить';
+
+  @override
+  String get homeworkPhotoRemove => 'Убрать фото';
+
+  @override
+  String get homeworkPhotoFailed => 'Не удалось загрузить фото';
+
+  @override
+  String homeworkPhotosMax(int count) {
+    return 'Не больше $count фото на одно задание';
+  }
+
+  @override
+  String get taskRejectHint =>
+      'Почему вы не можете выполнить задачу? Руководитель кафедры прочитает это.';
+
+  @override
+  String get taskRejectSend => 'Отклонить и отправить руководителю';
+
+  @override
+  String taskRejected(String reason) {
+    return 'Отклонено: $reason';
+  }
+
+  @override
+  String get taskRejectedToast => 'Отклонено. Руководитель уведомлён';
 }

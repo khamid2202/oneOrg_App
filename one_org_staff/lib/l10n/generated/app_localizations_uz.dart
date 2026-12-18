@@ -3484,4 +3484,37 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get gateLog => 'Turniket jurnali';
+
+  @override
+  String get homeworkPhotos => 'Rasm';
+
+  @override
+  String get homeworkPhotosAdd => 'Qo\'shish';
+
+  @override
+  String get homeworkPhotoRemove => 'Rasmni olib tashlash';
+
+  @override
+  String get homeworkPhotoFailed => 'Rasmni yuklab bo\'lmadi';
+
+  @override
+  String homeworkPhotosMax(int count) {
+    return 'Bitta uy vazifasiga $count tagacha rasm';
+  }
+
+  @override
+  String get taskRejectHint =>
+      'Nega bu vazifani bajara olmaysiz? Bo\'lim boshlig\'ingiz o\'qiydi.';
+
+  @override
+  String get taskRejectSend => 'Rad etish va boshliqqa yuborish';
+
+  @override
+  String taskRejected(String reason) {
+    return 'Rad etildi: $reason';
+  }
+
+  @override
+  String get taskRejectedToast =>
+      'Rad etildi. Bo\'lim boshlig\'ingizga xabar berildi';
 }

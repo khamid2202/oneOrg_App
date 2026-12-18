@@ -497,4 +497,21 @@ void main() {
       ),
     );
   });
+
+  test('a cleared birth date is sent as null', () async {
+    Map<String, dynamic>? sent;
+    final repository = HttpLessonPointsRepository(
+      client: MockClient((request) async {
+        sent = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response(jsonEncode({'result': <String, dynamic>{}}), 200);
+      }),
+      baseUrl: 'https://dev-api.oneorg.uz',
+    );
+    await repository.updatePersonDetails(
+      'token',
+      personId: 4,
+      changes: const {'birth_date': '', 'phone': ''},
+    );
+    expect(sent, {'birth_date': null, 'phone': ''});
+  });
 }

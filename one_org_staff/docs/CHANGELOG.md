@@ -12,6 +12,21 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-18 — Web port: homework photos, own behavior deletes, task reject
+
+- Homework step: add photos (camera or gallery, up to 10) via `POST /homework/images`;
+  sent as `attachments` only when changed here, so web-added photos stay. A photo
+  alone makes custom homework; removing the last one leaves "none".
+- Behavior history: authors can delete their own marks from today
+  (`behavior.create`); `behavior.delete` still deletes any.
+- Lessons: upcoming department tasks show on every day from today until their
+  deadline, above the schedule.
+- Department tasks: long-press to reject with a report (`POST /department-tasks/:id/reject`);
+  rejected tasks show the reason, and a tap sends them as done again.
+- Student edit: a cleared birth date is sent as `null`, not `""`.
+
+---
+
 ## 2026-12-18 — Profile photo tests follow /settings/picture
 
 - The picture tests now expect `/settings/picture`, the endpoint the app

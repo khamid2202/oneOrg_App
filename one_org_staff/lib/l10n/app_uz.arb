@@ -1073,5 +1073,14 @@
   "gateNoPass": "O'tmagan",
   "gateIn": "Kirgan",
   "gateStayed": "Ichkarida qolgan",
-  "gateLog": "Turniket jurnali"
+  "gateLog": "Turniket jurnali",
+  "homeworkPhotos": "Rasm",
+  "homeworkPhotosAdd": "Qo'shish",
+  "homeworkPhotoRemove": "Rasmni olib tashlash",
+  "homeworkPhotoFailed": "Rasmni yuklab bo'lmadi",
+  "homeworkPhotosMax": "Bitta uy vazifasiga {count} tagacha rasm",
+  "taskRejectHint": "Nega bu vazifani bajara olmaysiz? Bo'lim boshlig'ingiz o'qiydi.",
+  "taskRejectSend": "Rad etish va boshliqqa yuborish",
+  "taskRejected": "Rad etildi: {reason}",
+  "taskRejectedToast": "Rad etildi. Bo'lim boshlig'ingizga xabar berildi"
 }

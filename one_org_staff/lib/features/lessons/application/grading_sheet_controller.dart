@@ -332,11 +332,16 @@ class GradingSheetController extends ChangeNotifier {
     var agenda = lesson.agenda;
     for (final entry in _outbox.waitingFor(lessonId)) {
       if (entry.kind == UploadKind.homework) {
+        final sent = entry.body['attachments'];
         homework = HomeworkStep(
           planItems: homework.planItems,
           choice: entry.body['choice'] as String?,
           text: entry.body['text'] as String?,
           note: entry.body['note'] as String?,
+          photos: sent is List
+              ? [for (final a in sent) ?HomeworkPhoto.fromJson(a)]
+              : homework.photos,
+          photosEdited: sent is List,
         );
       } else if (entry.kind == UploadKind.objectives &&
           entry.body['items'] is List) {
@@ -369,6 +374,74 @@ class GradingSheetController extends ChangeNotifier {
     _homeworkTyping = null;
     _queueHomework();
     _notify();
+  }
+
+  /// Photos being uploaded right now.
+  int _uploadingPhotos = 0;
+  int get uploadingPhotos => _uploadingPhotos;
+
+  /// At most this many photos on one homework (the server's limit).
+  static const maxHomeworkPhotos = 10;
+
+  /// Uploads [photos] (JPEG bytes) and adds them to the homework. With no
+  /// homework chosen yet it becomes photo-only custom homework. Returns how
+  /// many failed; needs a connection.
+  Future<int> addHomeworkPhotos(List<List<int>> photos) async {
+    final room = maxHomeworkPhotos - _homework.photos.length - _uploadingPhotos;
+    final batch = photos.take(room < 0 ? 0 : room).toList();
+    _uploadingPhotos += batch.length;
+    _notify();
+    var failed = photos.length - batch.length;
+    final stamp = _clock().millisecondsSinceEpoch;
+    await Future.wait([
+      for (final (i, bytes) in batch.indexed)
+        _repository
+            .uploadHomeworkPhoto(bytes, 'homework-$stamp-$i.jpg')
+            .then((photo) {
+              if (_disposed) return;
+              final hw = _homework;
+              changeHomework(
+                hw.choice == null || hw.choice == HomeworkStep.choiceNone
+                    ? hw.copyWith(
+                        choice: HomeworkStep.choiceCustom,
+                        text: hw.choice == null ? '' : hw.text ?? '',
+                        photos: [...hw.photos, photo],
+                      )
+                    : hw.copyWith(photos: [...hw.photos, photo]),
+              );
+            })
+            .catchError((Object _) {
+              failed++;
+            })
+            .whenComplete(() {
+              _uploadingPhotos--;
+              _notify();
+            }),
+    ]);
+    return failed;
+  }
+
+  /// Takes a photo off. The last one off photo-only homework leaves none.
+  void removeHomeworkPhoto(String url) {
+    final hw = _homework;
+    final photos = [
+      for (final p in hw.photos)
+        if (p.url != url) p,
+    ];
+    if (hw.choice == HomeworkStep.choiceCustom &&
+        (hw.text ?? '').trim().isEmpty &&
+        photos.isEmpty) {
+      changeHomework(
+        HomeworkStep(
+          planItems: hw.planItems,
+          choice: HomeworkStep.choiceNone,
+          note: hw.note,
+          photosEdited: true,
+        ),
+      );
+    } else {
+      changeHomework(hw.copyWith(photos: photos));
+    }
   }
 
   void _queueHomework() {

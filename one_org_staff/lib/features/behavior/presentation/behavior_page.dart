@@ -59,6 +59,8 @@ class BehaviorPage extends StatefulWidget {
     required this.outbox,
     this.bottomInset = 0,
     this.deleteMark,
+    this.canDeleteAny = false,
+    this.userId,
   });
 
   final LessonsRepository repository;
@@ -66,8 +68,13 @@ class BehaviorPage extends StatefulWidget {
   final double bottomInset;
 
   /// Deletes a mark and its linked Dombit points; answers how many point
-  /// records went with it. Null (no `behavior.delete`) hides the bin.
+  /// records went with it. Null hides the bin.
   final Future<int> Function(String markId)? deleteMark;
+
+  /// `behavior.delete`: any mark. Without it only the person's own marks
+  /// from today (the server checks too).
+  final bool canDeleteAny;
+  final int? userId;
 
   @override
   State<BehaviorPage> createState() => _BehaviorPageState();
@@ -273,6 +280,17 @@ class _BehaviorPageState extends State<BehaviorPage> {
                 history: _history,
                 bottomInset: widget.bottomInset,
                 onDelete: widget.deleteMark == null ? null : _deleteMark,
+                canDelete: (mark) {
+                  if (widget.canDeleteAny) return true;
+                  final made = mark.createdAt;
+                  final now = DateTime.now();
+                  return widget.userId != null &&
+                      mark.authorUserId == widget.userId &&
+                      made != null &&
+                      made.year == now.year &&
+                      made.month == now.month &&
+                      made.day == now.day;
+                },
               ),
               _StatisticsSection(
                 statistics: _statistics,
@@ -1158,14 +1176,18 @@ class _HistorySection extends StatefulWidget {
     required this.history,
     required this.bottomInset,
     this.onDelete,
+    this.canDelete,
   });
 
   /// Null while loading.
   final List<BehaviorHistoryEntry>? history;
   final double bottomInset;
 
-  /// Null for people without `behavior.delete`.
+  /// Null hides every bin.
   final ValueChanged<BehaviorHistoryEntry>? onDelete;
+
+  /// Whether this mark shows the bin.
+  final bool Function(BehaviorHistoryEntry mark)? canDelete;
 
   @override
   State<_HistorySection> createState() => _HistorySectionState();
@@ -1343,7 +1365,8 @@ class _HistorySectionState extends State<_HistorySection> {
                               ],
                             ),
                           ),
-                          if (widget.onDelete != null)
+                          if (widget.onDelete != null &&
+                              (widget.canDelete?.call(mark) ?? true))
                             IconButton(
                               visualDensity: VisualDensity.compact,
                               tooltip: l.behaviorDeleteTooltip,

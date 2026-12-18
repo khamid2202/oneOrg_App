@@ -58,21 +58,54 @@ class _LessonsPageState extends State<LessonsPage> {
   final _nowKey = GlobalKey();
   DateTime? _scrolledFor;
 
-  /// Department tasks due after today, listed under today's lessons.
+  /// Department tasks due after the shown day, listed above its lessons: a
+  /// task shows on every day (today on) until its deadline day, where it
+  /// sits on the timeline instead.
   late Future<List<ScheduleTask>> _upcoming = _loadUpcoming();
 
   /// Task copies sent for confirmation (or taken back) since the day loaded.
   final Map<int, String> _taskDone = {};
+  final Map<int, String> _taskReason = {};
   int? _taskPending;
 
-  Future<List<ScheduleTask>> _loadUpcoming() => widget.repository
-      .getUpcomingTasks(_dayOf(DateTime.now()).add(const Duration(days: 1)))
-      .catchError((Object _) => const <ScheduleTask>[]);
+  /// The shown day is today or later.
+  bool get _showUpcoming => !_date.isBefore(_dayOf(DateTime.now()));
+
+  Future<List<ScheduleTask>> _loadUpcoming() => !_showUpcoming
+      ? Future.value(const <ScheduleTask>[])
+      : widget.repository
+            .getUpcomingTasks(_date.add(const Duration(days: 1)))
+            .catchError((Object _) => const <ScheduleTask>[]);
 
   ScheduleTask _withLocalDone(ScheduleTask task) =>
       _taskDone.containsKey(task.id)
-      ? task.withStatus(_taskDone[task.id]!)
+      ? task.withStatus(_taskDone[task.id]!, comment: _taskReason[task.id])
       : task;
+
+  /// Turns a task down: asks why, and the report goes to the HOD.
+  Future<void> _rejectTask(ScheduleTask task) async {
+    if (_taskPending != null || task.cancelled || task.done || task.rejected) {
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => _RejectTaskDialog(title: task.title),
+    );
+    if (reason == null || !mounted) return;
+    setState(() => _taskPending = task.id);
+    try {
+      await widget.repository.rejectTask(task.id, reason);
+      _taskDone[task.id] = 'rejected';
+      _taskReason[task.id] = reason;
+      if (mounted) showToast(context, l.taskRejectedToast);
+    } catch (_) {
+      if (mounted) {
+        showToast(context, l.taskUpdateFailed, kind: ToastKind.error);
+      }
+    }
+    if (mounted) setState(() => _taskPending = null);
+  }
 
   Future<void> _toggleTask(ScheduleTask task) async {
     if (_taskPending != null || task.cancelled) return;
@@ -198,6 +231,7 @@ class _LessonsPageState extends State<LessonsPage> {
     setState(() {
       _date = _dayOf(date);
       _day = widget.repository.getDay(_date);
+      _upcoming = _loadUpcoming();
     });
     _loadPeriods();
   }
@@ -208,6 +242,7 @@ class _LessonsPageState extends State<LessonsPage> {
       _day = next;
       _upcoming = _loadUpcoming();
       _taskDone.clear();
+      _taskReason.clear();
     });
     return next.then((_) {}, onError: (_) {});
   }
@@ -395,6 +430,25 @@ class _LessonsPageState extends State<LessonsPage> {
                     widget.bottomInset + 8,
                   ),
                   children: [
+                    if (_showUpcoming)
+                      FutureBuilder<List<ScheduleTask>>(
+                        future: _upcoming,
+                        builder: (context, upcoming) {
+                          final tasks = [
+                            for (final task in upcoming.data ?? const [])
+                              _withLocalDone(task),
+                          ];
+                          if (tasks.isEmpty) return const SizedBox.shrink();
+                          return _TaskList(
+                            title: l.tasksUpcoming,
+                            tasks: tasks,
+                            pending: _taskPending,
+                            onToggle: _toggleTask,
+                            onReject: _rejectTask,
+                            showDate: true,
+                          );
+                        },
+                      ),
                     if (isEmptyDay)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(8, 4, 0, 8),
@@ -416,6 +470,7 @@ class _LessonsPageState extends State<LessonsPage> {
                       taskRows: dayTasks.rows,
                       taskPending: _taskPending,
                       onToggleTask: _toggleTask,
+                      onRejectTask: _rejectTask,
                     ),
                     if (dayTasks.later.isNotEmpty)
                       _TaskList(
@@ -423,24 +478,7 @@ class _LessonsPageState extends State<LessonsPage> {
                         tasks: dayTasks.later,
                         pending: _taskPending,
                         onToggle: _toggleTask,
-                      ),
-                    if (_isToday)
-                      FutureBuilder<List<ScheduleTask>>(
-                        future: _upcoming,
-                        builder: (context, upcoming) {
-                          final tasks = [
-                            for (final task in upcoming.data ?? const [])
-                              _withLocalDone(task),
-                          ];
-                          if (tasks.isEmpty) return const SizedBox.shrink();
-                          return _TaskList(
-                            title: l.tasksUpcoming,
-                            tasks: tasks,
-                            pending: _taskPending,
-                            onToggle: _toggleTask,
-                            showDate: true,
-                          );
-                        },
+                        onReject: _rejectTask,
                       ),
                   ],
                 ),
@@ -495,12 +533,14 @@ class _DayTimeline extends StatelessWidget {
     this.taskRows = const [],
     this.taskPending,
     this.onToggleTask,
+    this.onRejectTask,
   });
 
   final String? Function(TeacherLesson) branchOf;
   final List<TaskRow> taskRows;
   final int? taskPending;
   final ValueChanged<ScheduleTask>? onToggleTask;
+  final ValueChanged<ScheduleTask>? onRejectTask;
   final DayLayout layout;
   final int? nowMinutes;
   final Key nowKey;
@@ -701,6 +741,9 @@ class _DayTimeline extends StatelessWidget {
                               onTap: onToggleTask == null
                                   ? null
                                   : () => onToggleTask!(task),
+                              onLongPress: onRejectTask == null
+                                  ? null
+                                  : () => onRejectTask!(task),
                             ),
                           ),
                         ),
@@ -1161,11 +1204,13 @@ class _TaskChip extends StatelessWidget {
     required this.task,
     required this.pending,
     required this.onTap,
+    this.onLongPress,
   });
 
   final ScheduleTask task;
   final bool pending;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -1176,6 +1221,8 @@ class _TaskChip extends StatelessWidget {
         ? colors.mutedText
         : task.waiting
         ? _taskAmber
+        : task.rejected
+        ? _taskRejected
         : _taskRose;
     return Material(
       color: quiet ? colors.card : tint.withValues(alpha: 0.10),
@@ -1185,6 +1232,7 @@ class _TaskChip extends StatelessWidget {
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: task.cancelled ? null : onTap,
+        onLongPress: task.cancelled ? null : onLongPress,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           child: Row(
@@ -1204,6 +1252,8 @@ class _TaskChip extends StatelessWidget {
                           ? Icons.check_box_rounded
                           : task.waiting
                           ? Icons.schedule_rounded
+                          : task.rejected
+                          ? Icons.cancel_outlined
                           : Icons.check_box_outline_blank_rounded,
                       size: 14,
                       color: task.done ? const Color(0xFF10B981) : tint,
@@ -1240,7 +1290,7 @@ class _TaskChip extends StatelessWidget {
                   style: TextStyle(fontSize: 11, color: tint),
                 ),
               ],
-              if (task.high && !quiet && !task.waiting) ...[
+              if (task.high && !quiet && !task.waiting && !task.rejected) ...[
                 const SizedBox(width: 4),
                 Text(
                   l.taskHigh,
@@ -1267,6 +1317,7 @@ class _TaskList extends StatelessWidget {
     required this.tasks,
     required this.pending,
     required this.onToggle,
+    this.onReject,
     this.showDate = false,
   });
 
@@ -1274,6 +1325,9 @@ class _TaskList extends StatelessWidget {
   final List<ScheduleTask> tasks;
   final int? pending;
   final ValueChanged<ScheduleTask> onToggle;
+
+  /// Long-press: turn the task down with a report.
+  final ValueChanged<ScheduleTask>? onReject;
   final bool showDate;
 
   @override
@@ -1282,6 +1336,7 @@ class _TaskList extends StatelessWidget {
     final colors = appColorsOf(context);
     String when(ScheduleTask task) {
       if (task.cancelled) return l.taskCancelled;
+      if (task.rejected) return l.taskRejected(task.comment ?? '');
       if (!task.done && !task.waiting && task.returnNote != null) {
         return l.taskSentBack(task.returnNote!);
       }
@@ -1327,6 +1382,9 @@ class _TaskList extends StatelessWidget {
           for (final task in tasks)
             InkWell(
               onTap: task.cancelled ? null : () => onToggle(task),
+              onLongPress: task.cancelled || onReject == null
+                  ? null
+                  : () => onReject!(task),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -1345,12 +1403,16 @@ class _TaskList extends StatelessWidget {
                                 ? Icons.check_box_rounded
                                 : task.waiting
                                 ? Icons.schedule_rounded
+                                : task.rejected
+                                ? Icons.cancel_outlined
                                 : Icons.check_box_outline_blank_rounded,
                             size: 18,
                             color: task.done
                                 ? const Color(0xFF10B981)
                                 : task.waiting
                                 ? _taskAmber
+                                : task.rejected
+                                ? _taskRejected
                                 : colors.mutedText,
                           ),
                     const SizedBox(width: 8),
@@ -1398,6 +1460,7 @@ class _TaskList extends StatelessWidget {
                     if (task.high &&
                         !task.done &&
                         !task.waiting &&
+                        !task.rejected &&
                         !task.cancelled) ...[
                       Text(
                         l.taskHigh,
@@ -1419,6 +1482,64 @@ class _TaskList extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+const _taskRejected = Color(0xFFDC2626);
+
+/// Asks why a task is turned down; answers the trimmed reason.
+class _RejectTaskDialog extends StatefulWidget {
+  const _RejectTaskDialog({required this.title});
+
+  final String title;
+
+  @override
+  State<_RejectTaskDialog> createState() => _RejectTaskDialogState();
+}
+
+class _RejectTaskDialogState extends State<_RejectTaskDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final reason = _reason.text.trim();
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        key: const ValueKey('task-reject-reason'),
+        controller: _reason,
+        autofocus: true,
+        minLines: 3,
+        maxLines: 5,
+        maxLength: 2000,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: l.taskRejectHint,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('task-reject-send'),
+          style: FilledButton.styleFrom(backgroundColor: _taskRejected),
+          onPressed: reason.isEmpty
+              ? null
+              : () => Navigator.pop(context, reason),
+          child: Text(l.taskRejectSend),
+        ),
+      ],
     );
   }
 }

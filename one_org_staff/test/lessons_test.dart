@@ -1236,6 +1236,70 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
     });
 
+    testWidgets('upcoming tasks show on later days, not past ones', (
+      tester,
+    ) async {
+      final today = DateTime.now();
+      final tomorrow = DateTime(today.year, today.month, today.day + 1);
+      final repository = FakeLessonsRepository()
+        ..upcomingTasks = const [ScheduleTask(id: 3, title: 'Submit plans')];
+      Future<void> openOn(DateTime day) async {
+        await tester.pumpWidget(
+          app(
+            LessonsPage(
+              key: ValueKey(day),
+              repository: repository,
+              outbox: LessonsOutbox(upload: repository.upload),
+              loadAcademicYears: () async => const [],
+              initialDate: day,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await openOn(tomorrow);
+      expect(find.text('Submit plans'), findsOneWidget);
+      // Asked from the day after the shown one.
+      expect(
+        repository.upcomingFrom.last,
+        tomorrow.add(const Duration(days: 1)),
+      );
+
+      await openOn(tomorrow.subtract(const Duration(days: 3)));
+      expect(find.text('Submit plans'), findsNothing);
+    });
+
+    testWidgets('a long-press rejects a task with a report', (tester) async {
+      final repository = FakeLessonsRepository()
+        ..upcomingTasks = const [ScheduleTask(id: 3, title: 'Submit plans')];
+      final now = DateTime.now();
+      await tester.pumpWidget(
+        app(
+          LessonsPage(
+            repository: repository,
+            outbox: LessonsOutbox(upload: repository.upload),
+            loadAcademicYears: () async => const [],
+            initialDate: DateTime(now.year, now.month, now.day + 1),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.text('Submit plans'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('task-reject-reason')),
+        '  On leave  ',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('task-reject-send')));
+      await tester.pumpAndSettle();
+
+      expect(repository.taskRejects, [(3, 'On leave')]);
+      expect(find.text('Rejected: On leave'), findsOneWidget);
+    });
+
     testWidgets('coming back from a lesson reloads the day', (tester) async {
       final repository = FakeLessonsRepository(
         day: LessonDay(lessons: [lessonAt('08:00:00', '08:45:00')]),

@@ -1222,7 +1222,11 @@ class _LandingPageState extends State<LandingPage> {
       outbox: outbox,
       // Keeps the action bar above the docked phone bar.
       bottomInset: 60 + MediaQuery.paddingOf(context).bottom,
-      deleteMark: _staffContext?.can('behavior.delete') == true
+      canDeleteAny: _staffContext?.can('behavior.delete') == true,
+      userId: _profile?.id,
+      deleteMark:
+          _staffContext?.can('behavior.delete') == true ||
+              _staffContext?.can('behavior.create') == true
           ? (id) async {
               final body = await widget.controller.api!.delete(
                 '/behavior/marks/${Uri.encodeComponent(id)}',

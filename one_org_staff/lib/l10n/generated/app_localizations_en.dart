@@ -3554,4 +3554,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gateLog => 'Turnstile log';
+
+  @override
+  String get homeworkPhotos => 'Photo';
+
+  @override
+  String get homeworkPhotosAdd => 'Add';
+
+  @override
+  String get homeworkPhotoRemove => 'Remove photo';
+
+  @override
+  String get homeworkPhotoFailed => 'Couldn\'t upload the photo';
+
+  @override
+  String homeworkPhotosMax(int count) {
+    return 'Up to $count photos on one homework';
+  }
+
+  @override
+  String get taskRejectHint =>
+      'Why can\'t you do this task? Your HOD will read it.';
+
+  @override
+  String get taskRejectSend => 'Reject and send to HOD';
+
+  @override
+  String taskRejected(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String get taskRejectedToast => 'Rejected. Your HOD was told';
 }

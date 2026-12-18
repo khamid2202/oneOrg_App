@@ -201,12 +201,31 @@ class LessonPlanObjectives {
 
 /// Step 3 of a lesson: this week's plan homework, none, or custom text; and
 /// a note. `choice` is null until the teacher picks.
+/// A photo on the homework (`POST /homework/images`).
+class HomeworkPhoto {
+  const HomeworkPhoto({required this.name, required this.url});
+
+  final String name;
+  final String url;
+
+  Map<String, String> toJson() => {'name': name, 'url': url};
+
+  static HomeworkPhoto? fromJson(dynamic json) {
+    if (json is! Map) return null;
+    final url = _asString(json['url']);
+    if (url == null) return null;
+    return HomeworkPhoto(name: _asString(json['name']) ?? 'photo', url: url);
+  }
+}
+
 class HomeworkStep {
   const HomeworkStep({
     this.planItems = const [],
     this.choice,
     this.text,
     this.note,
+    this.photos = const [],
+    this.photosEdited = false,
   });
 
   static const choicePlan = 'plan';
@@ -218,24 +237,43 @@ class HomeworkStep {
   final String? text;
   final String? note;
 
-  HomeworkStep copyWith({String? choice, String? text, String? note}) =>
-      HomeworkStep(
-        planItems: planItems,
-        choice: choice ?? this.choice,
-        text: choice == choiceNone ? null : text ?? this.text,
-        note: note ?? this.note,
-      );
+  /// Photos on the homework; photos alone are enough for custom homework.
+  final List<HomeworkPhoto> photos;
+
+  /// The photos were changed here, so the next save sends them. Left out,
+  /// the server keeps the ones it has (added on the web, say).
+  final bool photosEdited;
+
+  HomeworkStep copyWith({
+    String? choice,
+    String? text,
+    String? note,
+    List<HomeworkPhoto>? photos,
+  }) => HomeworkStep(
+    planItems: planItems,
+    choice: choice ?? this.choice,
+    text: choice == choiceNone ? null : text ?? this.text,
+    note: note ?? this.note,
+    photos: photos ?? this.photos,
+    photosEdited: photosEdited || photos != null,
+  );
 
   /// What `PUT /lesson-instances/:id/homework` takes; null when there is
-  /// nothing to send yet (no choice, or custom with no text).
+  /// nothing to send yet (no choice, or custom with no text or photos).
   Map<String, dynamic>? get body {
     if (choice == null) return null;
-    if (choice == choiceCustom && (text ?? '').trim().isEmpty) return null;
+    if (choice == choiceCustom &&
+        (text ?? '').trim().isEmpty &&
+        photos.isEmpty) {
+      return null;
+    }
     final trimmedNote = (note ?? '').trim();
     return {
       'choice': choice,
       'text': choice == choiceNone ? null : text,
       'note': trimmedNote.isEmpty ? null : trimmedNote,
+      if (photosEdited && choice != choiceNone)
+        'attachments': [for (final p in photos) p.toJson()],
     };
   }
 
@@ -249,6 +287,11 @@ class HomeworkStep {
       choice: _asString(json['choice']),
       text: json['text']?.toString(),
       note: json['note']?.toString(),
+      photos: [
+        if (json['attachments'] is List)
+          for (final a in json['attachments'] as List)
+            ?HomeworkPhoto.fromJson(a),
+      ],
     );
   }
 }
@@ -451,11 +494,15 @@ class ScheduleTask {
     this.createdByName,
     this.returnNote,
     this.points,
+    this.comment,
   });
 
   final int id;
   final String title;
   final String? description;
+
+  /// Your report on it: why you rejected it, while `rejected`.
+  final String? comment;
 
   /// YYYY-MM-DD.
   final String? dueDate;
@@ -466,7 +513,8 @@ class ScheduleTask {
   final bool cancelled;
 
   /// Your own copy: `todo`, `pending` (you finished it; waiting for whoever
-  /// gave it to confirm) or `done` (confirmed).
+  /// gave it to confirm), `done` (confirmed) or `rejected` (you turned it
+  /// down with a report).
   final String myStatus;
   final String? department;
   final String? createdByName;
@@ -480,8 +528,9 @@ class ScheduleTask {
   bool get high => priority == 'high';
   bool get done => myStatus == 'done';
   bool get waiting => myStatus == 'pending';
+  bool get rejected => myStatus == 'rejected';
 
-  ScheduleTask withStatus(String value) => ScheduleTask(
+  ScheduleTask withStatus(String value, {String? comment}) => ScheduleTask(
     id: id,
     title: title,
     description: description,
@@ -494,6 +543,7 @@ class ScheduleTask {
     createdByName: createdByName,
     returnNote: value == 'todo' ? returnNote : null,
     points: points,
+    comment: comment ?? this.comment,
   );
 
   static ScheduleTask? fromJson(Map<String, dynamic> json) {
@@ -511,12 +561,14 @@ class ScheduleTask {
       myStatus: switch (json['my_status']) {
         'done' => 'done',
         'pending' => 'pending',
+        'rejected' => 'rejected',
         _ => 'todo',
       },
       department: _asString(json['department']),
       createdByName: _asString(json['created_by_name']),
       returnNote: _asString(json['return_note']),
       points: _asInt(json['points']),
+      comment: _asString(json['comment']),
     );
   }
 }
@@ -898,10 +950,14 @@ class BehaviorHistoryEntry {
     this.comment,
     this.authorName,
     this.createdAt,
+    this.authorUserId,
   });
 
   final String id;
   final String studentName;
+
+  /// The staff member who made it (null for imported marks).
+  final int? authorUserId;
   final String className;
   final String type;
   final String? reasonLabel;
@@ -918,6 +974,7 @@ class BehaviorHistoryEntry {
         reasonLabel: _asString(json['reasonLabel']),
         comment: _asString(json['comment']),
         authorName: _asString(json['authorName']),
+        authorUserId: _asInt(json['authorUserId']),
         createdAt: DateTime.tryParse(
           json['createdAt']?.toString() ?? '',
         )?.toLocal(),
@@ -1077,6 +1134,9 @@ abstract class LessonsRepository {
   /// `pending`); otherwise takes a waiting copy back to to-do. Online only.
   Future<void> setTaskDone(int taskId, bool done);
 
+  /// Turns your copy down; [reason] goes to whoever gave it.
+  Future<void> rejectTask(int taskId, String reason);
+
   /// Forgets what's kept for offline use. Sign-out calls this.
   Future<void> clearOffline();
 
@@ -1095,6 +1155,9 @@ abstract class LessonsRepository {
   /// Which subject this lesson is, of its `subject_options`. Needs a
   /// connection; throws [UploadRefused] with the server's reason.
   Future<void> setLessonSubject(int lessonId, int subjectId);
+
+  /// Uploads one homework photo; attach the result with the homework step.
+  Future<HomeworkPhoto> uploadHomeworkPhoto(List<int> bytes, String filename);
 
   /// Picks the lesson's topic; null clears it.
   Future<void> setLessonTopic(int lessonId, String? topic);

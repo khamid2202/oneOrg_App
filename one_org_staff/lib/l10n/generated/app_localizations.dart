@@ -6381,6 +6381,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turnstile log'**
   String get gateLog;
+
+  /// No description provided for @homeworkPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get homeworkPhotos;
+
+  /// No description provided for @homeworkPhotosAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get homeworkPhotosAdd;
+
+  /// No description provided for @homeworkPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get homeworkPhotoRemove;
+
+  /// No description provided for @homeworkPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload the photo'**
+  String get homeworkPhotoFailed;
+
+  /// No description provided for @homeworkPhotosMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} photos on one homework'**
+  String homeworkPhotosMax(int count);
+
+  /// No description provided for @taskRejectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Why can\'t you do this task? Your HOD will read it.'**
+  String get taskRejectHint;
+
+  /// No description provided for @taskRejectSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject and send to HOD'**
+  String get taskRejectSend;
+
+  /// No description provided for @taskRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String taskRejected(String reason);
+
+  /// No description provided for @taskRejectedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected. Your HOD was told'**
+  String get taskRejectedToast;
 }
 
 class _AppLocalizationsDelegate

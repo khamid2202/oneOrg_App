@@ -4,6 +4,8 @@ import '../../../app/theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/grading_sheet_controller.dart';
 import '../domain/lessons_repository.dart';
+import 'package:one_org_staff/features/parents/chat_photo.dart';
+import 'package:one_org_staff/shared/app_toast.dart';
 
 /// Step 3: one tap on this week's plan homework, none, or custom text; and a
 /// lesson note. Taps save at once, typing after a pause.
@@ -156,6 +158,8 @@ class _HomeworkStepViewState extends State<HomeworkStepView> {
               ),
             ),
           ),
+        if (hw.choice != HomeworkStep.choiceNone)
+          _HomeworkPhotos(sheet: sheet, readOnly: readOnly),
         const SizedBox(height: 12),
         Divider(color: colors.line),
         InkWell(
@@ -305,6 +309,172 @@ class _Option extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Photos on the homework: camera or gallery, uploaded at once and saved
+/// with the step. A tap opens one; ✕ takes it off.
+class _HomeworkPhotos extends StatelessWidget {
+  const _HomeworkPhotos({required this.sheet, required this.readOnly});
+
+  final GradingSheetController sheet;
+  final bool readOnly;
+
+  Future<void> _add(BuildContext context) async {
+    final l = AppLocalizations.of(context);
+    final List<List<int>> photos;
+    try {
+      photos = await chooseChatPhotos(
+        context,
+        cameraLabel: l.chatCamera,
+        galleryLabel: l.chatGallery,
+        sendLabel: l.homeworkPhotosAdd,
+      );
+    } catch (_) {
+      if (context.mounted) {
+        showToast(context, l.homeworkPhotoFailed, kind: ToastKind.error);
+      }
+      return;
+    }
+    if (photos.isEmpty) return;
+    final room =
+        GradingSheetController.maxHomeworkPhotos -
+        sheet.homework.photos.length -
+        sheet.uploadingPhotos;
+    if (photos.length > room && context.mounted) {
+      showToast(
+        context,
+        l.homeworkPhotosMax(GradingSheetController.maxHomeworkPhotos),
+        kind: ToastKind.warning,
+      );
+    }
+    final failed = await sheet.addHomeworkPhotos(photos);
+    if (failed > 0 && photos.length <= room && context.mounted) {
+      showToast(context, l.homeworkPhotoFailed, kind: ToastKind.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colors = appColorsOf(context);
+    final photos = sheet.homework.photos;
+    final uploading = sheet.uploadingPhotos;
+    final full =
+        photos.length + uploading >= GradingSheetController.maxHomeworkPhotos;
+    if (readOnly && photos.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final photo in photos)
+            Stack(
+              key: ValueKey('homework-photo-${photo.url}'),
+              clipBehavior: Clip.none,
+              children: [
+                GestureDetector(
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => Dialog(
+                      insetPadding: const EdgeInsets.all(12),
+                      child: InteractiveViewer(child: Image.network(photo.url)),
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      photo.url,
+                      width: 72,
+                      height: 72,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 72,
+                        height: 72,
+                        color: colors.softBg,
+                        child: Icon(
+                          Icons.broken_image_outlined,
+                          color: colors.mutedText,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (!readOnly)
+                  Positioned(
+                    top: -6,
+                    right: -6,
+                    child: Material(
+                      color: Colors.black87,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        key: ValueKey('remove-photo-${photo.url}'),
+                        customBorder: const CircleBorder(),
+                        onTap: () => sheet.removeHomeworkPhoto(photo.url),
+                        child: Tooltip(
+                          message: l.homeworkPhotoRemove,
+                          child: const Padding(
+                            padding: EdgeInsets.all(3),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          for (var i = 0; i < uploading; i++)
+            Container(
+              width: 72,
+              height: 72,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.softBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          if (!readOnly && !full)
+            InkWell(
+              key: const ValueKey('add-homework-photo'),
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => _add(context),
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.line),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.add_a_photo_outlined,
+                      size: 22,
+                      color: colors.mutedText,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l.homeworkPhotos,
+                      style: TextStyle(fontSize: 11, color: colors.mutedText),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

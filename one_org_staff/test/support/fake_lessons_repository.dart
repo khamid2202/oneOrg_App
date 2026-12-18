@@ -110,6 +110,21 @@ class FakeLessonsRepository implements LessonsRepository {
     subjectPicks.add(subjectId);
   }
 
+  /// Photos uploaded, by file name.
+  final List<String> photoUploads = [];
+
+  @override
+  Future<HomeworkPhoto> uploadHomeworkPhoto(
+    List<int> bytes,
+    String filename,
+  ) async {
+    photoUploads.add(filename);
+    return HomeworkPhoto(
+      name: filename,
+      url: 'https://cdn.test/${photoUploads.length}.jpg',
+    );
+  }
+
   /// Topics picked (null for a clear).
   final List<String?> topicPicks = [];
 
@@ -207,13 +222,24 @@ class FakeLessonsRepository implements LessonsRepository {
   List<ScheduleTask> upcomingTasks = const [];
   final List<(int, bool)> taskDoneCalls = [];
 
+  /// The days upcoming tasks were asked from.
+  final List<DateTime> upcomingFrom = [];
+
   @override
-  Future<List<ScheduleTask>> getUpcomingTasks(DateTime from) async =>
-      upcomingTasks;
+  Future<List<ScheduleTask>> getUpcomingTasks(DateTime from) async {
+    upcomingFrom.add(from);
+    return upcomingTasks;
+  }
 
   @override
   Future<void> setTaskDone(int taskId, bool done) async =>
       taskDoneCalls.add((taskId, done));
+
+  final List<(int, String)> taskRejects = [];
+
+  @override
+  Future<void> rejectTask(int taskId, String reason) async =>
+      taskRejects.add((taskId, reason));
 
   @override
   Future<LessonPlanObjectives?> getPlanObjectives(int lessonId) async =>

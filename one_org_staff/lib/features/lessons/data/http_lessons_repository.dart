@@ -552,6 +552,34 @@ class HttpLessonsRepository
   }
 
   @override
+  Future<HomeworkPhoto> uploadHomeworkPhoto(List<int> bytes, String filename) {
+    return acrossBranches(() async {
+      final request = http.MultipartRequest('POST', _uri('/homework/images'))
+        ..headers.addAll((await _headers())..remove('Content-Type'))
+        ..files.add(
+          http.MultipartFile.fromBytes('file', bytes, filename: filename),
+        );
+      // A photo takes longer than JSON on a slow connection.
+      final response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(const Duration(seconds: 90));
+      final status = response.statusCode;
+      if (status < 200 || status >= 300) {
+        throw UploadRefused(
+          _messageOf(response) ?? 'Could not upload the photo ($status)',
+        );
+      }
+      final body = jsonDecode(response.body);
+      final photo = HomeworkPhoto.fromJson(
+        body is Map && body['result'] is Map ? body['result'] : body,
+      );
+      if (photo == null) throw const UploadRefused('No link for the photo');
+      return photo;
+    });
+  }
+
+  @override
   Future<void> setLessonTopic(int lessonId, String? topic) {
     return acrossBranches(() async {
       final uri = _uri('/lesson-instances/$lessonId/topic');
@@ -785,6 +813,24 @@ class HttpLessonsRepository
       if (status >= 200 && status < 300) return;
       throw UploadRefused(
         _messageOf(response) ?? 'Could not update the task ($status)',
+      );
+    });
+  }
+
+  @override
+  Future<void> rejectTask(int taskId, String reason) {
+    return acrossBranches(() async {
+      final response = await _client
+          .post(
+            _uri('/department-tasks/$taskId/reject'),
+            headers: await _headers(),
+            body: jsonEncode({'reason': reason}),
+          )
+          .timeout(_uploadTimeout);
+      final status = response.statusCode;
+      if (status >= 200 && status < 300) return;
+      throw UploadRefused(
+        _messageOf(response) ?? 'Could not reject the task ($status)',
       );
     });
   }

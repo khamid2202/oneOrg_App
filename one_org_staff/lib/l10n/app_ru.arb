@@ -1073,5 +1073,14 @@
   "gateNoPass": "Не проходил",
   "gateIn": "Вошёл",
   "gateStayed": "Остался внутри",
-  "gateLog": "Журнал турникета"
+  "gateLog": "Журнал турникета",
+  "homeworkPhotos": "Фото",
+  "homeworkPhotosAdd": "Добавить",
+  "homeworkPhotoRemove": "Убрать фото",
+  "homeworkPhotoFailed": "Не удалось загрузить фото",
+  "homeworkPhotosMax": "Не больше {count} фото на одно задание",
+  "taskRejectHint": "Почему вы не можете выполнить задачу? Руководитель кафедры прочитает это.",
+  "taskRejectSend": "Отклонить и отправить руководителю",
+  "taskRejected": "Отклонено: {reason}",
+  "taskRejectedToast": "Отклонено. Руководитель уведомлён"
 }

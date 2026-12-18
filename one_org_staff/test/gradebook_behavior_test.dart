@@ -414,5 +414,56 @@ void main() {
       expect(find.text('Respect'), findsNothing);
       expect(find.text('Late again'), findsOneWidget);
     });
+
+    testWidgets('a teacher deletes only their own marks from today', (
+      tester,
+    ) async {
+      await open(tester, roster());
+      final now = DateTime.now();
+      repository.history = [
+        BehaviorHistoryEntry(
+          id: 'mine',
+          studentName: 'Ali V',
+          className: '7A',
+          type: behaviorPositive,
+          comment: 'Mine today',
+          authorUserId: 11,
+          createdAt: now,
+        ),
+        BehaviorHistoryEntry(
+          id: 'old',
+          studentName: 'Ali V',
+          className: '7A',
+          type: behaviorPositive,
+          comment: 'Mine yesterday',
+          authorUserId: 11,
+          createdAt: now.subtract(const Duration(days: 1)),
+        ),
+        BehaviorHistoryEntry(
+          id: 'theirs',
+          studentName: 'Ali V',
+          className: '7A',
+          type: behaviorNegative,
+          comment: 'Someone else',
+          authorUserId: 12,
+          createdAt: now,
+        ),
+      ];
+      await tester.pumpWidget(
+        _app(
+          BehaviorPage(
+            key: const ValueKey('own'),
+            repository: repository,
+            outbox: outbox,
+            userId: 11,
+            deleteMark: (_) async => 0,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+    });
   });
 }

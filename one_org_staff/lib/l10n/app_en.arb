@@ -1973,5 +1973,28 @@
   "gateNoPass": "No pass",
   "gateIn": "In",
   "gateStayed": "Stayed inside",
-  "gateLog": "Turnstile log"
+  "gateLog": "Turnstile log",
+  "homeworkPhotos": "Photo",
+  "homeworkPhotosAdd": "Add",
+  "homeworkPhotoRemove": "Remove photo",
+  "homeworkPhotoFailed": "Couldn't upload the photo",
+  "homeworkPhotosMax": "Up to {count} photos on one homework",
+  "@homeworkPhotosMax": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskRejectHint": "Why can't you do this task? Your HOD will read it.",
+  "taskRejectSend": "Reject and send to HOD",
+  "taskRejected": "Rejected: {reason}",
+  "@taskRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "taskRejectedToast": "Rejected. Your HOD was told"
 }
