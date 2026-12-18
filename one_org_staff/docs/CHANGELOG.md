@@ -12,6 +12,12 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-18 — Profile photo tests follow /settings/picture
+
+- The picture tests now expect `/settings/picture`, the endpoint the app
+  switched to in `c8ab54c`. They still expected `/users/:id/picture`, which
+  failed the Android release run.
+
 ## 2026-12-17 — A lesson stays a draft until every homework and classwork is graded
 
 - `isGradesDraft` (`lessons/domain/lesson_grading.dart`): any present / late
