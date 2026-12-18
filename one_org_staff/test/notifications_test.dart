@@ -535,7 +535,7 @@ void main() {
       expect(find.text('Turn on notifications?'), findsOneWidget);
     });
 
-    testWidgets('stays quiet, and spends the flag, once the OS has said no', (
+    testWidgets('offers the phone settings once notifications are blocked', (
       tester,
     ) async {
       final push = _pushService();
@@ -544,8 +544,44 @@ void main() {
 
       await run(tester, push);
 
-      expect(find.text('Turn on notifications?'), findsNothing);
+      expect(find.text('Notifications are off'), findsOneWidget);
+      expect(find.text('Open settings'), findsOneWidget);
+    });
+
+    testWidgets('Not now waits a day, then asks again', (tester) async {
+      var now = DateTime(2026, 12, 18, 9);
+      final push = PushService(
+        registerDeviceToken:
+            ({required deviceToken, required platform}) async {},
+        unregisterDeviceToken: (_) async {},
+        now: () => now,
+      );
+      addTearDown(push.dispose);
+      push.debugSetPermission(PushPermission.notDetermined);
+
+      await run(tester, push);
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
       expect(push.promptSeen, isTrue);
+
+      now = now.add(const Duration(hours: 23));
+      await run(tester, push);
+      expect(find.text('Turn on notifications?'), findsNothing);
+
+      now = now.add(const Duration(hours: 2));
+      expect(push.promptSeen, isFalse);
+      await run(tester, push);
+      expect(find.text('Turn on notifications?'), findsOneWidget);
+    });
+
+    testWidgets('does not ask once notifications are allowed', (tester) async {
+      final push = _CountingPushService();
+      addTearDown(push.dispose);
+      push.debugSetPermission(PushPermission.granted);
+
+      await run(tester, push);
+
+      expect(find.text('Turn on notifications?'), findsNothing);
     });
 
     testWidgets('registers this phone after sign-in when push is already '

@@ -5,6 +5,8 @@ import 'dart:io' show Platform;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -104,9 +106,11 @@ class PushService extends ChangeNotifier {
     registerDeviceToken,
     required Future<void> Function(String deviceToken) unregisterDeviceToken,
     FlutterLocalNotificationsPlugin? localNotifications,
+    DateTime Function()? now,
   }) : _registerDeviceToken = registerDeviceToken,
        _unregisterDeviceToken = unregisterDeviceToken,
-       _local = localNotifications ?? FlutterLocalNotificationsPlugin();
+       _local = localNotifications ?? FlutterLocalNotificationsPlugin(),
+       _now = now ?? DateTime.now;
 
   final Future<void> Function({
     required String deviceToken,
@@ -115,6 +119,7 @@ class PushService extends ChangeNotifier {
   _registerDeviceToken;
   final Future<void> Function(String deviceToken) _unregisterDeviceToken;
   final FlutterLocalNotificationsPlugin _local;
+  final DateTime Function() _now;
 
   /// Android needs a channel declared up front or notifications land silently.
   /// The id is duplicated in `AndroidManifest.xml` as
@@ -140,17 +145,31 @@ class PushService extends ChangeNotifier {
     ),
   );
 
-  static const _promptSeenKey = 'one_org_staff.notifications.prompt_seen';
+  static const _askedAtKey = 'one_org_staff.notifications.asked_at';
+
+  /// Until notifications are allowed, the app asks again after this long,
+  /// like the update offer.
+  static const remindAfter = Duration(hours: 24);
+
+  static const _settings = MethodChannel('oneorg/settings');
 
   PushPermission _permission = PushPermission.unavailable;
   PushPermission get permission => _permission;
 
   bool get isGranted => _permission == PushPermission.granted;
 
-  /// True once the in-app explainer has been shown, so a teacher who declined
-  /// is not re-asked on every launch. Enabling later goes through Profile.
-  bool _promptSeen = false;
-  bool get promptSeen => _promptSeen;
+  /// When the in-app explainer was last shown. Until notifications are on,
+  /// it comes back once [remindAfter] has passed.
+  DateTime? _askedAt;
+
+  /// True while the last ask is recent enough not to ask again.
+  bool get promptSeen {
+    final asked = _askedAt;
+    if (asked == null) return false;
+    final since = _now().difference(asked);
+    // Negative: the phone's clock was moved back.
+    return !since.isNegative && since < remindAfter;
+  }
 
   Future<void>? _initialization;
 
@@ -165,6 +184,7 @@ class PushService extends ChangeNotifier {
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _foregroundSub;
   StreamSubscription<RemoteMessage>? _openedSub;
+  AppLifecycleListener? _lifecycle;
 
   /// Fired when a push is tapped, so the shell can open the inbox.
   VoidCallback? onNotificationOpened;
@@ -217,7 +237,7 @@ class PushService extends ChangeNotifier {
   Future<void> _initialize() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _promptSeen = prefs.getBool(_promptSeenKey) ?? false;
+      _askedAt = DateTime.tryParse(prefs.getString(_askedAtKey) ?? '');
     } catch (_) {
       // Nothing here may throw: [ready] is awaited by the shell before it
       // asks for permission, and a rejected future there would take the
@@ -263,8 +283,25 @@ class PushService extends ChangeNotifier {
       return;
     }
 
+    // Back from the phone's settings: notifications may have been turned on
+    // (or off) there, and a newly allowed phone has to register.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(refreshPermission()),
+    );
+
     await refreshPermission();
     notifyListeners();
+  }
+
+  /// Opens this app's notification settings, for when the phone blocks them
+  /// and will not show the system prompt again. Android only.
+  Future<void> openSettings() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _settings.invokeMethod<bool>('openNotificationSettings');
+    } catch (error) {
+      debugPrint('Could not open notification settings: $error');
+    }
   }
 
   Future<void> _initializeLocalNotifications() async {
@@ -400,13 +437,12 @@ class PushService extends ChangeNotifier {
   }
 
   Future<void> markPromptSeen() async {
-    if (_promptSeen) return;
-    _promptSeen = true;
+    _askedAt = _now();
     notifyListeners();
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_promptSeenKey, true);
+      await prefs.setString(_askedAtKey, _askedAt!.toUtc().toIso8601String());
     } catch (_) {
       // Worst case the explainer reappears on the next launch — not worth
       // throwing out of a UI callback over.
@@ -465,6 +501,7 @@ class PushService extends ChangeNotifier {
     _tokenRefreshSub?.cancel();
     _foregroundSub?.cancel();
     _openedSub?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 }

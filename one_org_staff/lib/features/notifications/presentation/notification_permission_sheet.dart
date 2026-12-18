@@ -14,8 +14,9 @@ import 'package:one_org_staff/shared/app_toast.dart';
 /// notifications are for first, and only calls
 /// [PushService.requestPermission] if they say yes.
 ///
-/// Shown once per install: [PushService.promptSeen] is persisted, and someone
-/// who declines can still turn notifications on later from Profile.
+/// Like the update offer, it comes back on launch until notifications are
+/// allowed: "Not now" keeps it away for [PushService.remindAfter]. When the
+/// phone blocks them, it offers the phone's notification settings instead.
 Future<void> maybeAskForNotificationPermission(
   BuildContext context,
   PushService pushService,
@@ -35,20 +36,26 @@ Future<void> maybeAskForNotificationPermission(
   // push would stay off with no way back but reinstalling.
   if (pushService.permission == PushPermission.unavailable) return;
 
-  if (pushService.permission != PushPermission.notDetermined) {
-    // The OS already holds an answer, so there is genuinely nothing to ask.
-    await pushService.markPromptSeen();
-    return;
-  }
+  if (pushService.permission == PushPermission.granted) return;
+  final blocked = pushService.permission == PushPermission.denied;
 
-  final accepted = await showNotificationPermissionSheet(context);
+  final accepted = await showNotificationPermissionSheet(
+    context,
+    blocked: blocked,
+  );
   if (accepted != true) {
     await pushService.markPromptSeen();
     return;
   }
 
   if (!context.mounted) return;
+  // Android can still show its prompt after one refusal; past that, only the
+  // phone's settings can turn them on. Coming back rechecks (see PushService).
   final granted = await pushService.requestPermission();
+  if (!granted && blocked) {
+    await pushService.openSettings();
+    return;
+  }
 
   if (!granted && context.mounted) {
     showToast(
@@ -59,22 +66,28 @@ Future<void> maybeAskForNotificationPermission(
   }
 }
 
-/// The explainer itself. Resolves true when the teacher opts in.
-Future<bool?> showNotificationPermissionSheet(BuildContext context) {
+/// The explainer itself. Resolves true when the teacher opts in. [blocked]
+/// says notifications were turned off, and offers the phone's settings.
+Future<bool?> showNotificationPermissionSheet(
+  BuildContext context, {
+  bool blocked = false,
+}) {
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     // Deliberately not dismissible by tapping away: a stray tap would count as
-    // a decline for the rest of the install.
+    // a decline.
     isDismissible: false,
     enableDrag: false,
-    builder: (context) => const _NotificationPermissionSheet(),
+    builder: (context) => _NotificationPermissionSheet(blocked: blocked),
   );
 }
 
 class _NotificationPermissionSheet extends StatelessWidget {
-  const _NotificationPermissionSheet();
+  const _NotificationPermissionSheet({required this.blocked});
+
+  final bool blocked;
 
   static const _reasons = [
     (
@@ -109,114 +122,123 @@ class _NotificationPermissionSheet extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: colors.line),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  gradient: colors.accent.gradient,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.accent.solid.withValues(alpha: 0.32),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.notifications_active_rounded,
-                  color: Colors.white,
-                  size: 34,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Turn on notifications?',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'OneOrg Staff can let you know when something needs you.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.mutedText,
-              ),
-            ),
-            const SizedBox(height: 24),
-            for (final (icon, title, subtitle) in _reasons)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                        color: colors.softBg,
-                        borderRadius: BorderRadius.circular(12),
+        // Scrolls on short screens rather than overflowing.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    gradient: colors.accent.gradient,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: colors.accent.solid.withValues(alpha: 0.32),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
                       ),
-                      child: Icon(icon, size: 20, color: colors.softText),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            subtitle,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.mutedText,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.notifications_active_rounded,
+                    color: Colors.white,
+                    size: 34,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                blocked ? 'Notifications are off' : 'Turn on notifications?',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                blocked
+                    ? 'Turn them on in your phone\'s settings so school notices '
+                          'pop up as they happen.'
+                    : 'OneOrg Staff can let you know when something needs you.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.mutedText,
+                ),
+              ),
+              const SizedBox(height: 24),
+              for (final (icon, title, subtitle) in _reasons)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: colors.softBg,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(icon, size: 20, color: colors.softText),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.mutedText,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 4),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.accent.solid,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Text(
+                  blocked ? 'Open settings' : 'Allow notifications',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
                 ),
               ),
-            const SizedBox(height: 4),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.accent.solid,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                style: TextButton.styleFrom(
+                  foregroundColor: colors.mutedText,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
+                child: const Text('Not now'),
               ),
-              child: const Text(
-                'Allow notifications',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              style: TextButton.styleFrom(
-                foregroundColor: colors.mutedText,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: const Text('Not now'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

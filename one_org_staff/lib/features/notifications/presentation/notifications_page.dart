@@ -67,30 +67,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   Future<void> _enablePush() async {
     final push = widget.pushService;
-
-    if (push.permission == PushPermission.denied) {
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Notifications are blocked'),
-          content: const Text(
-            'This phone is set to block notifications from OneOrg Staff. '
-            'Open Settings › Notifications › OneOrg Staff and allow them '
-            'there, then come back.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Got it'),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
+    final blocked = push.permission == PushPermission.denied;
 
     final granted = await push.requestPermission();
-    if (!granted && mounted) {
+    if (granted) return;
+    // Past one refusal Android stops asking; only its settings can undo it.
+    if (blocked) {
+      await push.openSettings();
+    } else if (mounted) {
       showToast(context, 'Notifications stayed off.');
     }
   }

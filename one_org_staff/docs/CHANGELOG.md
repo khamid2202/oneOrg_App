@@ -12,6 +12,16 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-18 — Ask for notifications until they're on
+
+- Like the update offer, the "Turn on notifications?" sheet comes back on
+  launch until notifications are allowed; "Not now" waits 24 hours (it used
+  to be once per install).
+- When the phone blocks them, the sheet and the bell's button open the app's
+  notification settings (Android, through a small `oneorg/settings` channel in
+  `MainActivity`). Coming back to the app rechecks and registers the phone.
+- The sheet scrolls on short screens.
+
 ## 2026-12-18 — Phones register for push after signing in
 
 - The app sent its push token once, at start-up, often before anyone was
