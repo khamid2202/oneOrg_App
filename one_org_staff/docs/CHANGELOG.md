@@ -12,6 +12,13 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-18 — Phones register for push after signing in
+
+- The app sent its push token once, at start-up, often before anyone was
+  signed in; that failed quietly and nothing retried, so the server had no
+  phone to push to. Home now sends the token again after every sign-in when
+  notifications are allowed.
+
 ## 2026-12-18 — Web port: homework photos, own behavior deletes, task reject
 
 - Homework step: add photos (camera or gallery, up to 10) via `POST /homework/images`;

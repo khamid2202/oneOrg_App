@@ -62,6 +62,20 @@ NotificationsController _controllerWith(
   );
 }
 
+class _CountingPushService extends PushService {
+  _CountingPushService()
+    : super(
+        registerDeviceToken:
+            ({required deviceToken, required platform}) async {},
+        unregisterDeviceToken: (_) async {},
+      );
+
+  int syncs = 0;
+
+  @override
+  Future<void> syncDeviceToken() async => syncs++;
+}
+
 PushService _pushService() => PushService(
   registerDeviceToken: ({required deviceToken, required platform}) async {},
   unregisterDeviceToken: (_) async {},
@@ -532,6 +546,21 @@ void main() {
 
       expect(find.text('Turn on notifications?'), findsNothing);
       expect(push.promptSeen, isTrue);
+    });
+
+    testWidgets('registers this phone after sign-in when push is already '
+        'allowed', (tester) async {
+      // Push starts with the app, often before anyone is signed in, so that
+      // first registration fails. Home has to send the token again.
+      final push = _CountingPushService();
+      addTearDown(push.dispose);
+      push.debugSetPermission(PushPermission.granted);
+      await push.markPromptSeen();
+
+      await run(tester, push);
+
+      expect(push.syncs, 1);
+      expect(find.text('Turn on notifications?'), findsNothing);
     });
 
     testWidgets('never asks twice', (tester) async {

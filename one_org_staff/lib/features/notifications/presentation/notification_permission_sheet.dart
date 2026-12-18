@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/theme.dart';
@@ -18,6 +20,13 @@ Future<void> maybeAskForNotificationPermission(
   BuildContext context,
   PushService pushService,
 ) async {
+  // Push starts with the app, often before anyone is signed in, and a
+  // registration without a session fails. Home runs this after every sign-in,
+  // so send this phone's token again now.
+  if (pushService.permission == PushPermission.granted) {
+    unawaited(pushService.syncDeviceToken());
+  }
+
   if (pushService.promptSeen) return;
 
   // A build with no Firebase config cannot ask for anything, and must not
