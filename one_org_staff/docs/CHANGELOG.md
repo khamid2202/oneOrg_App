@@ -12,6 +12,61 @@ Newest first. Every notable change to **this Flutter app** gets an entry here
 
 ---
 
+## 2026-12-18 — Web port: homework photos, own behavior deletes, task reject
+
+- Homework step: add photos (camera or gallery, up to 10) via `POST /homework/images`;
+  sent as `attachments` only when changed here, so web-added photos stay. A photo
+  alone makes custom homework; removing the last one leaves "none".
+- Behavior history: authors can delete their own marks from today
+  (`behavior.create`); `behavior.delete` still deletes any.
+- Lessons: upcoming department tasks show on every day from today until their
+  deadline, above the schedule.
+- Department tasks: long-press to reject with a report (`POST /department-tasks/:id/reject`);
+  rejected tasks show the reason, and a tap sends them as done again.
+- Student edit: a cleared birth date is sent as `null`, not `""`.
+
+---
+
+## 2026-12-18 — Profile photo tests follow /settings/picture
+
+- The picture tests now expect `/settings/picture`, the endpoint the app
+  switched to in `c8ab54c`. They still expected `/users/:id/picture`, which
+  failed the Android release run.
+
+## 2026-12-17 — A lesson stays a draft until every homework and classwork is graded
+
+- `isGradesDraft` (`lessons/domain/lesson_grading.dart`): any present / late
+  student with a score and no homework, or no activity / notes, keeps the
+  lesson a draft (was: more than half), so its scores reach reports and
+  parents only once everyone is graded. Matches the backend. The Draft hint
+  says so.
+
+## 2026-12-16 — Web port: lesson topic, Tomorrow & week, class turnstile, missed KPI items
+
+- **Lesson topic** (lesson screen): the week-topic line is now a picker. Tap
+  to choose any topic of the annual plan (opens at this week) or type one
+  (`PUT`/`DELETE /lesson-instances/:id/topic`); ✕ clears it. The homework
+  options re-load for the chosen topic's week; scores on screen stay
+  (`lessons/presentation/lesson_topic.dart`).
+- **My Plan → Tomorrow & week**: tomorrow's (Monday after a Saturday) or this
+  week's lessons by day, each with its chosen topic or the plan's suggestion,
+  and whether homework is set, marked "no homework" or missing; counts at the
+  top. Tap opens the lesson (`lesson_plans/week_lessons.dart`).
+- **My Class → Attendance**: with a turnstile, a ring and counts of who is at
+  school, left or has no pass, a tile per student, today's turnstile log, and
+  the in/out time on each row, at school first (`GET /my-class/:id/turnstile`,
+  `MyClass/class_turnstile.dart`). Times are school time (UTC+5).
+- **Lesson analysis**: each criterion lists its ticked items (✓) and missed
+  ones (✗).
+- Labels in English, Uzbek and Russian. Tests in `test/web_port_1216_test.dart`
+  and `test/my_class_test.dart`.
+
+## 2026-12-15 — Drill alarm removed
+
+- The school-wide drill alarm below is gone: the Home tile, alarm screen,
+  drill pushes, the Do Not Disturb setting, the sounds in `res/raw/`, the
+  `ACCESS_NOTIFICATION_POLICY` permission, its labels and `test/drill_test.dart`.
+
 ## 2026-12-13 — Expired sessions sign out; sign-out can't get stuck
 
 - An expired or ended session now opens the sign-in screen. The server answers

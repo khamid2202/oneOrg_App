@@ -180,10 +180,12 @@ class HttpAuthRepository implements AuthRepository {
     required List<int> bytes,
     required String filename,
   }) async {
-    // docs/staff/users.md: POST /users/:id/picture, multipart field `file`,
-    // responds with { ok, picture_url }.
+    // docs/staff/settings.md: POST /settings/picture, multipart field `file`,
+    // responds with { ok, message, picture_url }. This is the signed-in user's
+    // own photo; /users/:id/picture needs `users.update`, which teachers lack
+    // ("Insufficient permissions"). [userId] is always the signed-in user.
     final request =
-        http.MultipartRequest('POST', _buildUri('/users/$userId/picture'))
+        http.MultipartRequest('POST', _buildUri('/settings/picture'))
           ..headers.addAll({
             'Accept': 'application/json',
             'Authorization': 'Bearer $token',
@@ -210,8 +212,9 @@ class HttpAuthRepository implements AuthRepository {
     String token, {
     required int userId,
   }) async {
+    // docs/staff/settings.md: DELETE /settings/picture (the user's own photo).
     final response = await _client.delete(
-      _buildUri('/users/$userId/picture'),
+      _buildUri('/settings/picture'),
       headers: {..._jsonHeaders, 'Authorization': 'Bearer $token'},
     );
 

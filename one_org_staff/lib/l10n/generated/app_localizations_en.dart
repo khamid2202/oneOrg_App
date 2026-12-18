@@ -2781,7 +2781,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get draftHint =>
-      'Draft: fill in homework for most students to send it to reports';
+      'Draft: fill in homework and activity / notes for every student to send it to reports';
 
   @override
   String opensAt(String time) {
@@ -3477,107 +3477,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get drillAdminTitle => 'Drill alarm';
-
-  @override
-  String get drillAdminHint =>
-      'Rings every staff phone like an alarm until each person taps I\'m safe or you end the drill.';
-
-  @override
-  String get drillSound => 'Sound';
-
-  @override
-  String get drillSoundLong => 'Long alarm';
-
-  @override
-  String get drillSoundShort => 'Short alarm';
-
-  @override
-  String get drillSoundBeep => 'Beep';
-
-  @override
-  String get drillMessage => 'Message (optional)';
-
-  @override
-  String get drillTestSend => 'Test: ring one person';
-
-  @override
-  String get drillTestHint =>
-      'Only the person you pick hears it and sees the alarm.';
-
-  @override
-  String get drillTestPerson => 'Person';
-
-  @override
-  String get drillTestPick => 'Pick someone to ring.';
-
-  @override
-  String get drillTestConfirmTitle => 'Start a test drill?';
-
-  @override
-  String drillTestConfirmBody(String name) {
-    return 'Only $name\'s phone will ring.';
-  }
-
-  @override
-  String drillTestRunning(String name) {
-    return 'Test drill · $name';
-  }
-
-  @override
-  String get drillStaffFailed => 'Couldn\'t load staff.';
-
-  @override
-  String get drillDefaultMessage => 'School drill. Follow the evacuation plan.';
-
-  @override
-  String get drillStart => 'Start drill';
-
-  @override
-  String get drillStartConfirmTitle => 'Start a school-wide drill?';
-
-  @override
-  String get drillStartConfirmBody => 'Every staff phone will ring now.';
-
-  @override
-  String get drillStartFailed => 'Couldn\'t start the drill.';
-
-  @override
-  String get drillEnd => 'End drill';
-
-  @override
-  String get drillEndFailed => 'Couldn\'t end the drill.';
-
-  @override
-  String drillRunning(String sound) {
-    return 'Drill running · $sound';
-  }
-
-  @override
-  String drillSafeCount(int safe, int total) {
-    return '$safe of $total safe';
-  }
-
-  @override
-  String get drillNoDevice => 'No phone that can ring';
-
-  @override
-  String get drillTitle => 'DRILL';
-
-  @override
-  String get drillSafe => 'I\'m safe';
-
-  @override
-  String get drillAckFailed => 'Couldn\'t send. Try again.';
-
-  @override
-  String get drillDndTitle => 'Drill alarms through Do Not Disturb';
-
-  @override
-  String get drillDndHint =>
-      'Let school drill alarms ring even when the phone is on Do Not Disturb.';
-
-  @override
   String get profileNudgeTitle => 'Complete your profile:';
 
   @override
@@ -3588,4 +3487,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNudgeEmail => 'Add your email';
+
+  @override
+  String get lessonTopic => 'Topic';
+
+  @override
+  String get lessonTopicClear => 'Clear topic';
+
+  @override
+  String get lessonTopicCustom => 'Custom topic';
+
+  @override
+  String get lessonTopicSave => 'Save topic';
+
+  @override
+  String get lessonTopicNoPlan =>
+      'No plan topics for this lesson. Type one below.';
+
+  @override
+  String get lessonTopicFailed => 'Couldn\'t save the topic';
+
+  @override
+  String get weekLessonsTab => 'Tomorrow & week';
+
+  @override
+  String get weekLessonsTomorrow => 'Tomorrow';
+
+  @override
+  String get weekLessonsWeek => 'Week';
+
+  @override
+  String get weekLessonsTopicChosen => 'Topic chosen';
+
+  @override
+  String get weekLessonsHomeworkSet => 'Homework set';
+
+  @override
+  String get weekLessonsNoHomework => 'No homework';
+
+  @override
+  String get weekLessonsHomeworkMissing => 'Homework missing';
+
+  @override
+  String get weekLessonsNoTopic => 'No topic yet';
+
+  @override
+  String get weekLessonsNone => 'No lessons';
+
+  @override
+  String get weekLessonsFailed => 'Couldn\'t load your lessons';
+
+  @override
+  String get gateAtSchool => 'At school';
+
+  @override
+  String get gateLeft => 'Left';
+
+  @override
+  String get gateNoPass => 'No pass';
+
+  @override
+  String get gateIn => 'In';
+
+  @override
+  String get gateStayed => 'Stayed inside';
+
+  @override
+  String get gateLog => 'Turnstile log';
+
+  @override
+  String get homeworkPhotos => 'Photo';
+
+  @override
+  String get homeworkPhotosAdd => 'Add';
+
+  @override
+  String get homeworkPhotoRemove => 'Remove photo';
+
+  @override
+  String get homeworkPhotoFailed => 'Couldn\'t upload the photo';
+
+  @override
+  String homeworkPhotosMax(int count) {
+    return 'Up to $count photos on one homework';
+  }
+
+  @override
+  String get taskRejectHint =>
+      'Why can\'t you do this task? Your HOD will read it.';
+
+  @override
+  String get taskRejectSend => 'Reject and send to HOD';
+
+  @override
+  String taskRejected(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String get taskRejectedToast => 'Rejected. Your HOD was told';
 }

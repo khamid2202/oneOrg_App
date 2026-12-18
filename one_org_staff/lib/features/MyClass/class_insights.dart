@@ -251,6 +251,10 @@ abstract class ClassInsightsRepository {
   /// `GET /my-class/:id/exams`: `result` (periods, exams, students) and
   /// `meta.exam_period_id`, the period shown when none was asked for.
   Future<Map<String, dynamic>> exams(int groupId, {int? examPeriodId});
+
+  /// `GET /my-class/:id/turnstile`: today's passes (`students`, `events`),
+  /// or null when the school has no turnstile or it can't be read.
+  Future<Map<String, dynamic>?> turnstile(int groupId);
 }
 
 /// "9-B" → "9B", the form behavior marks are filed under.
@@ -335,6 +339,13 @@ class HttpClassInsightsRepository implements ClassInsightsRepository {
     });
     final result = body is Map ? body['result'] : null;
     return result is Map ? Map<String, dynamic>.from(result) : const {};
+  }
+
+  @override
+  Future<Map<String, dynamic>?> turnstile(int groupId) async {
+    final body = await _maybe('/my-class/$groupId/turnstile', const {});
+    final result = body is Map ? body['result'] : null;
+    return result is Map ? Map<String, dynamic>.from(result) : null;
   }
 
   @override

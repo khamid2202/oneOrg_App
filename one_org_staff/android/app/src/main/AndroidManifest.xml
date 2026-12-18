@@ -3,9 +3,6 @@
     <!-- Android 13+ gates notifications behind a runtime permission. The app
          asks for it through PushService, after its own explainer sheet. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Lets drill alarms ring through Do Not Disturb, once the user allows it
-         from the drill setup card. Not a special-access permission for Play. -->
-    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <application
         android:label="OneOrg Staff"
         android:name="${applicationName}"

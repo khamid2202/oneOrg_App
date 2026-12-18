@@ -440,10 +440,11 @@ class AuthController extends ChangeNotifier {
   Future<void> _decidePasskeyOffer(String token, String username) async {
     _offerPasskey = false;
     final service = passkeys;
+    // Android only for now: iOS passkeys need the Associated Domains
+    // capability and oneorg.uz's apple-app-site-association listing
+    // 26HFU5FKH2.com.oneorg.staff, neither of which is set up yet.
     final phone =
-        !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.iOS ||
-            defaultTargetPlatform == TargetPlatform.android);
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     if (service == null || !phone) return;
     final key = username.trim().toLowerCase();
     try {

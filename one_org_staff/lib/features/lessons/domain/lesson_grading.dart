@@ -270,21 +270,25 @@ class GradeDraft {
   /// (nothing to check).
   bool get homeworkSet =>
       scores[homeworkScore] != null || scores[homeworkDoneScore] == 0;
+
+  /// Classwork is graded: activity or notes set (0 counts).
+  bool get classworkSet =>
+      scores[activityScore] != null || scores[notesScore] != null;
 }
 
 /// NaN (a typo) never equals anything.
 bool _sameTest(double? a, double? b) => a == b;
 
-/// A draft: of the present / late students with any score, more than half
-/// still have their homework unset. Reports leave a draft lesson out until
-/// the homework is filled in. Mirrors the backend's `isGradesDraft`.
-bool isGradesDraft(Iterable<GradeDraft> rows) {
-  final graded = rows
-      .where((row) => isGradable(row.status) && row.hasTeacherScores)
-      .toList();
-  final unset = graded.where((row) => !row.homeworkSet).length;
-  return unset * 2 > graded.length;
-}
+/// A draft: any present / late student with a score still has their
+/// homework or their classwork (activity / notes) unset. Reports and parent
+/// pushes leave a draft lesson out until everyone is filled in. Mirrors the
+/// backend's `isGradesDraft`.
+bool isGradesDraft(Iterable<GradeDraft> rows) => rows.any(
+  (row) =>
+      isGradable(row.status) &&
+      row.hasTeacherScores &&
+      (!row.homeworkSet || !row.classworkSet),
+);
 
 /// Typed test points: null when empty, NaN unless 0–[max] with one decimal
 /// at most.

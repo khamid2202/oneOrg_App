@@ -420,7 +420,40 @@ class _AnalysisRowState extends State<AnalysisRow> {
                           color: colors.softText,
                         ),
                       ),
-                      Text(asStr(n['note']) ?? ''),
+                      for (final (items, missed) in [
+                        (n['checked'], false),
+                        (n['missed'], true),
+                      ])
+                        if (items is List)
+                          for (final t in items.whereType<String>())
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    missed
+                                        ? Icons.close_rounded
+                                        : Icons.check_rounded,
+                                    size: 16,
+                                    color: missed
+                                        ? const Color(0xFFF43F5E)
+                                        : const Color(0xFF10B981),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      t,
+                                      style: TextStyle(
+                                        color: missed ? colors.mutedText : null,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                      if ((asStr(n['note']) ?? '').isNotEmpty)
+                        Text(asStr(n['note'])!),
                     ],
                   ),
                 ),

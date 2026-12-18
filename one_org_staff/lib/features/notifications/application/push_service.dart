@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../drill/drill_alarm.dart';
 import '../../parents/parent_chats.dart' show openParentChat;
 
 /// Handles a push that arrives while the app is not running.
@@ -26,27 +25,6 @@ import '../../parents/parent_chats.dart' show openParentChat;
 @pragma('vm:entry-point')
 Future<void> handleBackgroundMessage(RemoteMessage message) async {
   if (message.notification != null) return;
-
-  // A school drill rings like an alarm, app open or not.
-  if (message.data['type'] case 'drill' || 'drill_end') {
-    try {
-      final local = FlutterLocalNotificationsPlugin();
-      await local.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/launcher_icon'),
-        ),
-      );
-      final prefs = await SharedPreferences.getInstance();
-      await DrillAlarm.handlePush(
-        local,
-        message.data,
-        language: prefs.getString('system_language'),
-      );
-    } catch (error) {
-      debugPrint('Drill alarm could not ring: $error');
-    }
-    return;
-  }
 
   final title = message.data['title'];
   final body = message.data['body'];
@@ -226,26 +204,6 @@ class PushService extends ChangeNotifier {
     onNotificationOpened?.call();
   }
 
-  /// Fired for a drill push or a tap on the alarm, so the shell can check
-  /// the running drill and show the alarm screen.
-  VoidCallback? onDrill;
-
-  /// Set alongside [onDrill], for a tap that cold-starts the app.
-  bool _drillRequested = false;
-
-  bool consumeDrillRequest() {
-    final requested = _drillRequested;
-    _drillRequested = false;
-    return requested;
-  }
-
-  void _requestDrill() {
-    _drillRequested = true;
-    onDrill?.call();
-  }
-
-  FlutterLocalNotificationsPlugin get localNotifications => _local;
-
   /// Fired when a push arrives while the app is open, so the badge can
   /// refresh without waiting for the next poll.
   VoidCallback? onForegroundMessage;
@@ -323,20 +281,8 @@ class PushService extends ChangeNotifier {
         ),
       ),
       onDidReceiveNotificationResponse: (response) =>
-          response.payload == DrillAlarm.payload
-          ? _requestDrill()
-          : _requestOpenInbox(_payloadData(response.payload)),
+          _requestOpenInbox(_payloadData(response.payload)),
     );
-    // Opened by tapping the alarm while the app was closed.
-    try {
-      final launch = await _local.getNotificationAppLaunchDetails();
-      if ((launch?.didNotificationLaunchApp ?? false) &&
-          launch?.notificationResponse?.payload == DrillAlarm.payload) {
-        _requestDrill();
-      }
-    } catch (_) {
-      // The shell checks for a running drill on start anyway.
-    }
 
     if (!kIsWeb && Platform.isAndroid) {
       await _local
@@ -471,22 +417,6 @@ class PushService extends ChangeNotifier {
   /// gets a local notification built from the same payload. iOS already drew
   /// one via the foreground presentation options above.
   Future<void> _handleForeground(RemoteMessage message) async {
-    if (message.data['type'] case 'drill' || 'drill_end') {
-      if (!kIsWeb && Platform.isAndroid) {
-        try {
-          final prefs = await SharedPreferences.getInstance();
-          await DrillAlarm.handlePush(
-            _local,
-            message.data,
-            language: prefs.getString('system_language'),
-          );
-        } catch (error) {
-          debugPrint('Drill alarm could not ring: $error');
-        }
-      }
-      _requestDrill();
-      return;
-    }
     onForegroundMessage?.call();
 
     if (kIsWeb || !Platform.isAndroid) return;

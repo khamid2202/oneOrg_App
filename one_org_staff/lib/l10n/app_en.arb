@@ -1577,7 +1577,7 @@
   "lessonNotePlaceholder": "Add lesson context",
   "draftSaved": "Draft saved",
   "draftBadge": "Draft",
-  "draftHint": "Draft: fill in homework for most students to send it to reports",
+  "draftHint": "Draft: fill in homework and activity / notes for every student to send it to reports",
   "opensAt": "Opens at {time}",
   "@opensAt": {
     "placeholders": {
@@ -1948,69 +1948,53 @@
       }
     }
   },
-  "drillAdminTitle": "Drill alarm",
-  "drillAdminHint": "Rings every staff phone like an alarm until each person taps I'm safe or you end the drill.",
-  "drillSound": "Sound",
-  "drillSoundLong": "Long alarm",
-  "drillSoundShort": "Short alarm",
-  "drillSoundBeep": "Beep",
-  "drillMessage": "Message (optional)",
-  "drillTestSend": "Test: ring one person",
-  "drillTestHint": "Only the person you pick hears it and sees the alarm.",
-  "drillTestPerson": "Person",
-  "drillTestPick": "Pick someone to ring.",
-  "drillTestConfirmTitle": "Start a test drill?",
-  "drillTestConfirmBody": "Only {name}'s phone will ring.",
-  "@drillTestConfirmBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "drillTestRunning": "Test drill · {name}",
-  "@drillTestRunning": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "drillStaffFailed": "Couldn't load staff.",
-  "drillDefaultMessage": "School drill. Follow the evacuation plan.",
-  "drillStart": "Start drill",
-  "drillStartConfirmTitle": "Start a school-wide drill?",
-  "drillStartConfirmBody": "Every staff phone will ring now.",
-  "drillStartFailed": "Couldn't start the drill.",
-  "drillEnd": "End drill",
-  "drillEndFailed": "Couldn't end the drill.",
-  "drillRunning": "Drill running · {sound}",
-  "drillSafeCount": "{safe} of {total} safe",
-  "drillNoDevice": "No phone that can ring",
-  "drillTitle": "DRILL",
-  "drillSafe": "I'm safe",
-  "drillAckFailed": "Couldn't send. Try again.",
-  "drillDndTitle": "Drill alarms through Do Not Disturb",
-  "drillDndHint": "Let school drill alarms ring even when the phone is on Do Not Disturb.",
-  "@drillRunning": {
-    "placeholders": {
-      "sound": {
-        "type": "String"
-      }
-    }
-  },
-  "@drillSafeCount": {
-    "placeholders": {
-      "safe": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "profileNudgeTitle": "Complete your profile:",
   "profileNudgePhoto": "Add a photo",
   "profileNudgePhone": "Add your phone number",
-  "profileNudgeEmail": "Add your email"
+  "profileNudgeEmail": "Add your email",
+  "lessonTopic": "Topic",
+  "lessonTopicClear": "Clear topic",
+  "lessonTopicCustom": "Custom topic",
+  "lessonTopicSave": "Save topic",
+  "lessonTopicNoPlan": "No plan topics for this lesson. Type one below.",
+  "lessonTopicFailed": "Couldn't save the topic",
+  "weekLessonsTab": "Tomorrow & week",
+  "weekLessonsTomorrow": "Tomorrow",
+  "weekLessonsWeek": "Week",
+  "weekLessonsTopicChosen": "Topic chosen",
+  "weekLessonsHomeworkSet": "Homework set",
+  "weekLessonsNoHomework": "No homework",
+  "weekLessonsHomeworkMissing": "Homework missing",
+  "weekLessonsNoTopic": "No topic yet",
+  "weekLessonsNone": "No lessons",
+  "weekLessonsFailed": "Couldn't load your lessons",
+  "gateAtSchool": "At school",
+  "gateLeft": "Left",
+  "gateNoPass": "No pass",
+  "gateIn": "In",
+  "gateStayed": "Stayed inside",
+  "gateLog": "Turnstile log",
+  "homeworkPhotos": "Photo",
+  "homeworkPhotosAdd": "Add",
+  "homeworkPhotoRemove": "Remove photo",
+  "homeworkPhotoFailed": "Couldn't upload the photo",
+  "homeworkPhotosMax": "Up to {count} photos on one homework",
+  "@homeworkPhotosMax": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskRejectHint": "Why can't you do this task? Your HOD will read it.",
+  "taskRejectSend": "Reject and send to HOD",
+  "taskRejected": "Rejected: {reason}",
+  "@taskRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "taskRejectedToast": "Rejected. Your HOD was told"
 }

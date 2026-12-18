@@ -2732,7 +2732,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get draftHint =>
-      'Qoralama: hisobotlarga tushishi uchun ko‘pchilikning uy vazifasini baholang';
+      'Qoralama: hisobotlarga tushishi uchun barcha o‘quvchilarning uy vazifasi va darsdagi ishini baholang';
 
   @override
   String opensAt(String time) {
@@ -3407,110 +3407,6 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get drillAdminTitle => 'Mashq signali';
-
-  @override
-  String get drillAdminHint =>
-      'Har bir xodim «Men xavfsizman» ni bosmaguncha yoki siz mashqni tugatmaguningizcha barcha telefonlar signal chaladi.';
-
-  @override
-  String get drillSound => 'Ovoz';
-
-  @override
-  String get drillSoundLong => 'Uzun signal';
-
-  @override
-  String get drillSoundShort => 'Qisqa signal';
-
-  @override
-  String get drillSoundBeep => 'Signal';
-
-  @override
-  String get drillMessage => 'Xabar (ixtiyoriy)';
-
-  @override
-  String get drillTestSend => 'Sinov: bitta odamga yuborish';
-
-  @override
-  String get drillTestHint =>
-      'Faqat siz tanlagan odam eshitadi va signalni ko‘radi.';
-
-  @override
-  String get drillTestPerson => 'Xodim';
-
-  @override
-  String get drillTestPick => 'Kimga yuborishni tanlang.';
-
-  @override
-  String get drillTestConfirmTitle => 'Sinov mashqi boshlansinmi?';
-
-  @override
-  String drillTestConfirmBody(String name) {
-    return 'Faqat $name telefoni jiringlaydi.';
-  }
-
-  @override
-  String drillTestRunning(String name) {
-    return 'Sinov mashqi · $name';
-  }
-
-  @override
-  String get drillStaffFailed => 'Xodimlarni yuklab bo‘lmadi.';
-
-  @override
-  String get drillDefaultMessage =>
-      'Maktab mashqi. Evakuatsiya rejasiga amal qiling.';
-
-  @override
-  String get drillStart => 'Mashqni boshlash';
-
-  @override
-  String get drillStartConfirmTitle =>
-      'Butun maktab bo‘ylab mashq boshlansinmi?';
-
-  @override
-  String get drillStartConfirmBody =>
-      'Barcha xodimlarning telefonlari hozir jiringlaydi.';
-
-  @override
-  String get drillStartFailed => 'Mashqni boshlab bo‘lmadi.';
-
-  @override
-  String get drillEnd => 'Mashqni tugatish';
-
-  @override
-  String get drillEndFailed => 'Mashqni tugatib bo‘lmadi.';
-
-  @override
-  String drillRunning(String sound) {
-    return 'Mashq davom etmoqda · $sound';
-  }
-
-  @override
-  String drillSafeCount(int safe, int total) {
-    return '$total dan $safe xavfsiz';
-  }
-
-  @override
-  String get drillNoDevice => 'Jiringlaydigan telefoni yo‘q';
-
-  @override
-  String get drillTitle => 'MASHQ';
-
-  @override
-  String get drillSafe => 'Men xavfsizman';
-
-  @override
-  String get drillAckFailed => 'Yuborib bo‘lmadi. Qayta urining.';
-
-  @override
-  String get drillDndTitle => '«Bezovta qilmang» rejimida ham mashq signali';
-
-  @override
-  String get drillDndHint =>
-      'Telefon «Bezovta qilmang» rejimida bo‘lsa ham maktab mashqi signali jiringlasin.';
-
-  @override
   String get profileNudgeTitle => 'Profilingizni toʻldiring:';
 
   @override
@@ -3521,4 +3417,104 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get profileNudgeEmail => 'Emailingizni qoʻshing';
+
+  @override
+  String get lessonTopic => 'Mavzu';
+
+  @override
+  String get lessonTopicClear => 'Mavzuni tozalash';
+
+  @override
+  String get lessonTopicCustom => 'Boshqa mavzu';
+
+  @override
+  String get lessonTopicSave => 'Mavzuni saqlash';
+
+  @override
+  String get lessonTopicNoPlan =>
+      'Bu dars uchun rejada mavzu yo\'q. Pastda yozing.';
+
+  @override
+  String get lessonTopicFailed => 'Mavzuni saqlab bo\'lmadi';
+
+  @override
+  String get weekLessonsTab => 'Ertaga va hafta';
+
+  @override
+  String get weekLessonsTomorrow => 'Ertaga';
+
+  @override
+  String get weekLessonsWeek => 'Hafta';
+
+  @override
+  String get weekLessonsTopicChosen => 'Mavzu tanlangan';
+
+  @override
+  String get weekLessonsHomeworkSet => 'Uy vazifasi berilgan';
+
+  @override
+  String get weekLessonsNoHomework => 'Uy vazifasi yo\'q';
+
+  @override
+  String get weekLessonsHomeworkMissing => 'Uy vazifasi berilmagan';
+
+  @override
+  String get weekLessonsNoTopic => 'Mavzu hali yo\'q';
+
+  @override
+  String get weekLessonsNone => 'Darslar yo\'q';
+
+  @override
+  String get weekLessonsFailed => 'Darslarni yuklab bo\'lmadi';
+
+  @override
+  String get gateAtSchool => 'Maktabda';
+
+  @override
+  String get gateLeft => 'Chiqib ketgan';
+
+  @override
+  String get gateNoPass => 'O\'tmagan';
+
+  @override
+  String get gateIn => 'Kirgan';
+
+  @override
+  String get gateStayed => 'Ichkarida qolgan';
+
+  @override
+  String get gateLog => 'Turniket jurnali';
+
+  @override
+  String get homeworkPhotos => 'Rasm';
+
+  @override
+  String get homeworkPhotosAdd => 'Qo\'shish';
+
+  @override
+  String get homeworkPhotoRemove => 'Rasmni olib tashlash';
+
+  @override
+  String get homeworkPhotoFailed => 'Rasmni yuklab bo\'lmadi';
+
+  @override
+  String homeworkPhotosMax(int count) {
+    return 'Bitta uy vazifasiga $count tagacha rasm';
+  }
+
+  @override
+  String get taskRejectHint =>
+      'Nega bu vazifani bajara olmaysiz? Bo\'lim boshlig\'ingiz o\'qiydi.';
+
+  @override
+  String get taskRejectSend => 'Rad etish va boshliqqa yuborish';
+
+  @override
+  String taskRejected(String reason) {
+    return 'Rad etildi: $reason';
+  }
+
+  @override
+  String get taskRejectedToast =>
+      'Rad etildi. Bo\'lim boshlig\'ingizga xabar berildi';
 }

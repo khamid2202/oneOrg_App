@@ -10,7 +10,7 @@ import '../domain/lesson_grading.dart';
 import '../domain/lessons_repository.dart';
 import 'attendance_step.dart';
 import 'homework_step.dart';
-import 'plan_week_badge.dart';
+import 'lesson_topic.dart';
 import 'scores_step.dart';
 import 'test_scoring_page.dart';
 import 'uploads_sheet.dart';
@@ -314,18 +314,10 @@ class _GradingSheetPageState extends State<GradingSheetPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _header(context),
-                  if (_sheet.lesson?.planWeek case final week?
-                      when (week.topic ?? '').isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: PlanWeekBadge(
-                          week: week,
-                          showUnit: true,
-                          fontSize: 13,
-                        ),
-                      ),
+                  if (_sheet.lesson != null)
+                    LessonTopic(
+                      sheet: _sheet,
+                      canEdit: !(_sheet.lesson?.isCancelled ?? true),
                     ),
                   if (_sheet.isTest) _testRow(context),
                   if (_sheet.hasPlan)

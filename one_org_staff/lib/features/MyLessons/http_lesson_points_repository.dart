@@ -617,7 +617,13 @@ class HttpLessonPointsRepository implements LessonPointsRepository {
     final response = await _client.patch(
       _buildUri('/persons/$personId'),
       headers: {..._jsonHeaders, 'Authorization': 'Bearer $token'},
-      body: jsonEncode(changes),
+      // The API checks birth_date as a date, so a cleared one goes as null
+      // (which erases it), not "".
+      body: jsonEncode({
+        ...changes,
+        if (changes[PersonDetails.birthDateKey] == '')
+          PersonDetails.birthDateKey: null,
+      }),
     );
 
     final responseBody = _decodeBody(response.body);

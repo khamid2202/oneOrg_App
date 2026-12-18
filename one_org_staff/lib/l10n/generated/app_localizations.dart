@@ -5005,7 +5005,7 @@ abstract class AppLocalizations {
   /// No description provided for @draftHint.
   ///
   /// In en, this message translates to:
-  /// **'Draft: fill in homework for most students to send it to reports'**
+  /// **'Draft: fill in homework and activity / notes for every student to send it to reports'**
   String get draftHint;
 
   /// No description provided for @opensAt.
@@ -6226,186 +6226,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Signed out 1 other session.} other{Signed out {count} other sessions.}}'**
   String sessionsOthersSignedOut(int count);
 
-  /// No description provided for @drillAdminTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Drill alarm'**
-  String get drillAdminTitle;
-
-  /// No description provided for @drillAdminHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Rings every staff phone like an alarm until each person taps I\'m safe or you end the drill.'**
-  String get drillAdminHint;
-
-  /// No description provided for @drillSound.
-  ///
-  /// In en, this message translates to:
-  /// **'Sound'**
-  String get drillSound;
-
-  /// No description provided for @drillSoundLong.
-  ///
-  /// In en, this message translates to:
-  /// **'Long alarm'**
-  String get drillSoundLong;
-
-  /// No description provided for @drillSoundShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Short alarm'**
-  String get drillSoundShort;
-
-  /// No description provided for @drillSoundBeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Beep'**
-  String get drillSoundBeep;
-
-  /// No description provided for @drillMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Message (optional)'**
-  String get drillMessage;
-
-  /// No description provided for @drillTestSend.
-  ///
-  /// In en, this message translates to:
-  /// **'Test: ring one person'**
-  String get drillTestSend;
-
-  /// No description provided for @drillTestHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Only the person you pick hears it and sees the alarm.'**
-  String get drillTestHint;
-
-  /// No description provided for @drillTestPerson.
-  ///
-  /// In en, this message translates to:
-  /// **'Person'**
-  String get drillTestPerson;
-
-  /// No description provided for @drillTestPick.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick someone to ring.'**
-  String get drillTestPick;
-
-  /// No description provided for @drillTestConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a test drill?'**
-  String get drillTestConfirmTitle;
-
-  /// No description provided for @drillTestConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Only {name}\'s phone will ring.'**
-  String drillTestConfirmBody(String name);
-
-  /// No description provided for @drillTestRunning.
-  ///
-  /// In en, this message translates to:
-  /// **'Test drill · {name}'**
-  String drillTestRunning(String name);
-
-  /// No description provided for @drillStaffFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load staff.'**
-  String get drillStaffFailed;
-
-  /// No description provided for @drillDefaultMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'School drill. Follow the evacuation plan.'**
-  String get drillDefaultMessage;
-
-  /// No description provided for @drillStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start drill'**
-  String get drillStart;
-
-  /// No description provided for @drillStartConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a school-wide drill?'**
-  String get drillStartConfirmTitle;
-
-  /// No description provided for @drillStartConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Every staff phone will ring now.'**
-  String get drillStartConfirmBody;
-
-  /// No description provided for @drillStartFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t start the drill.'**
-  String get drillStartFailed;
-
-  /// No description provided for @drillEnd.
-  ///
-  /// In en, this message translates to:
-  /// **'End drill'**
-  String get drillEnd;
-
-  /// No description provided for @drillEndFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t end the drill.'**
-  String get drillEndFailed;
-
-  /// No description provided for @drillRunning.
-  ///
-  /// In en, this message translates to:
-  /// **'Drill running · {sound}'**
-  String drillRunning(String sound);
-
-  /// No description provided for @drillSafeCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{safe} of {total} safe'**
-  String drillSafeCount(int safe, int total);
-
-  /// No description provided for @drillNoDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'No phone that can ring'**
-  String get drillNoDevice;
-
-  /// No description provided for @drillTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'DRILL'**
-  String get drillTitle;
-
-  /// No description provided for @drillSafe.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m safe'**
-  String get drillSafe;
-
-  /// No description provided for @drillAckFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t send. Try again.'**
-  String get drillAckFailed;
-
-  /// No description provided for @drillDndTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Drill alarms through Do Not Disturb'**
-  String get drillDndTitle;
-
-  /// No description provided for @drillDndHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Let school drill alarms ring even when the phone is on Do Not Disturb.'**
-  String get drillDndHint;
-
   /// No description provided for @profileNudgeTitle.
   ///
   /// In en, this message translates to:
@@ -6429,6 +6249,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add your email'**
   String get profileNudgeEmail;
+
+  /// No description provided for @lessonTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get lessonTopic;
+
+  /// No description provided for @lessonTopicClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear topic'**
+  String get lessonTopicClear;
+
+  /// No description provided for @lessonTopicCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom topic'**
+  String get lessonTopicCustom;
+
+  /// No description provided for @lessonTopicSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save topic'**
+  String get lessonTopicSave;
+
+  /// No description provided for @lessonTopicNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan topics for this lesson. Type one below.'**
+  String get lessonTopicNoPlan;
+
+  /// No description provided for @lessonTopicFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the topic'**
+  String get lessonTopicFailed;
+
+  /// No description provided for @weekLessonsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow & week'**
+  String get weekLessonsTab;
+
+  /// No description provided for @weekLessonsTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get weekLessonsTomorrow;
+
+  /// No description provided for @weekLessonsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get weekLessonsWeek;
+
+  /// No description provided for @weekLessonsTopicChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic chosen'**
+  String get weekLessonsTopicChosen;
+
+  /// No description provided for @weekLessonsHomeworkSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework set'**
+  String get weekLessonsHomeworkSet;
+
+  /// No description provided for @weekLessonsNoHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'No homework'**
+  String get weekLessonsNoHomework;
+
+  /// No description provided for @weekLessonsHomeworkMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework missing'**
+  String get weekLessonsHomeworkMissing;
+
+  /// No description provided for @weekLessonsNoTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'No topic yet'**
+  String get weekLessonsNoTopic;
+
+  /// No description provided for @weekLessonsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons'**
+  String get weekLessonsNone;
+
+  /// No description provided for @weekLessonsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your lessons'**
+  String get weekLessonsFailed;
+
+  /// No description provided for @gateAtSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'At school'**
+  String get gateAtSchool;
+
+  /// No description provided for @gateLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get gateLeft;
+
+  /// No description provided for @gateNoPass.
+  ///
+  /// In en, this message translates to:
+  /// **'No pass'**
+  String get gateNoPass;
+
+  /// No description provided for @gateIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get gateIn;
+
+  /// No description provided for @gateStayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stayed inside'**
+  String get gateStayed;
+
+  /// No description provided for @gateLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnstile log'**
+  String get gateLog;
+
+  /// No description provided for @homeworkPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get homeworkPhotos;
+
+  /// No description provided for @homeworkPhotosAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get homeworkPhotosAdd;
+
+  /// No description provided for @homeworkPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get homeworkPhotoRemove;
+
+  /// No description provided for @homeworkPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload the photo'**
+  String get homeworkPhotoFailed;
+
+  /// No description provided for @homeworkPhotosMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} photos on one homework'**
+  String homeworkPhotosMax(int count);
+
+  /// No description provided for @taskRejectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Why can\'t you do this task? Your HOD will read it.'**
+  String get taskRejectHint;
+
+  /// No description provided for @taskRejectSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject and send to HOD'**
+  String get taskRejectSend;
+
+  /// No description provided for @taskRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String taskRejected(String reason);
+
+  /// No description provided for @taskRejectedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected. Your HOD was told'**
+  String get taskRejectedToast;
 }
 
 class _AppLocalizationsDelegate

@@ -18,7 +18,7 @@ void main() {
       final repository = HttpAuthRepository(
         client: MockClient((request) async {
           expect(request.method, 'POST');
-          expect(request.url.path, '/users/11/picture');
+          expect(request.url.path, '/settings/picture');
           expect(request.headers['Authorization'], 'Bearer test-token');
           contentType = request.headers['content-type'];
           body = request.bodyBytes;
@@ -53,7 +53,7 @@ void main() {
       final repository = HttpAuthRepository(
         client: MockClient((request) async {
           expect(request.method, 'DELETE');
-          expect(request.url.path, '/users/11/picture');
+          expect(request.url.path, '/settings/picture');
           return http.Response(
             jsonEncode({'ok': true, 'picture_url': null}),
             200,

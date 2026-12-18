@@ -40,12 +40,19 @@ void main() {
       },
     );
 
-    test('a lesson is a draft when most scored rows lack homework', () {
+    test('a lesson is a draft while any scored row lacks homework', () {
       expect(isGradesDraft([row(), row(), row(homework: 5)]), isTrue);
-      expect(isGradesDraft([row(), row(homework: 5)]), isFalse);
+      expect(isGradesDraft([row(), row(homework: 5)]), isTrue);
+      expect(isGradesDraft([row(homework: 5), row(homework: 0)]), isFalse);
       // "Homework done" at 0 counts as set: nothing to check.
-      expect(isGradesDraft([row(done: 0), row()]), isFalse);
+      expect(isGradesDraft([row(done: 0), row(homework: 5)]), isFalse);
       expect(isGradesDraft(const []), isFalse);
+      // No activity or notes: classwork still to grade.
+      final noClasswork = GradeDraft(
+        status: statusPresent,
+        scores: {materialsScore: 20, homeworkScore: 25, activityScore: null},
+      );
+      expect(isGradesDraft([row(homework: 5), noClasswork]), isTrue);
     });
 
     test('test points parse within the max, one decimal at most', () {

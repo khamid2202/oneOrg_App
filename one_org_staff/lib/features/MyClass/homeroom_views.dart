@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../MyLessons/lesson_points_repository.dart';
 import 'class_insights.dart';
+import 'class_turnstile.dart';
 
 const _tabular = [FontFeature.tabularFigures()];
 
@@ -133,6 +134,20 @@ class _ClassAttendanceViewState extends State<ClassAttendanceView> {
   int _days = 30;
   late Future<Map<String, dynamic>> _future = _load();
 
+  /// Today's turnstile passes; null without a turnstile (optional).
+  Map<String, dynamic>? _gate;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.insights
+        .turnstile(widget.groupId)
+        .then((gate) {
+          if (mounted && gate != null) setState(() => _gate = gate);
+        })
+        .catchError((_) {});
+  }
+
   Future<Map<String, dynamic>> _load() {
     final end = widget.today ?? DateTime.now();
     final start = DateTime(end.year, end.month, end.day - (_days - 1));
@@ -178,12 +193,26 @@ class _ClassAttendanceViewState extends State<ClassAttendanceView> {
           for (final r in (data['students'] as List?) ?? const [])
             if (r is Map) '${r['person_id']}': r,
         };
+        final gate = _gate;
+        final passes = {
+          for (final s in (gate?['students'] as List?) ?? const [])
+            if (s is Map) '${s['person_id']}': GatePass.fromJson(s),
+        };
         final rows = [
           for (final s in widget.students)
-            (name: s.fullName, row: byPerson['${s.personId}']),
+            (
+              name: s.fullName,
+              row: byPerson['${s.personId}'],
+              pass: passes['${s.personId}'],
+            ),
         ];
         int count(Map? r, String key) => _int(r?[key]);
         rows.sort((a, b) {
+          // With a turnstile: at school first, then left, then no pass.
+          if (gate != null) {
+            final g = gateState(a.pass).index - gateState(b.pass).index;
+            if (g != 0) return g;
+          }
           final abs = count(b.row, 'absent') - count(a.row, 'absent');
           if (abs != 0) return abs;
           final late = count(b.row, 'late') - count(a.row, 'late');
@@ -202,6 +231,15 @@ class _ClassAttendanceViewState extends State<ClassAttendanceView> {
           key: const ValueKey('class-attendance'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (gate != null) ...[
+              GateSummary(
+                students: [
+                  for (final r in rows)
+                    (name: _shortName(r.name), pass: r.pass),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
             // Today
             Container(
               padding: const EdgeInsets.all(8),
@@ -300,6 +338,13 @@ class _ClassAttendanceViewState extends State<ClassAttendanceView> {
                       ],
                     ),
                   ],
+                  if (gate != null)
+                    GateLog(
+                      events: [
+                        for (final e in (gate['events'] as List?) ?? const [])
+                          if (e is Map) e,
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -432,6 +477,40 @@ class _ClassAttendanceViewState extends State<ClassAttendanceView> {
                         ),
                       ),
                     ),
+                    if (r.pass case final pass?)
+                      Tooltip(
+                        message: pass.out
+                            ? l.gateLeft
+                            : pass.stayedSince != null && pass.firstIn == null
+                            ? l.gateStayed
+                            : l.gateIn,
+                        child: Row(
+                          children: [
+                            Icon(
+                              pass.out
+                                  ? Icons.logout_rounded
+                                  : pass.stayedSince != null &&
+                                        pass.firstIn == null
+                                  ? Icons.dark_mode_outlined
+                                  : Icons.login_rounded,
+                              size: 13,
+                              color: pass.out
+                                  ? colors.mutedText
+                                  : const Color(0xFF047857),
+                            ),
+                            Text(
+                              ' ${gatePassTime(pass)}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: pass.out
+                                    ? colors.mutedText
+                                    : const Color(0xFF047857),
+                                fontFeatures: _tabular,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     for (final (key, icon, color, _) in statuses)
                       if (count(r.row, key) > 0)
                         Padding(

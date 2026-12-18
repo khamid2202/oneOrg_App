@@ -2775,7 +2775,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get draftHint =>
-      'Черновик: оцените домашнее задание у большинства, чтобы урок попал в отчёты';
+      'Черновик: оцените домашнее задание и работу на уроке у всех учеников, чтобы урок попал в отчёты';
 
   @override
   String opensAt(String time) {
@@ -3478,109 +3478,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get drillAdminTitle => 'Учебная тревога';
-
-  @override
-  String get drillAdminHint =>
-      'Все телефоны сотрудников звонят как будильник, пока каждый не нажмёт «Я в безопасности» или вы не завершите тревогу.';
-
-  @override
-  String get drillSound => 'Звук';
-
-  @override
-  String get drillSoundLong => 'Длинный сигнал';
-
-  @override
-  String get drillSoundShort => 'Короткий сигнал';
-
-  @override
-  String get drillSoundBeep => 'Сигнал';
-
-  @override
-  String get drillMessage => 'Сообщение (необязательно)';
-
-  @override
-  String get drillTestSend => 'Тест: отправить одному человеку';
-
-  @override
-  String get drillTestHint =>
-      'Сигнал услышит и увидит только выбранный человек.';
-
-  @override
-  String get drillTestPerson => 'Сотрудник';
-
-  @override
-  String get drillTestPick => 'Выберите, кому отправить.';
-
-  @override
-  String get drillTestConfirmTitle => 'Начать тестовую тревогу?';
-
-  @override
-  String drillTestConfirmBody(String name) {
-    return 'Зазвонит только телефон: $name.';
-  }
-
-  @override
-  String drillTestRunning(String name) {
-    return 'Тестовая тревога · $name';
-  }
-
-  @override
-  String get drillStaffFailed => 'Не удалось загрузить сотрудников.';
-
-  @override
-  String get drillDefaultMessage =>
-      'Учебная тревога. Действуйте по плану эвакуации.';
-
-  @override
-  String get drillStart => 'Начать тревогу';
-
-  @override
-  String get drillStartConfirmTitle => 'Начать тревогу по всей школе?';
-
-  @override
-  String get drillStartConfirmBody =>
-      'Сейчас зазвонят телефоны всех сотрудников.';
-
-  @override
-  String get drillStartFailed => 'Не удалось начать тревогу.';
-
-  @override
-  String get drillEnd => 'Завершить тревогу';
-
-  @override
-  String get drillEndFailed => 'Не удалось завершить тревогу.';
-
-  @override
-  String drillRunning(String sound) {
-    return 'Идёт тревога · $sound';
-  }
-
-  @override
-  String drillSafeCount(int safe, int total) {
-    return 'В безопасности: $safe из $total';
-  }
-
-  @override
-  String get drillNoDevice => 'Нет телефона для сигнала';
-
-  @override
-  String get drillTitle => 'ТРЕВОГА';
-
-  @override
-  String get drillSafe => 'Я в безопасности';
-
-  @override
-  String get drillAckFailed => 'Не удалось отправить. Попробуйте ещё раз.';
-
-  @override
-  String get drillDndTitle => 'Тревога в режиме «Не беспокоить»';
-
-  @override
-  String get drillDndHint =>
-      'Сигнал учебной тревоги будет звучать даже в режиме «Не беспокоить».';
-
-  @override
   String get profileNudgeTitle => 'Заполните профиль:';
 
   @override
@@ -3591,4 +3488,103 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileNudgeEmail => 'Добавьте email';
+
+  @override
+  String get lessonTopic => 'Тема';
+
+  @override
+  String get lessonTopicClear => 'Очистить тему';
+
+  @override
+  String get lessonTopicCustom => 'Своя тема';
+
+  @override
+  String get lessonTopicSave => 'Сохранить тему';
+
+  @override
+  String get lessonTopicNoPlan =>
+      'В плане нет тем для этого урока. Введите свою ниже.';
+
+  @override
+  String get lessonTopicFailed => 'Не удалось сохранить тему';
+
+  @override
+  String get weekLessonsTab => 'Завтра и неделя';
+
+  @override
+  String get weekLessonsTomorrow => 'Завтра';
+
+  @override
+  String get weekLessonsWeek => 'Неделя';
+
+  @override
+  String get weekLessonsTopicChosen => 'Тема выбрана';
+
+  @override
+  String get weekLessonsHomeworkSet => 'Домашнее задание задано';
+
+  @override
+  String get weekLessonsNoHomework => 'Без домашнего задания';
+
+  @override
+  String get weekLessonsHomeworkMissing => 'Домашнее задание не задано';
+
+  @override
+  String get weekLessonsNoTopic => 'Темы пока нет';
+
+  @override
+  String get weekLessonsNone => 'Уроков нет';
+
+  @override
+  String get weekLessonsFailed => 'Не удалось загрузить уроки';
+
+  @override
+  String get gateAtSchool => 'В школе';
+
+  @override
+  String get gateLeft => 'Ушёл';
+
+  @override
+  String get gateNoPass => 'Не проходил';
+
+  @override
+  String get gateIn => 'Вошёл';
+
+  @override
+  String get gateStayed => 'Остался внутри';
+
+  @override
+  String get gateLog => 'Журнал турникета';
+
+  @override
+  String get homeworkPhotos => 'Фото';
+
+  @override
+  String get homeworkPhotosAdd => 'Добавить';
+
+  @override
+  String get homeworkPhotoRemove => 'Убрать фото';
+
+  @override
+  String get homeworkPhotoFailed => 'Не удалось загрузить фото';
+
+  @override
+  String homeworkPhotosMax(int count) {
+    return 'Не больше $count фото на одно задание';
+  }
+
+  @override
+  String get taskRejectHint =>
+      'Почему вы не можете выполнить задачу? Руководитель кафедры прочитает это.';
+
+  @override
+  String get taskRejectSend => 'Отклонить и отправить руководителю';
+
+  @override
+  String taskRejected(String reason) {
+    return 'Отклонено: $reason';
+  }
+
+  @override
+  String get taskRejectedToast => 'Отклонено. Руководитель уведомлён';
 }
